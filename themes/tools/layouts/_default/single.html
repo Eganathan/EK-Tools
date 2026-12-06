@@ -2,16 +2,17 @@
 {{ partial "page-top.html" . }}
 {{ $repo := .Site.Params.repository }}
 {{ with .Params.tool }}
-{{- /* A tool page is the tool: inputs on the left, the live result on the right. The article text sits below, folded away once the tool runs. */ -}}
-<section class="sim" aria-labelledby="sim-title">
-  <header class="sim-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1 id="sim-title">{{ $.Title }}</h1>{{ with $.Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
-  <form class="tool" data-tool="{{ . }}" data-logic="{{ printf "/tools/%s/logic.mjs" . | relURL }}" data-data="{{ printf "/tools/%s/data.json" . | relURL }}" hidden><p class="tool-loading">Loading the tool…</p></form>
-  <noscript><p class="sim-noscript">This tool needs JavaScript. The text below has the same information, and the tool can also be run from the command line.</p></noscript>
-  <details class="sim-docs" open>
-    <summary>About this tool, the link format and agent use</summary>
+{{- /* A tool page: the article on the left, always open; the tool on the right and in view while you read. */ -}}
+<section class="sim">
+  <div class="sim-article">
+    <header class="sim-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ $.Title }}</h1>{{ with $.Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
     <div class="prose">{{ $.Content }}</div>
     <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Raw ↗</a> <a href="https://github.com/Eganathan/{{ $repo }}/edit/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Edit ↗</a></p>
-  </details>
+  </div>
+  <aside class="sim-side" aria-label="The tool">
+    <form class="tool" data-tool="{{ . }}" data-logic="{{ printf "/tools/%s/logic.mjs" . | relURL }}" data-data="{{ printf "/tools/%s/data.json" . | relURL }}" hidden><p class="tool-loading">Loading the tool…</p></form>
+    <noscript><p class="sim-noscript">The tool needs JavaScript. The article has the same information, and the tool can also be run from the command line.</p></noscript>
+  </aside>
 </section>
 {{ else }}
 <article>

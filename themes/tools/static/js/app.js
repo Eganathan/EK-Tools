@@ -150,6 +150,5 @@ async function start(form) {
   // With nothing in the address, start from the example so the stage is never empty on first open.
   if (data.example_link && ![...names].some(name => query.get(name))) write(new URLSearchParams(data.example_link));
   update(); form.hidden = false;
-  document.querySelector('.sim-docs')?.removeAttribute('open');
 }
 for (const form of document.querySelectorAll('form[data-tool]')) start(form).catch(() => { form.innerHTML = '<p>The tool could not load. The text below has the same information.</p>'; form.hidden = false; });
