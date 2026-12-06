@@ -5,7 +5,7 @@ title = "Tools"
 theme = "tools"
 
 [params]
-  description = "Small tools that go with the articles: look something up, tick what applies, get the answer. Every tool can also be run by an agent."
+  description = "Checklists, charts, flows and guided journeys, filled in from a link. Every tool can also be run by an agent."
   homeTitle = "Tools · Small helpers by Eknath"
   author = "Eganathan R (Eknath)"
   siteid = "tools"

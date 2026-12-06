@@ -32,7 +32,7 @@ The logic is a pure function, so a browser, Node and an agent get the same answe
 ## Run and check
 
 ```
-node cli.mjs running-time '{"n": "10^5"}'   # run a tool, print JSON
+node cli.mjs pie-chart '{"data": "Done=5, Open=3"}'   # run a tool, print JSON
 npm test                                    # every example in every data.json must produce its expected matches
 ```
 

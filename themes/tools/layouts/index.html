@@ -12,9 +12,9 @@
 <span id="all"></span>
 {{ partial "library.html" (dict
   "eyebrow" "The developer's tool shelf"
-  "headline" "Tick it. Type it.<br><span class=\"gradient-text\">Get the answer.</span>"
-  "description" "Small tools that go with the articles. Look something up, tick what applies, and see exactly what matched. Every tool is also a plain function an agent can run."
-  "meta" (slice (printf "%d tools" (len $tools)) "Works without JavaScript" "Runs from the command line")
+  "headline" "Open a link.<br><span class=\"gradient-text\">See the answer.</span>"
+  "description" "Checklists, charts, flows and guided journeys, filled in from a link. A model can build the link and you open it, or you fill it in yourself. Every tool is also a plain function an agent can run."
+  "meta" (slice (printf "%d tools" (len $tools)) "Filled in from a link" "Runs from the command line")
   "noun" "tools" "nounOne" "tool" "total" (len $tools)
   "placeholder" "Search tools, topics, or tags…"
   "railLabel" "Categories" "railItems" $rail
