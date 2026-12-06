@@ -74,23 +74,29 @@ function drawView(view) {
     return `<div class="tool-view tool-pie"><div class="tool-pie-art"><svg viewBox="0 0 200 200" role="img" aria-label="Pie chart: ${esc(view.slices.map(x => `${x.label} ${x.percent}%`).join(', '))}">${paths}</svg><div class="tool-tip" role="tooltip" hidden></div></div><ul class="tool-legend">${legend}</ul></div>`;
   }
   if (view.type === 'journey') {
-    const cur = view.steps[view.at - 1];
-    const chips = view.steps.map(st => `<button type="button" class="jr-chip is-${st.status}" data-jr="goto" data-n="${st.n}" title="${esc(st.title)}" aria-label="Step ${st.n}: ${esc(st.title)} (${st.status})"${st.n === view.at ? ' aria-current="step"' : ''}>${st.status === 'done' ? '✓' : st.n}</button>`).join('<span class="jr-sep" aria-hidden="true"></span>');
-    const list = items => items.length ? `<ul class="jr-do">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
-    const isDone = view.done.includes(view.at), last = view.at === view.steps.length;
+    const cur = view.steps[view.at - 1], n = view.steps.length;
+    const isDone = view.done.includes(view.at), last = view.at === n;
+    const circ = 2 * Math.PI * 24;
+    const ring = `<svg class="jr-ring" viewBox="0 0 56 56" role="img" aria-label="${view.percent}% done"><circle class="jr-ring-bg" cx="28" cy="28" r="24"/><circle class="jr-ring-fg" cx="28" cy="28" r="24" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - view.percent / 100)).toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${view.percent}%</text></svg>`;
+    const rail = view.steps.map(st => `<li><button type="button" class="jr-stop is-${st.status}${view.done.includes(st.n) ? ' is-passed' : ''}" data-jr="goto" data-n="${st.n}"${st.n === view.at ? ' aria-current="step"' : ''}><span class="jr-dot">${view.done.includes(st.n) ? '✓' : st.n}</span><span class="jr-stop-title">${esc(st.title)}</span></button></li>`).join('');
+    const doList = cur?.do.length ? `<section class="jr-sec"><h4 class="jr-label">What to do</h4><ol class="jr-do">${cur.do.map(i => `<li>${esc(i)}</li>`).join('')}</ol></section>` : '';
+    const guardText = cur?.guard ? esc(cur.guard) : 'This step is finished.';
     const card = view.finished
-      ? `<article class="jr-card jr-finish"><p class="jr-kicker">Finished</p><h3>All ${view.steps.length} steps are done.</h3><p>Copy your notes as Markdown from the toolbar, or go back to any step from the map above.</p></article>`
-      : `<article class="jr-card" aria-labelledby="jr-title"><p class="jr-kicker">Step ${cur.n} of ${view.steps.length}${isDone ? ' · done' : ''}</p><h3 id="jr-title">${esc(cur.title)}</h3>`
+      ? `<article class="jr-card jr-finish"><span class="jr-finish-mark" aria-hidden="true">✓</span><h3>All ${n} steps are done.</h3><p>Copy your notes as Markdown from the toolbar, or open any step from the roadmap to look again.</p></article>`
+      : `<article class="jr-card" aria-labelledby="jr-title">`
+        + `<p class="jr-kicker"><span>Step ${cur.n} of ${n}</span><span class="jr-pill ${isDone ? 'is-passed' : ''}">${isDone ? 'Check passed' : 'In progress'}</span></p>`
+        + `<h3 id="jr-title">${esc(cur.title)}</h3>`
         + (cur.ask ? `<p class="jr-ask">${esc(cur.ask)}</p>` : '')
-        + (cur.why ? `<p class="jr-why"><strong>Why it matters.</strong> ${esc(cur.why)}</p>` : '')
-        + (cur.lead ? `<p class="jr-lead">${esc(cur.lead)}</p>` : '')
-        + (cur.do.length ? `<h4 class="jr-label">Do</h4>${list(cur.do)}` : '')
+        + (cur.why || cur.lead ? `<div class="jr-why">${cur.why ? `<p><strong>Why it matters.</strong> ${esc(cur.why)}</p>` : ''}${cur.lead ? `<p>${esc(cur.lead)}</p>` : ''}</div>` : '')
+        + doList
         + (cur.words ? `<p class="jr-words"><strong>New words.</strong> ${esc(cur.words)}</p>` : '')
-        + (cur.output ? `<div class="jr-box jr-output"><h4 class="jr-label">Output</h4><p>${esc(cur.output)}</p></div>` : '')
-        + (cur.guard ? `<label class="jr-box jr-guard${isDone ? ' is-passed' : ''}"><input type="checkbox" data-jr="guard"${isDone ? ' checked' : ''}><span><strong>Guard.</strong> ${esc(cur.guard)}<em>${isDone ? 'Passed.' : 'Tick when this is true. You cannot move on before.'}</em></span></label>` : `<label class="jr-box jr-guard${isDone ? ' is-passed' : ''}"><input type="checkbox" data-jr="guard"${isDone ? ' checked' : ''}><span><strong>Done?</strong> Tick when this step is finished.</span></label>`)
-        + `<label class="jr-notes"><span>Your notes for this step <em>(kept in this browser only)</em></span><textarea data-note data-note-key="${esc(`${view.key}:${cur.n}`)}" rows="3" placeholder="What you decided, found or still need to check."></textarea></label>`
-        + `<div class="jr-nav"><button type="button" class="article-action" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><button type="button" class="article-action jr-next" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step →'}</button></div></article>`;
-    return `<div class="tool-view jr"><div class="jr-top"><div class="jr-route" role="group" aria-label="Steps">${chips}</div><div class="tool-progress" role="img" aria-label="${view.percent}% done"><span style="width:${view.percent}%"></span></div></div>${card}</div>`;
+        + `<div class="jr-pair">`
+        + (cur.output ? `<section class="jr-out"><h4 class="jr-label">You will produce</h4><p>${esc(cur.output)}</p></section>` : '')
+        + `<label class="jr-check${isDone ? ' is-passed' : ''}"><input type="checkbox" data-jr="guard"${isDone ? ' checked' : ''}><span class="jr-tick" aria-hidden="true">✓</span><span class="jr-check-text"><span class="jr-label">${cur.guard ? 'Check before moving on' : 'Finished?'}</span><span>${guardText}</span><em>${isDone ? 'Passed. You can continue.' : 'Tick this when it is true.'}</em></span></label>`
+        + `</div>`
+        + `<details class="jr-note"><summary>Add a note for this step <em>(kept in this browser only)</em></summary><textarea data-note data-note-key="${esc(`${view.key}:${cur.n}`)}" rows="3" placeholder="What you decided, found or still need to check."></textarea></details>`
+        + `<div class="jr-nav"><button type="button" class="article-action" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><span class="jr-hint">${isDone ? '' : 'Pass the check to continue'}</span><button type="button" class="jr-next" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step'} <span aria-hidden="true">→</span></button></div></article>`;
+    return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${view.source ? ` · <a href="${esc(view.source)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
   if (view.type === 'flow') {
     const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
@@ -220,7 +226,7 @@ async function start(form) {
   form.innerHTML = `<div class="sim-controls">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons">${example}<button type="button" class="article-action" data-clear>Clear</button></p></div>`
     + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${btn('data-copy-present', 'Present link', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="article-action sim-edit-btn" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
-  let last = null;
+  let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {
     const choices = form.querySelectorAll(`input[type=checkbox][name="${name}"]`);
     return [name, choices.length ? [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(b => b.value) : form.elements[name].value];
@@ -260,6 +266,7 @@ async function start(form) {
     flowObserver?.disconnect();
     out.innerHTML = draw(last);
     wireFlows(out); restoreNotes();
+    { const card = out.querySelector('.jr-card'), at = last.view?.type === 'journey' ? last.view.at : null; if (card && lastAt !== null && at !== lastAt) card.classList.add('is-enter'); lastAt = at; }
     pre.textContent = JSON.stringify(last, null, 2);
     history.replaceState(null, '', link(input, present ? 'present' : ''));
     form.querySelector('[data-edit]').hidden = !present;
@@ -306,7 +313,7 @@ async function start(form) {
   });
   // Notes are typed into the result: keep them per step in this browser, and do not redraw while typing.
   out.addEventListener('input', event => { const t = event.target; if (t.matches?.('[data-note]')) { try { localStorage.setItem(`ek-tools:journey:${t.dataset.noteKey}`, t.value); } catch { /* storage blocked */ } } });
-  const restoreNotes = () => out.querySelectorAll('[data-note]').forEach(t => { try { t.value = localStorage.getItem(`ek-tools:journey:${t.dataset.noteKey}`) ?? ''; } catch { /* storage blocked */ } });
+  const restoreNotes = () => out.querySelectorAll('[data-note]').forEach(t => { try { t.value = localStorage.getItem(`ek-tools:journey:${t.dataset.noteKey}`) ?? ''; if (t.value.trim()) t.closest('details')?.setAttribute('open', ''); } catch { /* storage blocked */ } });
   // Pie: hovering or focusing a slice or a legend row lights up both and shows the detail.
   const lightUp = index => {
     const art = out.querySelector('.tool-pie'); if (!art) return;
