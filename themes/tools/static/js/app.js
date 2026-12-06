@@ -247,7 +247,10 @@ function drawMore(view) {
     const td = view.direction === 'td';
     const placedLabels = [];
     const overlaps = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
-    const labelFits = box => !placedLabels.some(p => overlaps(box, p)) && !view.nodes.some(n => overlaps(box, { x: n.x - 4, y: n.y - 4, w: n.w + 8, h: n.h + 8 }));
+    // A label may not sit on another label, on a box, or on a group's title.
+    const titleBoxes = (view.groups ?? []).map(g => ({ x: g.x + 6, y: g.y + 4, w: g.name.length * 8 + 16, h: 20 }));
+    const clashes = box => placedLabels.filter(p => overlaps(box, p)).length + view.nodes.filter(n => overlaps(box, { x: n.x - 4, y: n.y - 4, w: n.w + 8, h: n.h + 8 })).length + titleBoxes.filter(t => overlaps(box, t)).length;
+    const labelFits = box => clashes(box) === 0;
     let skipSlot = 0, backSlot = 0;
     const labelItems = [];
     const edgesSvg = (view.edges ?? []).map((e, ei) => {
@@ -294,21 +297,25 @@ function drawMore(view) {
       const endHead = head(x2, y2, x2 - cx, y2 - cy, hcls);
       const startHead = e.bidir ? head(x1, y1, x1 - cx, y1 - cy, hcls) : '';
       if (e.label) {
-        const ts = [0.5, 0.36, 0.64, 0.28, 0.72];
+        const ts = [0.5, 0.36, 0.64, 0.28, 0.72, 0.2, 0.8];
         labelItems.push({ pts: ts.map(t => qPoint(x1, y1, cx, cy, x2, y2, t)), text: e.label });
       }
       return `<path d="${d}" class="${cls}"/>${endHead}${startHead}`;
     }).join('');
     const labelsSvg = labelItems.map(({ pts, text }) => {
       const pw = Math.ceil(text.length * 6.9 + 14), ph = 20;
-      let chosen = pts[0];
-      const offsets = [[0, 0], [0, -14], [0, 14], [0, -26], [0, 26]];
+      // Try places along the arrow, then a little off it; if none is clear, take the one that clashes least.
+      let chosen = pts[0], found = false, best = Infinity, bestBox = null;
+      const offsets = [[0, 0], [0, -14], [0, 14], [0, -26], [0, 26], [0, -40], [0, 40]];
       outer: for (const [px, py] of pts) {
         for (const [dx, dy] of offsets) {
           const cand = { x: px + dx - pw / 2, y: py + dy - ph / 2, w: pw, h: ph };
-          if (labelFits(cand)) { chosen = [px + dx, py + dy]; placedLabels.push(cand); break outer; }
+          const c = clashes(cand);
+          if (c === 0) { chosen = [px + dx, py + dy]; placedLabels.push(cand); found = true; break outer; }
+          if (c < best) { best = c; bestBox = { cand, at: [px + dx, py + dy] }; }
         }
       }
+      if (!found && bestBox) { chosen = bestBox.at; placedLabels.push(bestBox.cand); }
       const [lx, ly] = chosen;
       return `<rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - ph / 2).toFixed(1)}" width="${pw}" height="${ph}" rx="6" class="dg-pill"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(text)}</text>`;
     }).join('');

@@ -140,11 +140,48 @@ export function run(data, input) {
   }
 
   const maxRank = Math.max(0, ...rank.values());
-  nodes.forEach((n, order) => {
+
+  // Reorder the nodes inside each rank so fewer arrows cross (average position of the neighbours, a few sweeps). The first order
+  // is kept unless the new one crosses less, so a diagram that is already tidy does not move.
+  const adjacent = edges.filter((e, idx) => !back.has(idx) && e.from !== e.to);
+  const rankOf = id => rank.get(id) ?? 0;
+  // Groups keep their place (the layout stacks them in the order they were written), so only nodes of the same group trade places.
+  const block = n => { const gi = groups.findIndex(g => g.name === n.group); return gi < 0 ? 1000 : gi; };
+  const inRank = r => nodes.filter(n => rankOf(n.id) === r).sort((a, b) => block(a) - block(b) || a.order - b.order);
+  const positions = () => { const pos = new Map(); for (let r = 0; r <= maxRank; r++) inRank(r).forEach((n, i) => pos.set(n.id, i)); return pos; };
+  const crossings = () => {
+    const pos = positions(); let count = 0;
+    const between = adjacent.filter(e => Math.abs(rankOf(e.to) - rankOf(e.from)) === 1);
+    for (let i = 0; i < between.length; i++) for (let j = i + 1; j < between.length; j++) {
+      const a = between[i], b = between[j];
+      const [a1, a2] = rankOf(a.from) < rankOf(a.to) ? [a.from, a.to] : [a.to, a.from], [b1, b2] = rankOf(b.from) < rankOf(b.to) ? [b.from, b.to] : [b.to, b.from];
+      if (rankOf(a1) !== rankOf(b1)) continue;
+      if ((pos.get(a1) - pos.get(b1)) * (pos.get(a2) - pos.get(b2)) < 0) count++;
+    }
+    return count;
+  };
+  nodes.forEach((n, i) => { n.order = i; });
+  let bestOrder = nodes.map(n => n.order), bestCross = crossings();
+  for (let sweep = 0; sweep < 6 && bestCross > 0; sweep++) {
+    const down = sweep % 2 === 0;
+    const ranks = [...Array(maxRank + 1).keys()]; if (!down) ranks.reverse();
+    for (const r of ranks) {
+      const pos = positions();
+      const key = new Map();
+      for (const n of inRank(r)) {
+        const neighbours = adjacent.flatMap(e => e.from === n.id ? [e.to] : e.to === n.id ? [e.from] : []).filter(id => down ? rankOf(id) < r : rankOf(id) > r);
+        key.set(n.id, neighbours.length ? neighbours.reduce((t, id) => t + pos.get(id), 0) / neighbours.length : pos.get(n.id));
+      }
+      inRank(r).sort((a, b) => block(a) - block(b) || key.get(a.id) - key.get(b.id) || a.order - b.order).forEach((n, i) => { n.order = i; });
+    }
+    const c = crossings();
+    if (c < bestCross) { bestCross = c; bestOrder = nodes.map(n => n.order); }
+  }
+  nodes.forEach((n, i) => { n.order = bestOrder[i]; });
+  nodes.forEach(n => {
     n.w = Math.min(210, Math.max(118, n.label.length * 8.2 + 34));
     n.h = 46;
     n.rank = rank.get(n.id) ?? 0;
-    n.order = order;
   });
 
   // Pack groups into disjoint bands along the cross axis so group boxes never overlap.
