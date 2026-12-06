@@ -88,19 +88,29 @@ async function start(form) {
       return `<fieldset class="tool-field"><legend>${esc(input.label)}</legend>${boxes}</fieldset>`;
     }
     const control = input.type === 'textarea'
-      ? `<textarea id="${fid}" name="${esc(input.name)}" rows="5" aria-describedby="${fid}-hint">${esc(preset)}</textarea>`
+      ? `<textarea id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 6}" aria-describedby="${fid}-hint">${esc(preset)}</textarea>`
       : `<input id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off" aria-describedby="${fid}-hint">`;
     return `<div class="tool-field"><label for="${fid}">${esc(input.label)}</label>${control}${input.hint ? `<p class="tool-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
   };
   const optionalOpen = SLOTS.some(slot => query.get(slot.name));
-  const optional = `<details class="tool-optional"${optionalOpen ? ' open' : ''}><summary>Optional text: title, description, summary, legend, note</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea' })).join('')}</details>`;
+  const optional = `<details class="tool-optional"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
   const names = [...data.inputs.map(i => i.name), ...SLOTS.map(slot => slot.name)];
-  form.innerHTML = `<h3 class="tool-title">${esc(data.title)}</h3>${data.inputs.map(field).join('')}${optional}<div class="tool-out" aria-live="polite"></div><p class="tool-actions"><button type="button" class="article-action" data-copy-view>Copy link to this view</button><span class="tool-copied" role="status"></span></p><details class="tool-json"><summary>Result as JSON (what an agent receives)</summary><pre></pre></details>`;
-  const out = form.querySelector('.tool-out'), pre = form.querySelector('pre'), copied = form.querySelector('.tool-copied');
+  const example = data.example_link ? `<button type="button" class="article-action" data-example>Load an example</button>` : '';
+  // The tool is two things side by side: the controls (small) and the stage (the result, large).
+  form.innerHTML = `<div class="sim-controls">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons">${example}<button type="button" class="article-action" data-clear>Clear</button></p></div>`
+    + `<div class="sim-stage"><div class="sim-bar"><button type="button" class="article-action" data-copy-view>Copy link</button><button type="button" class="article-action" data-toggle-json aria-pressed="false">JSON</button><span class="tool-copied" role="status"></span></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+  const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   const read = () => Object.fromEntries(names.map(name => {
     const choices = form.querySelectorAll(`input[type=checkbox][name="${name}"]`);
     return [name, choices.length ? [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(b => b.value) : form.elements[name].value];
   }));
+  const write = values => {
+    for (const name of names) {
+      const el = form.elements[name], text = values.get(name) ?? '';
+      if (el instanceof RadioNodeList || el?.type === 'checkbox') { const wanted = new Set(text.split(',')); form.querySelectorAll(`input[name="${name}"]`).forEach(b => { b.checked = wanted.has(b.value); }); }
+      else if (el) el.value = text;
+    }
+  };
   const link = input => {
     const params = new URLSearchParams();
     for (const [k, v] of Object.entries(input)) { const text = Array.isArray(v) ? v.join(',') : v; if (text && String(text).trim()) params.set(k, text); }
@@ -127,13 +137,19 @@ async function start(form) {
     out.innerHTML = draw(result);
     pre.textContent = JSON.stringify(result, null, 2);
     history.replaceState(null, '', url);
-    copied.textContent = url.length > 1800 ? ' This link is very long; some apps may cut it off.' : '';
+    copied.textContent = url.length > 1800 ? 'This link is very long; some apps may cut it off.' : '';
   };
   form.addEventListener('input', update); form.addEventListener('change', update); form.addEventListener('submit', e => e.preventDefault());
   form.querySelector('[data-copy-view]').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.href); copied.textContent = ' Link copied.'; } catch { copied.textContent = ' Copy the address from the browser bar.'; }
+    try { await navigator.clipboard.writeText(location.href); copied.textContent = 'Link copied.'; } catch { copied.textContent = 'Copy the address from the browser bar.'; }
     setTimeout(update, 2500);
   });
+  form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); });
+  form.querySelector('[data-example]')?.addEventListener('click', () => { write(new URLSearchParams(data.example_link)); update(); });
+  form.querySelector('[data-clear]').addEventListener('click', () => { write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
+  // With nothing in the address, start from the example so the stage is never empty on first open.
+  if (data.example_link && ![...names].some(name => query.get(name))) write(new URLSearchParams(data.example_link));
   update(); form.hidden = false;
+  document.querySelector('.sim-docs')?.removeAttribute('open');
 }
-for (const form of document.querySelectorAll('form[data-tool]')) start(form).catch(() => { form.innerHTML = '<p>The tool could not load. The text in the article has the same answers.</p>'; form.hidden = false; });
+for (const form of document.querySelectorAll('form[data-tool]')) start(form).catch(() => { form.innerHTML = '<p>The tool could not load. The text below has the same information.</p>'; form.hidden = false; });

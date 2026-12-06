@@ -14,12 +14,6 @@ tags: [tool, planning, flow]
 
 The page is filled in from its address, so a person or an AI model can build the link and you only have to open it.
 
-## Try it
-
-Change anything below. The address updates as you type, so the link always matches what you see.
-
-{{< tool "flow" >}}
-
 ## Link to a filled-in view
 
 Put the values in the address after `?`. The link below shows Plan, Build, Test and Ship, with Test going back to Build.

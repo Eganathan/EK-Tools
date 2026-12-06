@@ -14,12 +14,6 @@ tags: [tool, planning, checklist]
 
 The page is filled in from its address, so a person or an AI model can build the link and you only have to open it.
 
-## Try it
-
-Change anything below. The address updates as you type, so the link always matches what you see.
-
-{{< tool "checklist" >}}
-
 ## Link to a filled-in view
 
 Put the values in the address after `?`. The link below shows four items, two done and two pending, as a progress bar and a ticked list.

@@ -14,12 +14,6 @@ You are solving an algorithm question and the input can get large. This tool tel
 
 As a rough guide, a computer does about 10^8 simple steps per second.
 
-## Try it
-
-Type the largest value n can have. The row that fits is shown with the reason.
-
-{{< tool "running-time" >}}
-
 ## The table
 
 This is the same data the tool uses. If the tool does not load, read your answer from here.

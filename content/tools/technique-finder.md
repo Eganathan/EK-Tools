@@ -12,12 +12,6 @@ You have a problem and an answer that is too slow, and you do not know which ide
 
 **Use it** when you are stuck on how to speed something up. **Skip it** when you already know the technique.
 
-## Try it
-
-Tick everything that applies.
-
-{{< tool "technique-finder" >}}
-
 ## The table
 
 This is the same data the tool uses. If the tool does not load, find your row here.

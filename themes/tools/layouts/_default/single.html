@@ -1,15 +1,22 @@
 {{ define "main" }}
 {{ partial "page-top.html" . }}
 {{ $repo := .Site.Params.repository }}
+{{ with .Params.tool }}
+{{- /* A tool page is the tool: inputs on the left, the live result on the right. The article text sits below, folded away once the tool runs. */ -}}
+<section class="sim" aria-labelledby="sim-title">
+  <header class="sim-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1 id="sim-title">{{ $.Title }}</h1>{{ with $.Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
+  <form class="tool" data-tool="{{ . }}" data-logic="{{ printf "/tools/%s/logic.mjs" . | relURL }}" data-data="{{ printf "/tools/%s/data.json" . | relURL }}" hidden><p class="tool-loading">Loading the tool…</p></form>
+  <noscript><p class="sim-noscript">This tool needs JavaScript. The text below has the same information, and the tool can also be run from the command line.</p></noscript>
+  <details class="sim-docs" open>
+    <summary>About this tool, the link format and agent use</summary>
+    <div class="prose">{{ $.Content }}</div>
+    <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Raw ↗</a> <a href="https://github.com/Eganathan/{{ $repo }}/edit/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Edit ↗</a></p>
+  </details>
+</section>
+{{ else }}
 <article>
-  <header class="article-header panel">
-    <div class="article-actions" role="group" aria-label="Page actions">
-      <a class="article-action" href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ .File.Path }}" target="_blank" rel="noopener" title="The source Markdown on GitHub">Raw ↗</a>
-      <a class="article-action" href="https://github.com/Eganathan/{{ $repo }}/edit/master/content/{{ .File.Path }}" target="_blank" rel="noopener" title="Suggest a change to this page on GitHub">Edit ↗</a>
-    </div>
-    <p class="eyebrow">{{ with .Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p>
-    <div class="tag-list">{{ range .Params.tags }}<a class="tag" href="{{ (printf "/tags/%s/" (. | urlize)) | relURL }}">{{ . }}</a>{{ end }}</div>
-  </header>
+  <header class="article-header panel"><p class="eyebrow">{{ .Section | title }}</p><h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p></header>
   <div class="article-layout"><div class="article-body panel prose">{{ .Content }}</div>{{ if gt (len .Fragments.Headings) 0 }}<details class="toc" open><summary>On this page</summary>{{ .TableOfContents }}</details>{{ end }}</div>
 </article>
+{{ end }}
 {{ end }}
