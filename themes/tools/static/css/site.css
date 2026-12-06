@@ -627,7 +627,7 @@
 .lk tr.lk-hit th,.lk tr.lk-hit td { background:color-mix(in srgb,var(--ek-accent) 11%,transparent); }
 .lk tr.lk-hit th { color:var(--ek-text); }
 .sq-wrap { overflow-x:auto; }
-.sq-svg { display:block;max-width:100%;height:auto;margin:0 auto; }
+.sq-svg { display:block;width:100%;max-width:1100px;height:auto;margin:0 auto; }
 .sq-life { stroke:var(--ek-border);stroke-width:2;stroke-dasharray:5 4; }
 .sq-actor { fill:var(--ek-bg);stroke:var(--ek-border);stroke-width:1.5; }
 .sq-actor-name { fill:var(--ek-text);font-size:13px;font-weight:700; }
@@ -636,7 +636,7 @@
 .sq-head { fill:none;stroke:var(--ek-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
 .sq-msg { fill:var(--ek-text);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--ek-surface);stroke-width:5px;stroke-linejoin:round; }
 .dg-wrap { overflow-x:auto; }
-.dg-svg { display:block;max-width:100%;height:auto;margin:0 auto; }
+.dg-svg { display:block;width:100%;max-width:1100px;height:auto;margin:0 auto; }
 .dg-group { fill:color-mix(in srgb,var(--ek-text) 4%,transparent);stroke:var(--ek-border);stroke-width:1.5;stroke-dasharray:6 4; }
 .dg-group-name { fill:var(--ek-muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase; }
 .dg-node { fill:var(--ek-bg);stroke:var(--ek-accent);stroke-width:2; }
@@ -647,3 +647,13 @@
 .dg-head.is-dashed { stroke:var(--ek-accent); }
 .dg-elabel { fill:var(--ek-text);font-size:12px;font-weight:500; }
 .dg-pill { fill:var(--ek-surface);stroke:var(--ek-border);stroke-width:1; }
+
+/* Diagrams and sequence charts: hovering or tabbing to a part keeps it and what it connects to bright, and fades the rest */
+.hl { transition:opacity .15s; outline:none; }
+.hl-hit { fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke; }
+.has-focus .hl { opacity:.16; }
+.has-focus .hl.is-on { opacity:1; }
+.has-focus .hl.is-on .dg-edge,.has-focus .hl.is-on .dg-head,.has-focus .hl.is-on .sq-line,.has-focus .hl.is-on .sq-head { stroke:var(--ek-accent);stroke-width:3; }
+.has-focus .hl.is-on .dg-node,.has-focus .hl.is-on .sq-actor { stroke-width:3; }
+.hl:focus-visible .dg-node,.hl:focus-visible .sq-actor { stroke:var(--ek-text);stroke-width:3; }
+@media (prefers-reduced-motion:reduce) { .hl { transition:none; } }

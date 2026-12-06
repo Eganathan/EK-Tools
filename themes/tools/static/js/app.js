@@ -214,16 +214,16 @@ function drawMore(view) {
     const ax = i => n <= 1 ? padX : padX + i * colW;
     const head = view.actors.map((a, i) => {
       const x = ax(i), boxW = Math.min(132, Math.max(76, a.length * 8 + 22)), show = a.length > 16 ? a.slice(0, 15) + '…' : a;
-      return `<line x1="${x}" y1="42" x2="${x}" y2="${height - 12}" class="sq-life"/><rect x="${x - boxW / 2}" y="8" width="${boxW}" height="32" rx="8" class="sq-actor"/><text x="${x}" y="28" text-anchor="middle" class="sq-actor-name"><title>${esc(a)}</title>${esc(show)}</text>`;
+      return `<g class="hl" data-k="a:${i}" tabindex="0"><line x1="${x}" y1="42" x2="${x}" y2="${height - 12}" class="sq-life"/><rect x="${x - boxW / 2}" y="8" width="${boxW}" height="32" rx="8" class="sq-actor"/><text x="${x}" y="28" text-anchor="middle" class="sq-actor-name"><title>${esc(a)}</title>${esc(show)}</text></g>`;
     }).join('');
     const msgs = view.steps.map((s, idx) => {
       const x1 = ax(s.fromIndex), x2 = ax(s.toIndex), y = topY + idx * rowH + 24;
       const lbl = `${s.n}. ${s.label}`;
       if (s.fromIndex === s.toIndex) {
-        return `<path d="M${x1} ${y - 6} H${x1 + 38} V${y + 14} H${x1 + 5}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${x1 + 11} ${y + 9} L${x1 + 3} ${y + 14} L${x1 + 11} ${y + 19}" class="sq-head"/><text x="${x1 + 44}" y="${y + 7}" text-anchor="start" class="sq-msg">${esc(lbl)}</text>`;
+        return `<g class="hl" data-k="m:${idx} a:${s.fromIndex}"><path d="M${x1} ${y - 6} H${x1 + 38} V${y + 14} H${x1 + 5}" class="hl-hit"/><path d="M${x1} ${y - 6} H${x1 + 38} V${y + 14} H${x1 + 5}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${x1 + 11} ${y + 9} L${x1 + 3} ${y + 14} L${x1 + 11} ${y + 19}" class="sq-head"/><text x="${x1 + 44}" y="${y + 7}" text-anchor="start" class="sq-msg">${esc(lbl)}</text></g>`;
       }
       const dir = x2 > x1 ? 1 : -1, tip = x2 - dir * 3;
-      return `<line x1="${x1}" y1="${y}" x2="${tip}" y2="${y}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${tip - dir * 8} ${y - 5} L${tip} ${y} L${tip - dir * 8} ${y + 5}" class="sq-head"/><text x="${(x1 + x2) / 2}" y="${y - 9}" text-anchor="middle" class="sq-msg">${esc(lbl)}</text>`;
+      return `<g class="hl" data-k="m:${idx} a:${s.fromIndex} a:${s.toIndex}"><line x1="${x1}" y1="${y}" x2="${tip}" y2="${y}" class="hl-hit"/><line x1="${x1}" y1="${y}" x2="${tip}" y2="${y}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${tip - dir * 8} ${y - 5} L${tip} ${y} L${tip - dir * 8} ${y + 5}" class="sq-head"/><text x="${(x1 + x2) / 2}" y="${y - 9}" text-anchor="middle" class="sq-msg">${esc(lbl)}</text></g>`;
     }).join('');
     return `<div class="tool-view sq-wrap"><svg class="sq-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
   }
@@ -259,8 +259,8 @@ function drawMore(view) {
       if (a.id === b.id) {
         const cx = a.x + a.w / 2, top = a.y - 30;
         const d = `M${cx - 16} ${a.y} C${cx - 18} ${top} ${cx + 18} ${top} ${cx + 16} ${a.y - 2}`;
-        if (e.label) labelItems.push({ pts: [[cx, top - 8]], text: e.label });
-        return `<path d="${d}" class="${cls}"/>${head(cx + 16, a.y - 1, 0, 1, hcls)}`;
+        if (e.label) labelItems.push({ pts: [[cx, top - 8]], text: e.label, e: ei });
+        return `<g class="hl" data-k="e:${ei} n:${a.id}"><path d="${d}" class="hl-hit"/><path d="${d}" class="${cls}"/>${head(cx + 16, a.y - 1, 0, 1, hcls)}</g>`;
       }
       let x1, y1, x2, y2, cx, cy;
       const rA = a.rank ?? 0, rB = b.rank ?? 0;
@@ -298,11 +298,11 @@ function drawMore(view) {
       const startHead = e.bidir ? head(x1, y1, x1 - cx, y1 - cy, hcls) : '';
       if (e.label) {
         const ts = [0.5, 0.36, 0.64, 0.28, 0.72, 0.2, 0.8];
-        labelItems.push({ pts: ts.map(t => qPoint(x1, y1, cx, cy, x2, y2, t)), text: e.label });
+        labelItems.push({ pts: ts.map(t => qPoint(x1, y1, cx, cy, x2, y2, t)), text: e.label, e: ei });
       }
-      return `<path d="${d}" class="${cls}"/>${endHead}${startHead}`;
+      return `<g class="hl" data-k="e:${ei} n:${a.id} n:${b.id}"><path d="${d}" class="hl-hit"/><path d="${d}" class="${cls}"/>${endHead}${startHead}</g>`;
     }).join('');
-    const labelsSvg = labelItems.map(({ pts, text }) => {
+    const labelsSvg = labelItems.map(({ pts, text, e }) => {
       const pw = Math.ceil(text.length * 6.9 + 14), ph = 20;
       // Try places along the arrow, then a little off it; if none is clear, take the one that clashes least.
       let chosen = pts[0], found = false, best = Infinity, bestBox = null;
@@ -317,9 +317,9 @@ function drawMore(view) {
       }
       if (!found && bestBox) { chosen = bestBox.at; placedLabels.push(bestBox.cand); }
       const [lx, ly] = chosen;
-      return `<rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - ph / 2).toFixed(1)}" width="${pw}" height="${ph}" rx="6" class="dg-pill"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(text)}</text>`;
+      return `<g class="hl" data-k="e:${e}"><rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - ph / 2).toFixed(1)}" width="${pw}" height="${ph}" rx="6" class="dg-pill"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(text)}</text></g>`;
     }).join('');
-    const nodesSvg = view.nodes.map((n, ni) => `${sketchBox(n.x, n.y, n.w, n.h, ni * 23 + 5, 'dg-node')}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 5}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text>`).join('');
+    const nodesSvg = view.nodes.map((n, ni) => `<g class="hl" data-k="n:${n.id}" tabindex="0">${sketchBox(n.x, n.y, n.w, n.h, ni * 23 + 5, 'dg-node')}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 5}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text></g>`).join('');
     const minY = Math.min(0, ...view.nodes.map(n => n.y), ...view.groups.map(g => g.y), ...placedLabels.map(p => p.y - 8));
     const maxX = Math.max(view.width, ...view.nodes.map(n => n.x + n.w + 24), ...placedLabels.map(p => p.x + p.w + 16));
     const maxY = Math.max(view.height, ...view.nodes.map(n => n.y + n.h + 24), ...placedLabels.map(p => p.y + p.h + 16));
@@ -578,3 +578,23 @@ document.addEventListener('click', async event => {
   catch { button.title = 'Copy failed: your browser blocked the clipboard'; }
   setTimeout(() => { button.classList.remove('is-copied'); button.title = 'Copy link'; }, 1800);
 });
+
+// Diagrams and sequence charts: point at (or tab to) a box, actor, arrow or label and the connected parts stay bright while the rest fades.
+// Every part names its keys in data-k ("n:3" a node, "e:1" an arrow, "a:0" an actor, "m:2" a message).
+{
+  const keysOf = el => (el.dataset.k || '').split(' ');
+  const focusOn = target => {
+    const svg = target.closest('svg'); if (!svg) return;
+    const parts = [...svg.querySelectorAll('.hl')], first = keysOf(target)[0];
+    const on = new Set(parts.filter(el => keysOf(el).includes(first)));
+    // An arrow brings its own label and both ends along; a box or actor brings the arrows at it, with their labels and far ends.
+    for (const arrow of [...on].filter(el => /^[em]:/.test(keysOf(el)[0]))) for (const k of keysOf(arrow)) parts.filter(o => k === keysOf(arrow)[0] ? keysOf(o).includes(k) : keysOf(o)[0] === k).forEach(o => on.add(o));
+    parts.forEach(el => el.classList.toggle('is-on', on.has(el))); svg.classList.add('has-focus');
+  };
+  const focusOff = svg => { svg?.classList.remove('has-focus'); svg?.querySelectorAll('.is-on').forEach(el => el.classList.remove('is-on')); };
+  const part = event => event.target.closest?.('.hl');
+  document.addEventListener('pointerover', event => { const el = part(event); if (el) focusOn(el); });
+  document.addEventListener('pointerout', event => { const el = part(event); if (el && !el.contains(event.relatedTarget)) focusOff(el.closest('svg')); });
+  document.addEventListener('focusin', event => { const el = part(event); if (el) focusOn(el); });
+  document.addEventListener('focusout', event => { const el = part(event); if (el) focusOff(el.closest('svg')); });
+}
