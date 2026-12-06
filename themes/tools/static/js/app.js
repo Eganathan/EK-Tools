@@ -327,7 +327,7 @@ function drawMore(view) {
     return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}${labelsSvg}</svg></div>`;
   }
   if (view.type === 'report') {
-    return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
+    return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result, true) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
   }
   return '';
 }
@@ -339,7 +339,10 @@ let compactModule = null, formatModule = null;
 const compactCode = () => (compactModule ??= import(new URL('compact.mjs', SCRIPT_URL).href));
 const formatCode = () => (formatModule ??= import(new URL('format.mjs', SCRIPT_URL).href));
 
-function drawResult(result) {
+// A small line saying where the result was made. It is part of the figure, so images, the saved web page and Present carry it; the
+// normal page hides it. credit=off in the address leaves it out. A tool inside a report does not repeat it: the report has one.
+let creditOff = false;
+function drawResult(result, nested = false) {
   const slot = result.slots ?? {};
   const notes = (result.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('');
   if (!result.ok) return `<p class="tool-summary tool-empty">${esc(result.summary)}</p>${notes ? `<ul class="tool-notes">${notes}</ul>` : ''}`;
@@ -356,6 +359,7 @@ function drawResult(result) {
     + (slot.legend ? `<p class="tool-fig-legend">${esc(slot.legend)}</p>` : '')
     + (notes ? `<ul class="tool-notes">${notes}</ul>` : '')
     + (slot.note ? `<figcaption class="tool-fig-note">${esc(slot.note)}</figcaption>` : '')
+    + (creditOff || nested ? '' : `<p class="tool-credit">Made with <a href="https://tools.eknath.dev/" rel="noopener">tools.eknath.dev</a></p>`)
     + `</figure>`;
 }
 
@@ -370,7 +374,8 @@ async function figureSvg(figure, stage) {
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
   const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
-  const inner = new XMLSerializer().serializeToString(figure);
+  const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
+  const inner = new XMLSerializer().serializeToString(copy);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;
   return { svg, width, height };
 }
@@ -409,6 +414,7 @@ async function start(form) {
   const id = `tool-${++uid}`; let query = await readAddress(), present = query.get('mode') === 'present';
   const setPresent = on => { present = on; document.documentElement.classList.toggle('sim-present', on); };
   setPresent(present);
+  creditOff = query.get('credit') === 'off';
   // The host: lets a tool (the report) run other tools by name. Their code is loaded once, up front.
   const loaded = {};
   const toolUrl = (tool, file) => form.dataset.logic.replace(/\/tools\/[^/]+\/logic\.mjs$/, `/tools/${tool}/${file}`);
@@ -440,7 +446,7 @@ async function start(form) {
   const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
-  const dlItems = item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="print"', 'Print or save as PDF');
+  const dlItems = item('data-credit', 'Credit line: on') + item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="print"', 'Print or save as PDF');
   form.innerHTML = `<details class="sim-controls"${wide && data.tool === 'journey' ? '' : ' open'}><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
     + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Copy', item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-copy-md', 'Text as Markdown'))}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('Download', dlItems, true)}${btn('data-toggle-json aria-pressed="false"', 'Data for a model', 'Show exactly what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
@@ -461,6 +467,7 @@ async function start(form) {
     const params = new URLSearchParams();
     for (const [k, v] of Object.entries(input)) { const text = Array.isArray(v) ? v.join(',') : v; if (text && String(text).trim()) params.set(k, text); }
     if (withMode) params.set('mode', withMode);
+    if (creditOff) params.set('credit', 'off');
     const text = params.toString(); return location.origin + location.pathname + (text ? `#${text}` : '');
   };
   // Every slot is optional: nothing is drawn for an empty one, so there is no blank heading or gap.
@@ -493,7 +500,7 @@ async function start(form) {
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
   form.addEventListener('input', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('submit', e => e.preventDefault());
-  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
+  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-view]').addEventListener('click', async () => copy(await compact(read()), 'Link copied.'));
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'Present link copied.'));
   form.querySelector('[data-present]').addEventListener('click', () => { setPresent(true); update(); window.scrollTo(0, 0); });
@@ -501,7 +508,7 @@ async function start(form) {
   // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
   window.addEventListener('hashchange', async () => {
     query = await readAddress();
-    write(query); setPresent(query.get('mode') === 'present'); update();
+    write(query); creditOff = query.get('credit') === 'off'; setPresent(query.get('mode') === 'present'); update();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
   // Download: every option works on what is on the screen now.
@@ -518,6 +525,10 @@ async function start(form) {
     if (kind === 'print') window.print();
   };
   form.addEventListener('click', event => { const b = event.target.closest?.('[data-dl]'); if (b) download(b.dataset.dl); });
+  const creditButton = form.querySelector('[data-credit]');
+  const showCredit = () => { if (creditButton) creditButton.textContent = `Credit line: ${creditOff ? 'off' : 'on'}`; };
+  creditButton?.addEventListener('click', () => { creditOff = !creditOff; showCredit(); update(); });
+  showCredit();
   // Menus: one open at a time; a choice, a click elsewhere or Escape closes them; Escape puts focus back on the menu button.
   const menus = () => [...form.querySelectorAll('.ek-menu')];
   form.addEventListener('toggle', event => { if (event.target.open) menus().filter(m => m !== event.target).forEach(m => { m.open = false; }); }, true);

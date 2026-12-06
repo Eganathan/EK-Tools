@@ -9,6 +9,7 @@ Share results with a user by putting parameters after `#` in a URL. Everything a
 1. Pick a tool URL below: `{{ "tools/" | absURL }}<id>/`
 2. Put URL-encoded `name=value` parameters after `#`.
 3. Add `&mode=present` to hide the article and editor and show only the result.
+   The Present screen and saved images carry a small "Made with tools.eknath.dev" line; add `&credit=off` to leave it out.
 4. Optional text parameters on every tool (omit any you do not need): `title`, `description`, `summary`, `legend`, `note`.
 
 Example:
