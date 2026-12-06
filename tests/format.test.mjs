@@ -59,6 +59,38 @@ test('toMarkdown formats tables, bars, timelines, and reports cleanly', () => {
     view: { type: 'report', blocks: [] }
   });
   assert.match(reportMd, /^# Report\n\n## Hello\n\nBody/);
+
+  const statsMd = toMarkdown({
+    summary: '1 metric',
+    slots: {},
+    matches: [],
+    view: { type: 'stats', items: [{ label: 'Tests', value: '178', status: 'ok', note: 'pass' }] }
+  });
+  assert.match(statsMd, /\| Tests \| 178 \| ok \| pass \|/);
+
+  const compareMd = toMarkdown({
+    summary: 'compare',
+    slots: {},
+    matches: [],
+    view: { type: 'compare', aspectLabel: 'Aspect', options: ['Before', 'After'], rows: [{ label: 'Setup', cells: ['Hard', 'Easy'] }], highlight: 1 }
+  });
+  assert.match(compareMd, /\| Aspect \| Before \| After \(preferred\) \|/);
+
+  const lookupMd = toMarkdown({
+    summary: 'For 50k: O(n log n)',
+    slots: {},
+    matches: [],
+    view: { type: 'lookup', rows: [{ maxLabel: '10^5', answer: 'O(n log n)', note: 'sort', hit: true }] }
+  });
+  assert.match(lookupMd, /\| 10\^5 \(match\) \| O\(n log n\) \| sort \|/);
+
+  const seqMd = toMarkdown({
+    summary: '2 messages',
+    slots: {},
+    matches: [],
+    view: { type: 'sequence', actors: ['A', 'B'], steps: [{ n: 1, from: 'A', to: 'B', label: 'call', dashed: false }, { n: 2, from: 'B', to: 'A', label: 'ok', dashed: true }] }
+  });
+  assert.match(seqMd, /1\. \*\*A -> B\*\*: call\n2\. \*\*B --> A\*\*: ok/);
 });
 
 test('cli.mjs exits cleanly with code 2 on missing args or bad JSON', () => {
@@ -68,4 +100,6 @@ test('cli.mjs exits cleanly with code 2 on missing args or bad JSON', () => {
       err => err.status === 2
     );
   }
+  const out = execFileSync('node', [path.join(root, 'cli.mjs'), 'report', '{"report":"```stats\\nTests | 10 | ok\\n```"}'], { encoding: 'utf8' });
+  assert.equal(JSON.parse(out).ok, true);
 });

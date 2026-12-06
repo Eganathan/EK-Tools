@@ -1,0 +1,66 @@
+{
+ "tool": "stats",
+ "title": "Scorecard",
+ "primary": "metrics",
+ "inputs": [
+  {
+   "name": "metrics",
+   "type": "textarea",
+   "label": "Metrics: Label | Value | Status | Note",
+   "hint": "One per line, or Label = Value [ok|warn|danger]. Status and note are optional.",
+   "rows": 6
+  }
+ ],
+ "example_link": "?title=Release+check&metrics=Tests+%7C+178%2F178+%7C+ok+%7C+all+suites%0AHugo+build+%7C+45+ms+%7C+ok%0AWarnings+%7C+2+%7C+warn+%7C+stale+docs%0AErrors+%7C+0+%7C+ok",
+ "examples": [
+  {
+   "input": {
+    "metrics": "Tests | 178/178 | ok | all suites\nBuild | 45 ms | ok\nWarnings | 2 | warn\nErrors | 0 | ok"
+   },
+   "ids": [
+    "Tests",
+    "Build",
+    "Warnings",
+    "Errors"
+   ],
+   "summary": "4 metrics, 3 ok, 1 warning"
+  },
+  {
+   "input": {
+    "metrics": "Tests = 178/178 [ok], Latency = 420ms [danger], Region = ap-south-1"
+   },
+   "ids": [
+    "Tests",
+    "Latency",
+    "Region"
+   ],
+   "details": [
+    "178/178 (ok)",
+    "420ms (danger)",
+    "ap-south-1"
+   ]
+  },
+  {
+   "input": {
+    "metrics": "- Uptime: 99.98% [pass]\n- Queue: 12 [unknown]"
+   },
+   "ids": [
+    "Uptime",
+    "Queue"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "metrics": "just text"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

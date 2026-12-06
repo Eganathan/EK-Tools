@@ -33,6 +33,11 @@ if (!cmd) usage();
 if (cmd === 'link') { if (!a) usage(); if (!tools[a]) { console.error(`no tool called "${a}". Tools: ${names.join(', ')}`); process.exit(2); } console.log(makeLink(a, parseJson(b), siteBase)); }
 else if (cmd === 'report') {
   if (!a) usage();
+  if (a.trimStart().startsWith('{')) {
+    const result = use('report', parseJson(a));
+    console.log(JSON.stringify(result, null, 2));
+    process.exit(result.ok ? 0 : 1);
+  }
   const text = await readFile(a, 'utf8'), input = { report: text };
   if (flag('check')) { const r = use('report', input); console.error(`${r.ok ? 'ok' : 'NOT OK'}: ${r.summary}`); for (const n of r.notes ?? []) console.error(`  - ${n}`); if (!r.ok) process.exit(1); }
   console.log(makeLink('report', input, siteBase));

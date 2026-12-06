@@ -1,0 +1,73 @@
+{
+ "tool": "compare",
+ "title": "Comparison",
+ "primary": "rows",
+ "inputs": [
+  {
+   "name": "rows",
+   "type": "textarea",
+   "label": "Table: Aspect | Option A | Option B",
+   "hint": "First line names the aspect column and 2 to 5 options. One row per line below.",
+   "rows": 6
+  },
+  {
+   "name": "highlight",
+   "type": "text",
+   "label": "Highlight option (optional)",
+   "hint": "Option name or number (1, 2...) to mark as preferred."
+  }
+ ],
+ "example_link": "?title=How+agents+use+Tools&rows=Aspect+%7C+Local+CLI+%7C+URL+sharing%0ASetup+%7C+Clone+repo%2C+Node+20+%7C+Zero+setup%0AWorks+in+web+chats+%7C+No+%7C+Yes%0AChecks+math+%7C+Yes+%7C+Browser+checks+on+open%0APrivacy+%7C+Stays+local+%7C+Stays+in+%23+fragment&highlight=URL+sharing",
+ "examples": [
+  {
+   "input": {
+    "rows": "Aspect | Before | After\nSetup | Manual | One link\nExports | Broken | PNG and SVG",
+    "highlight": "After"
+   },
+   "ids": [
+    "Before",
+    "After"
+   ],
+   "summary": "Comparing Before vs After across 2 aspects (After highlighted)"
+  },
+  {
+   "input": {
+    "rows": "| Feature | Free | Pro | Team |\n|---|---|---|---|\n| Price | $0 | $12 | $39 |\n| SSO | No | No | Yes |",
+    "highlight": "2"
+   },
+   "ids": [
+    "Free",
+    "Pro",
+    "Team"
+   ],
+   "details": [
+    "Price: $0; SSO: No",
+    "highlighted · Price: $12; SSO: No",
+    "Price: $39; SSO: Yes"
+   ]
+  },
+  {
+   "input": {
+    "rows": "Aspect, A, B\n\"Speed, cold\", Fast, Slow",
+    "highlight": "Nope"
+   },
+   "ids": [
+    "A",
+    "B"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "rows": "Aspect | OnlyOne\nRow | 1"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

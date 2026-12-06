@@ -74,6 +74,10 @@ export function toMarkdown(result, readNote) {
     const find = (a, b) => view.cells.find(c => c.from === a && c.to === b);
     mdTable(['caller \\ callee', ...view.parts], view.parts.map(a => [a, ...view.parts.map(b => a === b ? '—' : (() => { const c = find(a, b); return c ? `${c.state}${c.how ? ` (${c.how})` : ''}` : '–'; })())]));
   }
+  else if (view?.type === 'stats') mdTable(['Metric', 'Value', 'Status', 'Note'], view.items.map(i => [i.label, i.value, i.status === 'neutral' ? '' : i.status, i.note || '']));
+  else if (view?.type === 'compare') mdTable([view.aspectLabel, ...view.options.map((o, i) => i === view.highlight ? `${o} (preferred)` : o)], view.rows.map(r => [r.label, ...r.cells]));
+  else if (view?.type === 'lookup') mdTable(['Up to', 'Answer', 'Note'], view.rows.map(r => [r.hit ? `${r.maxLabel} (match)` : r.maxLabel, r.answer, r.note || '']));
+  else if (view?.type === 'sequence') view.steps.forEach(s => lines.push(`${s.n}. **${s.from} ${s.dashed ? '-->' : '->'} ${s.to}**: ${s.label}`));
   else if (view?.type === 'journey') view.steps.forEach(st => { const note = readNote ? readNote(view.key, st.n) : ''; lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(current)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Check:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
   else if (view?.type === 'flow') view.steps.forEach((t, i) => lines.push(`${i + 1}. ${t}${view.loops.filter(l => l.from === i + 1).map(l => ` (back to step ${l.to})`).join('')}`));
   else result.matches.forEach((m, i) => lines.push(`${i + 1}. **${m.label}**: ${m.detail}`));

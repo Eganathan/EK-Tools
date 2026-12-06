@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
     return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
@@ -193,6 +193,39 @@ function drawMore(view) {
     const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
     return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Value</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
+  if (view.type === 'stats') {
+    const cards = view.items.map(i => `<li class="st-card is-${i.status}"><span class="st-label">${esc(i.label)}</span><strong class="st-val">${esc(i.value)}</strong>${i.note ? `<span class="st-note">${esc(i.note)}</span>` : ''}</li>`).join('');
+    return `<div class="tool-view"><ul class="st-grid" aria-label="Scorecard">${cards}</ul></div>`;
+  }
+  if (view.type === 'compare') {
+    const head = view.options.map((opt, idx) => `<th scope="col" class="${idx === view.highlight ? 'cm-best' : ''}">${esc(opt)}${idx === view.highlight ? ' <span class="cm-badge">preferred</span>' : ''}</th>`).join('');
+    const body = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, idx) => `<td class="${idx === view.highlight ? 'cm-best' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('');
+    return `<div class="tool-view tb-wrap"><table class="tb cm"><thead><tr><th scope="col">${esc(view.aspectLabel)}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  if (view.type === 'lookup') {
+    const rows = view.rows.map(r => `<tr class="${r.hit ? 'lk-hit' : ''}"><th scope="row">${esc(r.maxLabel)}${r.hit ? ' <span class="lk-badge">match</span>' : ''}</th><td><strong>${esc(r.answer)}</strong></td><td class="tb-formula">${esc(r.note || '')}</td></tr>`).join('');
+    return `<div class="tool-view tb-wrap"><table class="tb lk"><thead><tr><th scope="col">Up to</th><th scope="col">Answer</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if (view.type === 'sequence') {
+    const n = view.actors.length, colW = n <= 1 ? 160 : Math.max(126, Math.min(170, Math.floor(620 / (n - 1))));
+    const padX = n <= 1 ? 80 : 76, topY = 58, rowH = 50;
+    const width = n <= 1 ? 340 : Math.max(400, padX * 2 + (n - 1) * colW), height = topY + view.steps.length * rowH + 22;
+    const ax = i => n <= 1 ? padX : padX + i * colW;
+    const head = view.actors.map((a, i) => {
+      const x = ax(i), boxW = Math.min(132, Math.max(76, a.length * 8 + 22)), show = a.length > 16 ? a.slice(0, 15) + '…' : a;
+      return `<line x1="${x}" y1="42" x2="${x}" y2="${height - 12}" class="sq-life"/><rect x="${x - boxW / 2}" y="8" width="${boxW}" height="32" rx="8" class="sq-actor"/><text x="${x}" y="28" text-anchor="middle" class="sq-actor-name"><title>${esc(a)}</title>${esc(show)}</text>`;
+    }).join('');
+    const msgs = view.steps.map((s, idx) => {
+      const x1 = ax(s.fromIndex), x2 = ax(s.toIndex), y = topY + idx * rowH + 24;
+      const lbl = `${s.n}. ${s.label}`;
+      if (s.fromIndex === s.toIndex) {
+        return `<path d="M${x1} ${y - 6} H${x1 + 38} V${y + 14} H${x1 + 5}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${x1 + 11} ${y + 9} L${x1 + 3} ${y + 14} L${x1 + 11} ${y + 19}" class="sq-head"/><text x="${x1 + 44}" y="${y + 7}" text-anchor="start" class="sq-msg">${esc(lbl)}</text>`;
+      }
+      const dir = x2 > x1 ? 1 : -1, tip = x2 - dir * 3;
+      return `<line x1="${x1}" y1="${y}" x2="${tip}" y2="${y}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${tip - dir * 8} ${y - 5} L${tip} ${y} L${tip - dir * 8} ${y + 5}" class="sq-head"/><text x="${(x1 + x2) / 2}" y="${y - 9}" text-anchor="middle" class="sq-msg">${esc(lbl)}</text>`;
+    }).join('');
+    return `<div class="tool-view sq-wrap"><svg class="sq-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
+  }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
   }
@@ -213,7 +246,7 @@ function drawResult(result) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -235,7 +268,7 @@ async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2, height = Math.ceil(box.height) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const inner = new XMLSerializer().serializeToString(figure);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;

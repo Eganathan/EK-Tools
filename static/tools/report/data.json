@@ -13,7 +13,11 @@
   "reach-matrix": "links",
   "failure-table": "rows",
   "capacity-calculator": "",
-  "journey": "steps"
+  "journey": "steps",
+  "stats": "metrics",
+  "compare": "rows",
+  "lookup": "ranges",
+  "sequence": "messages"
  },
  "inputs": [
   {
