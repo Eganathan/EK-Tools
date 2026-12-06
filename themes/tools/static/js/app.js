@@ -45,9 +45,13 @@ const STATUS_MARK = { done: '✓', doing: '~', blocked: '!', pending: '' };
 let uid = 0;
 
 // The address: ?a=b first, then #a=b on top. The fragment is what the tool writes.
-function readAddress() {
+async function readAddress() {
   const params = new URLSearchParams(location.search);
   for (const [key, value] of new URLSearchParams(location.hash.slice(1))) params.set(key, value);
+  if (params.has('z')) {
+    try { for (const [key, value] of new URLSearchParams(await inflateText(params.get('z')))) params.set(key, value); } catch { /* a damaged compact link: use what is readable */ }
+    params.delete('z');
+  }
   return params;
 }
 
@@ -98,6 +102,7 @@ function drawView(view) {
         + `<div class="jr-nav"><button type="button" class="ek-btn" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><span class="jr-hint">${isDone ? '' : 'Pass the check to continue'}</span><button type="button" class="ek-btn ek-btn-primary ek-btn-lg" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step'} <span aria-hidden="true">→</span></button></div></article>`;
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${view.source ? ` · <a href="${esc(view.source)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
     return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
@@ -150,6 +155,93 @@ function wireFlows(scope) {
   scope.querySelectorAll('.tool-flowmap').forEach(map => { drawFlowLines(map); flowObserver?.observe(map); });
 }
 
+// ---- more views ----
+function drawMore(view) {
+  if (view.type === 'bars') {
+    const rows = view.bars.map(b => `<li><span class="bar-label">${esc(b.label)}</span><span class="bar-track"><span class="bar-fill" style="width:${b.percent}%"></span></span><span class="bar-value">${esc(b.value)}${view.unit ? ` ${esc(view.unit)}` : ''}</span></li>`).join('');
+    return `<div class="tool-view"><ul class="bars" aria-label="Bar chart">${rows}</ul></div>`;
+  }
+  if (view.type === 'table') {
+    const head = view.columns.map((c, i) => `<th scope="col"${c.numeric ? ' class="is-num"' : ''}>${view.sortable ? `<button type="button" class="tb-sort" data-sort="${esc(c.name)}">${esc(c.name)}${view.sort?.col === i ? (view.sort.desc ? ' ▼' : ' ▲') : ''}</button>` : esc(c.name)}</th>`).join('') + (view.flagText ? '<th scope="col"><span class="sr-only">Check</span></th>' : '');
+    const body = view.rows.map((r, k) => `<tr${view.flags?.[k] ? ' class="is-flag"' : ''}>${r.map((v, i) => `<td${view.columns[i]?.numeric ? ' class="is-num"' : ''}>${esc(v) || (view.flags?.[k] && i === r.length - 1 ? '<em>none</em>' : '')}</td>`).join('')}${view.flagText ? `<td>${view.flags?.[k] ? `<span class="tb-flag">${esc(view.flagText)}</span>` : ''}</td>` : ''}</tr>`).join('');
+    const totals = Object.keys(view.totals ?? {}).length ? `<tfoot><tr>${view.columns.map((c, i) => `<td${c.numeric ? ' class="is-num"' : ''}>${i === 0 && !(c.name in view.totals) ? 'Total' : c.name in view.totals ? esc(view.totals[c.name]) : ''}</td>`).join('')}</tr></tfoot>` : '';
+    return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${totals}</table></div>`;
+  }
+  if (view.type === 'matrix') {
+    const head = view.criteria.map(c => `<th scope="col" class="is-num">${esc(c.name)}<small>weight ${c.weight}${c.invert ? ' · lower is better' : ''}</small></th>`).join('');
+    const rows = view.options.map(o => `<tr class="${o.rank === 1 ? 'is-top' : ''}"><th scope="row"><span class="dm-rank">${o.rank}</span>${esc(o.name)}</th>${o.scores.map((sc, i) => `<td class="is-num">${esc(sc)}<small>${esc(o.points[i])}</small></td>`).join('')}<td class="dm-total"><strong>${o.percent}%</strong><span class="bar-track"><span class="bar-fill" style="width:${o.percent}%"></span></span></td></tr>`).join('');
+    return `<div class="tool-view tb-wrap"><table class="tb dm"><thead><tr><th scope="col">Option</th>${head}<th scope="col">Score</th></tr></thead><tbody>${rows}</tbody></table><p class="tool-hintline">Each cell shows the score and, small, its points (weight × score; for lower-is-better criteria the score is turned around first). Score = total points ÷ ${esc(view.scale * view.weightSum)} (the best possible).</p></div>`;
+  }
+  if (view.type === 'timeline') {
+    const items = view.events.map(e => `<li class="tl-${e.state}">${e.gapDays ? `<span class="tl-gap">+${e.gapDays} day${e.gapDays === 1 ? '' : 's'}</span>` : ''}<span class="tl-date">${esc(e.label)}</span><span class="tl-dot" aria-hidden="true">${e.done ? '✓' : ''}</span><span class="tl-body"><strong>${esc(e.title)}</strong>${e.note ? `<em>${esc(e.note)}</em>` : ''}${e.state === 'overdue' ? '<span class="tl-tag">overdue</span>' : e.state === 'today' ? '<span class="tl-tag is-now">today</span>' : ''}</span></li>`).join('');
+    return `<div class="tool-view"><ol class="tl" aria-label="Timeline">${items}</ol></div>`;
+  }
+  if (view.type === 'reach') {
+    const find = (a, b) => view.cells.find(c => c.from === a && c.to === b);
+    const mark = { yes: '✓', no: '✕', unproven: '?' };
+    const head = view.parts.map(p => `<th scope="col">${esc(p)}</th>`).join('');
+    const rows = view.parts.map(a => `<tr><th scope="row">${esc(a)}</th>${view.parts.map(b => { if (a === b) return '<td class="rm-self"></td>'; const c = find(a, b); return c ? `<td class="rm-${c.state}" title="${esc(`${a} → ${b}: ${c.state}${c.how ? ` (${c.how})` : ''}`)}"><span aria-label="${c.state}">${mark[c.state]}</span>${c.how ? `<small>${esc(c.how)}</small>` : ''}</td>` : '<td class="rm-none"></td>'; }).join('')}</tr>`).join('');
+    return `<div class="tool-view tb-wrap"><table class="tb rm"><thead><tr><th scope="col"><span class="rm-corner">caller ↓ · callee →</span></th>${head}</tr></thead><tbody>${rows}</tbody></table><ul class="tool-key" aria-label="Legend"><li class="rm-yes">✓ proven</li><li class="rm-no">✕ impossible</li><li class="rm-unproven">? unproven</li></ul></div>`;
+  }
+  if (view.type === 'facts') {
+    const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
+    return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Value</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if (view.type === 'report') {
+    return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
+  }
+  return '';
+}
+
+// ---- a small, safe Markdown renderer for text in reports: headings, paragraphs, lists, quotes, code, tables, links ----
+function renderMarkdown(md) {
+  const inline = raw => {
+    let t = esc(raw);
+    t = t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>').replace(/(^|[\s(])_([^_\s][^_]*)_/g, '$1<em>$2</em>');
+    return t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  };
+  const lines = md.replace(/\r/g, '').split('\n'), out = []; let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+    if ((m = /^```\s*(\S*)\s*$/.exec(line))) { const code = []; i++; while (i < lines.length && !/^```\s*$/.test(lines[i])) code.push(lines[i++]); i++; out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`); continue; }
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(line))) { const n = Math.min(6, m[1].length + 1); out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; continue; }
+    if (/^(-{3,}|\*{3,})\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+    if (/^>\s?/.test(line)) { const q = []; while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, '')); out.push(`<blockquote>${q.map(inline).join('<br>')}</blockquote>`); continue; }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) { const ordered = /^\s*\d/.test(line), items = []; while (i < lines.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*+]|\d+[.)])\s+/, '')); out.push(`<${ordered ? 'ol' : 'ul'}>${items.map(x => { const t = /^\[( |x|X)\]\s+(.*)$/.exec(x); return `<li>${t ? `<span class="tool-box md-box ${t[1] === ' ' ? '' : 'is-done'}" aria-hidden="true">${t[1] === ' ' ? '' : '✓'}</span>${inline(t[2])}` : inline(x)}</li>`; }).join('')}</${ordered ? 'ol' : 'ul'}>`); continue; }
+    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()); const head = cells(line); i += 2; const rows = [];
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
+      out.push(`<div class="tb-wrap"><table class="tb"><thead><tr>${head.map(h => `<th>${inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); continue;
+    }
+    const para = []; while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|>|\s*([-*+]|\d+[.)])\s)/.test(lines[i])) para.push(lines[i++]);
+    out.push(`<p>${para.map(inline).join('<br>')}</p>`);
+  }
+  return out.join('');
+}
+
+// ---- compact links: long data is compressed (deflate) and put after #z= so it still fits in a chat message or an email ----
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function deflateText(text) { const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw')); return b64url(new Uint8Array(await new Response(stream).arrayBuffer())); }
+async function inflateText(code) { const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
+
+function drawResult(result) {
+  const slot = result.slots ?? {};
+  const notes = (result.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('');
+  if (!result.ok) return `<p class="tool-summary tool-empty">${esc(result.summary)}</p>${notes ? `<ul class="tool-notes">${notes}</ul>` : ''}`;
+  const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
+  return `<figure class="tool-figure">`
+    + (slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : '')
+    + (slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : '')
+    + `<p class="tool-summary${slot.summary ? ' is-custom' : ''}">${esc(slot.summary ?? result.summary)}</p>`
+    + drawView(result.view) + matches
+    + (slot.legend ? `<p class="tool-fig-legend">${esc(slot.legend)}</p>` : '')
+    + (notes ? `<ul class="tool-notes">${notes}</ul>` : '')
+    + (slot.note ? `<figcaption class="tool-fig-note">${esc(slot.note)}</figcaption>` : '')
+    + `</figure>`;
+}
+
 // The same result as plain Markdown, to paste into a chat or a document.
 function toMarkdown(result) {
   const slot = result.slots ?? {}, view = result.view, lines = [];
@@ -198,9 +290,14 @@ const SLOTS = [
 
 async function start(form) {
   const [{ run }, data] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json())]);
-  const id = `tool-${++uid}`; let query = readAddress(), present = query.get('mode') === 'present';
+  const id = `tool-${++uid}`; let query = await readAddress(), present = query.get('mode') === 'present';
   const setPresent = on => { present = on; document.documentElement.classList.toggle('sim-present', on); };
   setPresent(present);
+  // The host: lets a tool (the report) run other tools by name. Their code is loaded once, up front.
+  const loaded = {};
+  const toolUrl = (tool, file) => form.dataset.logic.replace(/\/tools\/[^/]+\/logic\.mjs$/, `/tools/${tool}/${file}`);
+  await Promise.all(Object.keys(data.embeds ?? {}).map(async tool => { try { const [mod, d] = await Promise.all([import(toolUrl(tool, 'logic.mjs')), fetch(toolUrl(tool, 'data.json')).then(r => r.json())]); loaded[tool] = { run: mod.run, data: d }; } catch { /* that tool will show as unavailable */ } }));
+  const host = { run: (tool, input) => { if (!loaded[tool]) throw new Error('it could not be loaded'); return loaded[tool].run(loaded[tool].data, input, host); } };
   const field = input => {
     const preset = query.get(input.name) ?? '', fid = `${id}-${esc(input.name)}`;
     if (input.type === 'choices') {
@@ -224,7 +321,7 @@ async function start(form) {
   const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
-  form.innerHTML = `<details class="sim-controls"${wide ? '' : ' open'}><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
+  form.innerHTML = `<details class="sim-controls"${wide && data.tool === 'journey' ? '' : ' open'}><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
     + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${btn('data-copy-present', 'Present link', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null, lastAt = null;
@@ -247,23 +344,9 @@ async function start(form) {
     const text = params.toString(); return location.origin + location.pathname + (text ? `#${text}` : '');
   };
   // Every slot is optional: nothing is drawn for an empty one, so there is no blank heading or gap.
-  const draw = result => {
-    const slot = result.slots ?? {};
-    const notes = (result.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('');
-    if (!result.ok) return `<p class="tool-summary tool-empty">${esc(result.summary)}</p>${notes ? `<ul class="tool-notes">${notes}</ul>` : ''}`;
-    const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
-    return `<figure class="tool-figure">`
-      + (slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : '')
-      + (slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : '')
-      + `<p class="tool-summary">${esc(slot.summary ?? result.summary)}</p>`
-      + drawView(result.view) + matches
-      + (slot.legend ? `<p class="tool-fig-legend">${esc(slot.legend)}</p>` : '')
-      + (notes ? `<ul class="tool-notes">${notes}</ul>` : '')
-      + (slot.note ? `<figcaption class="tool-fig-note">${esc(slot.note)}</figcaption>` : '')
-      + `</figure>`;
-  };
+  const draw = drawResult;
   const update = () => {
-    const input = read(); last = run(data, input);
+    const input = read(); last = run(data, input, host);
     flowObserver?.disconnect();
     out.innerHTML = draw(last);
     wireFlows(out); restoreNotes();
@@ -272,20 +355,21 @@ async function start(form) {
     history.replaceState(null, '', link(input, present ? 'present' : ''));
     form.querySelector('[data-edit]').hidden = !present;
     form.querySelector('[data-present]').setAttribute('aria-pressed', String(present));
-    copied.textContent = link(input).length > 1800 ? 'This link is very long; some apps may cut it off.' : '';
+    copied.textContent = '';
   };
   const say = (text) => { copied.textContent = text; setTimeout(update, 2500); };
   const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); say(done); } catch { say('Copy failed: your browser blocked the clipboard.'); } };
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
   form.addEventListener('input', event => { if (!own(event)) update(); }); form.addEventListener('change', event => { if (!own(event)) update(); }); form.addEventListener('submit', e => e.preventDefault());
-  form.querySelector('[data-copy-view]').addEventListener('click', () => copy(link(read()), 'Link copied.'));
-  form.querySelector('[data-copy-present]').addEventListener('click', () => copy(link(read(), 'present'), 'Present link copied.'));
+  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } return `${location.origin}${location.pathname}#z=${await deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
+  form.querySelector('[data-copy-view]').addEventListener('click', async () => copy(await compact(read()), 'Link copied.'));
+  form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'Present link copied.'));
   form.querySelector('[data-present]').addEventListener('click', () => { setPresent(true); update(); window.scrollTo(0, 0); });
   form.querySelector('[data-edit]').addEventListener('click', () => { setPresent(false); update(); });
   // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
-  window.addEventListener('hashchange', () => {
-    query = readAddress();
+  window.addEventListener('hashchange', async () => {
+    query = await readAddress();
     write(query); setPresent(query.get('mode') === 'present'); update();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
@@ -315,6 +399,7 @@ async function start(form) {
   // Notes are typed into the result: keep them per step in this browser, and do not redraw while typing.
   out.addEventListener('input', event => { const t = event.target; if (t.matches?.('[data-note]')) { try { localStorage.setItem(`ek-tools:journey:${t.dataset.noteKey}`, t.value); } catch { /* storage blocked */ } } });
   const restoreNotes = () => out.querySelectorAll('[data-note]').forEach(t => { try { t.value = localStorage.getItem(`ek-tools:journey:${t.dataset.noteKey}`) ?? ''; if (t.value.trim()) t.closest('details')?.setAttribute('open', ''); } catch { /* storage blocked */ } });
+  out.addEventListener('click', event => { const b = event.target.closest?.('[data-sort]'); if (!b || !form.elements.sort) return; const name = b.dataset.sort, cur = String(form.elements.sort.value || ''); form.elements.sort.value = cur.replace(/^-/, '') === name && !cur.startsWith('-') ? `-${name}` : name; update(); });
   // Pie: hovering or focusing a slice or a legend row lights up both and shows the detail.
   const lightUp = index => {
     const art = out.querySelector('.tool-pie'); if (!art) return;

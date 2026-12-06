@@ -1,0 +1,127 @@
+{
+ "tool": "timeline",
+ "title": "Timeline",
+ "primary": "events",
+ "inputs": [
+  {
+   "name": "events",
+   "type": "textarea",
+   "label": "Events: date | title | note",
+   "hint": "One per line. Dates: 2026-12-06, 2026-12 or 2026. Start with [x] when it is done.",
+   "rows": 6
+  },
+  {
+   "name": "today",
+   "type": "text",
+   "label": "Today (optional)",
+   "hint": "A date. With it, events are marked overdue or coming up."
+  }
+ ],
+ "example_link": "?title=Tools+roadmap&events=%5Bx%5D+2026-12-06+%7C+Tools+site+live+%7C+tools.eknath.dev%0A2026-12-20+%7C+Report+tool+%7C+for+the+automation%0A2027-01+%7C+HLD+helpers&today=2026-12-10",
+ "examples": [
+  {
+   "input": {
+    "events": "2026-12-20 | B\n2026-12-01 | A"
+   },
+   "ids": [
+    "A",
+    "B"
+   ],
+   "summary": "2 events over 19 days, 0 done; next: A (1 Dec 2026)"
+  },
+  {
+   "input": {
+    "events": "[x] 2026-12-01 | A | shipped\n2026-12-20 | B\n2027-01 | C",
+    "today": "2026-12-10"
+   },
+   "ids": [
+    "A",
+    "B",
+    "C"
+   ],
+   "details": [
+    "1 Dec 2026, done",
+    "20 Dec 2026, ahead",
+    "Jan 2027, ahead"
+   ]
+  },
+  {
+   "input": {
+    "events": "2026-11-01 | Late\n2026-12-30 | Soon",
+    "today": "2026-12-10"
+   },
+   "ids": [
+    "Late",
+    "Soon"
+   ],
+   "details": [
+    "1 Nov 2026, overdue",
+    "30 Dec 2026, ahead"
+   ]
+  },
+  {
+   "input": {
+    "events": "2026-12-10 | Now",
+    "today": "2026-12-10"
+   },
+   "ids": [
+    "Now"
+   ],
+   "details": [
+    "10 Dec 2026, today"
+   ]
+  },
+  {
+   "input": {
+    "events": "2026 | Year"
+   },
+   "ids": [
+    "Year"
+   ]
+  },
+  {
+   "input": {
+    "events": "- 2026-05-01 | Bulleted"
+   },
+   "ids": [
+    "Bulleted"
+   ]
+  },
+  {
+   "input": {
+    "events": "2026-12-01 | A",
+    "today": "soon"
+   },
+   "ids": [
+    "A"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "events": "2026-02-30 | Bad"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "events": "tomorrow | X"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "events": "2026-12-01"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

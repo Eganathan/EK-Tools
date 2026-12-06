@@ -1,0 +1,130 @@
+{
+ "tool": "report",
+ "title": "Report",
+ "primary": "report",
+ "embeds": {
+  "checklist": "items",
+  "pie-chart": "data",
+  "bar-chart": "data",
+  "flow": "steps",
+  "table-viewer": "table",
+  "decision-matrix": "options",
+  "timeline": "events",
+  "reach-matrix": "links",
+  "failure-table": "rows",
+  "capacity-calculator": "",
+  "journey": "steps"
+ },
+ "inputs": [
+  {
+   "name": "report",
+   "type": "textarea",
+   "label": "Report: Markdown with tools in fenced blocks",
+   "hint": "Start a block with ```checklist, ```pie-chart, ```bar-chart and so on. Lines that start with @name set other inputs.",
+   "rows": 14
+  }
+ ],
+ "example_link": "?report=%23%20Session%20summary%0A%0AFinished%20the%20%2A%2Atools%20site%2A%2A.%20Two%20decisions%20need%20you.%0A%0A%60%60%60checklist%20Release%20status%0A%5Bx%5D%20Tools%20live%0A%5B~%5D%20Report%20tool%0A%5B%21%5D%20Telegram%20hook%20%28needs%20the%20bot%20token%29%0A%60%60%60%0A%0A%23%23%20Todos%20by%20project%0A%0A%60%60%60bar-chart%0A%40unit%20todos%0ACore%3D12%0ADocs%3D5%0ASite%3D8%0A%60%60%60%0A%0A%3E%20Decision%20needed%3A%20where%20to%20post%20the%20summary.%0A%0A%60%60%60decision-matrix%20Where%20to%20post%0A%40criteria%20Setup%20speed%203%2C%20Reliability%205%2C%20-Cost%202%0ATelegram%20bot%3A%209%2C%207%2C%201%0AEmail%3A%205%2C%209%2C%203%0A%60%60%60%0A",
+ "examples": [
+  {
+   "input": {
+    "report": "# Hello\n\nJust text."
+   },
+   "ids": [
+    "text-1"
+   ],
+   "summary": "1 section, 0 embedded tools"
+  },
+  {
+   "input": {
+    "report": "# Session summary\n\nFinished the **tools site**. Two decisions need you.\n\n```checklist Release status\n[x] Tools live\n[~] Report tool\n[!] Telegram hook (needs the bot token)\n```\n\n## Todos by project\n\n```bar-chart\n@unit todos\nCore=12\nDocs=5\nSite=8\n```\n\n> Decision needed: where to post the summary.\n\n```decision-matrix Where to post\n@criteria Setup speed 3, Reliability 5, -Cost 2\nTelegram bot: 9, 7, 1\nEmail: 5, 9, 3\n```\n"
+   },
+   "ids": [
+    "text-1",
+    "checklist-2",
+    "text-3",
+    "bar-chart-4",
+    "text-5",
+    "decision-matrix-6"
+   ],
+   "summary": "6 sections, 3 embedded tools"
+  },
+  {
+   "input": {
+    "report": "```pie-chart Mix\n@legend A and B\nA=1\nB=2\n```"
+   },
+   "ids": [
+    "pie-chart-1"
+   ],
+   "details": [
+    "pie-chart: 3 in total: A 33.3%, B 66.7%"
+   ]
+  },
+  {
+   "input": {
+    "report": "```checklist\n[x] one\n```\n\n```timeline\n2026-12-01 | Go\n```"
+   },
+   "ids": [
+    "checklist-1",
+    "timeline-2"
+   ]
+  },
+  {
+   "input": {
+    "report": "Run:\n\n```bash\nnode cli.mjs\n```\n"
+   },
+   "ids": [
+    "text-1"
+   ],
+   "summary": "1 section, 0 embedded tools"
+  },
+  {
+   "input": {
+    "report": "```checklist\n```"
+   },
+   "ids": [
+    "checklist-1"
+   ],
+   "notes": 1,
+   "summary": "1 section, 1 embedded tool, 1 need fixing"
+  },
+  {
+   "input": {
+    "report": "```capacity-calculator Load\n@users 50k\n@per_user_day 20\n```"
+   },
+   "ids": [
+    "capacity-calculator-1"
+   ]
+  },
+  {
+   "input": {
+    "report": "```pie-chart\nA=1\nB=2"
+   },
+   "ids": [
+    "pie-chart-1"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "report": "```pie-chart\nA=x\n```"
+   },
+   "ids": [
+    "pie-chart-1"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "report": "   "
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

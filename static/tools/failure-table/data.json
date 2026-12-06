@@ -1,0 +1,82 @@
+{
+ "tool": "failure-table",
+ "title": "Failure table",
+ "primary": "rows",
+ "inputs": [
+  {
+   "name": "rows",
+   "type": "textarea",
+   "label": "Failures: Part | What fails | Effect | Handling",
+   "hint": "One per line. A failure with no handling is flagged.",
+   "rows": 6
+  }
+ ],
+ "example_link": "?title=What+if+it+breaks%3F&rows=Chat+webhook+%7C+times+out+%7C+the+message+is+lost+%7C+retry+three+times%2C+then+log%0ABuild+server+%7C+is+down+%7C+no+summary+is+sent+%7C+%0ACloud+function+%7C+returns+an+error+%7C+the+user+sees+nothing",
+ "examples": [
+  {
+   "input": {
+    "rows": "Chat | times out | lost | retry three times"
+   },
+   "ids": [
+    "Chat: times out"
+   ],
+   "summary": "1 failures, every one has a handling"
+  },
+  {
+   "input": {
+    "rows": "Chat | times out | lost | retry\nServer | is down | nothing sent |\nFn | errors"
+   },
+   "ids": [
+    "Chat: times out",
+    "Server: is down",
+    "Fn: errors"
+   ],
+   "details": [
+    "retry",
+    "no handling",
+    "no handling"
+   ]
+  },
+  {
+   "input": {
+    "rows": "A | b | c | none"
+   },
+   "ids": [
+    "A: b"
+   ],
+   "details": [
+    "no handling"
+   ]
+  },
+  {
+   "input": {
+    "rows": "- A | b | c | TBD"
+   },
+   "ids": [
+    "A: b"
+   ],
+   "details": [
+    "no handling"
+   ]
+  },
+  {
+   "input": {
+    "rows": "justone"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "rows": " | x"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

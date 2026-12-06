@@ -1,0 +1,141 @@
+{
+ "tool": "capacity-calculator",
+ "title": "Capacity calculator",
+ "primary": "",
+ "inputs": [
+  {
+   "name": "users",
+   "type": "text",
+   "label": "Users",
+   "hint": "For example 50k, 1.5m or 10^5."
+  },
+  {
+   "name": "per_user_day",
+   "type": "text",
+   "label": "Requests per user per day",
+   "hint": "For example 20."
+  },
+  {
+   "name": "peak",
+   "type": "text",
+   "label": "Peak factor (optional)",
+   "hint": "How much busier the busiest moment is than the average. 3 by default."
+  },
+  {
+   "name": "payload_kb",
+   "type": "text",
+   "label": "KB per request (optional)",
+   "hint": "2 by default."
+  },
+  {
+   "name": "retention_days",
+   "type": "text",
+   "label": "Days the data is kept (optional)",
+   "hint": "30 by default."
+  },
+  {
+   "name": "replicas",
+   "type": "text",
+   "label": "Copies kept (optional)",
+   "hint": "1 by default."
+  }
+ ],
+ "example_link": "?title=Notifications&users=50k&per_user_day=20&peak=4&payload_kb=3&retention_days=90&replicas=2",
+ "examples": [
+  {
+   "input": {
+    "users": "50k",
+    "per_user_day": "20"
+   },
+   "ids": [
+    "Requests per day",
+    "Average requests per second",
+    "Peak requests per second",
+    "Peak bandwidth",
+    "New data per day",
+    "Stored for 30 days"
+   ],
+   "notes": 1,
+   "summary": "11.57 requests/s on average, 34.72 at peak, 60 GB stored"
+  },
+  {
+   "input": {
+    "users": "1m",
+    "per_user_day": "100",
+    "peak": "5",
+    "payload_kb": "1",
+    "retention_days": "7",
+    "replicas": "3"
+   },
+   "ids": [
+    "Requests per day",
+    "Average requests per second",
+    "Peak requests per second",
+    "Peak bandwidth",
+    "New data per day",
+    "Stored for 7 days"
+   ],
+   "summary": "1157.41 requests/s on average, 5787.04 at peak, 2100 GB stored",
+   "notes": 1
+  },
+  {
+   "input": {
+    "users": "10^3",
+    "per_user_day": "2"
+   },
+   "ids": [
+    "Requests per day",
+    "Average requests per second",
+    "Peak requests per second",
+    "Peak bandwidth",
+    "New data per day",
+    "Stored for 30 days"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "users": "0",
+    "per_user_day": "5"
+   },
+   "ids": [
+    "Requests per day",
+    "Average requests per second",
+    "Peak requests per second",
+    "Peak bandwidth",
+    "New data per day",
+    "Stored for 30 days"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "users": "abc",
+    "per_user_day": "5"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "users": "5"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "users": "5",
+    "per_user_day": "5",
+    "peak": "0.5"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

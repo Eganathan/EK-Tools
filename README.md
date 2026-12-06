@@ -1,5 +1,7 @@
 # EK Tools (tools.eknath.dev)
 
+Tools: checklist, pie chart, bar chart, flow, guided journey, table viewer, decision matrix, timeline, reach matrix, capacity calculator, failure table, and the **report**: a message (for example a model's summary at the end of a session) as one page, with the other tools embedded in it.
+
 Small tools that go with the articles on the other Eknath sites. A Hugo site that uses the shared theme from Command Center (generated files under `themes/tools/` and `layouts/` are copied by `npm run theme:sync` there; do not edit them here).
 
 ## A tool is three files
@@ -28,6 +30,18 @@ The logic is a pure function, so a browser, Node and an agent get the same answe
 - **Registry**: `/index.json` lists each tool's parameters, an input schema, and an example link in both forms.
 - Input types in `data.json`: `number` and `text` (one line), `textarea` (many lines), `choices` (checkboxes read from a list in the data).
 - Text from a link is always shown as plain text; markup in it is never run.
+
+## Reports and sending links from a script
+
+```
+node cli.mjs report summary.md --present --check --base https://tools.eknath.dev   # a link for a Markdown report; --check lists problems
+node cli.mjs link pie-chart '{"data":"Done=5, Open=3"}'                            # a link for any tool
+node cli.mjs bar-chart '{"data":"A=3, B=5"}'                                       # run a tool, print JSON
+```
+
+A report is Markdown. A fenced block named after a tool draws that tool: the first line may add a title, `@name value` lines set the tool's other inputs, and the rest is its main input. Long data is compressed into the link (`#z=`, deflate + base64url) so it fits in a Telegram message or an email; the page reads it back. The data is after `#`, so it never reaches a server.
+
+A tool's `run(data, input, host)` may call `host.run(toolId, input)` to run another tool; the page and `cli.mjs` provide the host. The report uses this. Every tool still runs from its own `logic.mjs`.
 
 ## Run and check
 

@@ -7,6 +7,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 const base = path.join(path.dirname(fileURLToPath(import.meta.url)), '../static/tools');
 const names = (await readdir(base, { withFileTypes: true })).filter(d => d.isDirectory() && !d.name.startsWith('_')).map(d => d.name);
+// The host the page and cli.mjs provide: it runs another tool by name, so a report can embed them.
+const tools = {};
+for (const name of names) tools[name] = { data: JSON.parse(await readFile(path.join(base, name, 'data.json'), 'utf8')), run: (await import(pathToFileURL(path.join(base, name, 'logic.mjs')))).run };
+const host = { run: (id, input) => { if (!tools[id]) throw new Error(`no tool ${id}`); return tools[id].run(tools[id].data, input); } };
+test('the report knows every tool it can embed, with the right main input', () => {
+  const embeds = tools.report.data.embeds;
+  for (const [id, primary] of Object.entries(embeds)) assert.equal(tools[id]?.data.primary, primary, `${id}: main input differs from the report's list`);
+  for (const id of names) if (id !== 'report') assert.ok(id in embeds, `${id} is not in the report's embeds`);
+});
 test('there is at least one tool', () => assert.ok(names.length > 0));
 for (const name of names) {
   const data = JSON.parse(await readFile(path.join(base, name, 'data.json'), 'utf8'));
@@ -17,7 +26,7 @@ for (const name of names) {
   });
   for (const [i, ex] of data.examples.entries()) {
     test(`${name}: example ${i + 1} ${JSON.stringify(ex.input)}`, () => {
-      const r = run(data, ex.input);
+      const r = run(data, ex.input, host);
       assert.equal(r.ok, ex.ok ?? true);
       assert.deepEqual(r.matches.map(m => m.id), ex.ids);
       assert.equal(typeof r.summary, 'string');

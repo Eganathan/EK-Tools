@@ -1,0 +1,132 @@
+{
+ "tool": "bar-chart",
+ "title": "Bar chart",
+ "primary": "data",
+ "inputs": [
+  {
+   "name": "data",
+   "type": "textarea",
+   "label": "Values: one name=number per line",
+   "hint": "For example: Core=12, Docs=5, Site=8. Commas, percent signs and k/m are fine."
+  },
+  {
+   "name": "sort",
+   "type": "text",
+   "label": "Sort",
+   "hint": "value (largest first, the default), name or none."
+  },
+  {
+   "name": "unit",
+   "type": "text",
+   "label": "Unit (optional)",
+   "hint": "Shown after each value, for example todos or ms."
+  }
+ ],
+ "example_link": "?title=Todos+per+project&data=Core%3D12%0ADocs%3D5%0ASite%3D8%0ATools%3D15&unit=todos",
+ "examples": [
+  {
+   "input": {
+    "data": "Core=12, Docs=5, Site=8"
+   },
+   "ids": [
+    "Core",
+    "Site",
+    "Docs"
+   ]
+  },
+  {
+   "input": {
+    "data": "Core=12\nDocs=5\nSite=8",
+    "sort": "name"
+   },
+   "ids": [
+    "Core",
+    "Docs",
+    "Site"
+   ]
+  },
+  {
+   "input": {
+    "data": "Core=12, Docs=5, Site=8",
+    "sort": "none"
+   },
+   "ids": [
+    "Core",
+    "Docs",
+    "Site"
+   ]
+  },
+  {
+   "input": {
+    "data": "A=1,000, B=500"
+   },
+   "ids": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "input": {
+    "data": "a=2k, B=1.5m"
+   },
+   "ids": [
+    "B",
+    "a"
+   ]
+  },
+  {
+   "input": {
+    "data": "A=1, a=2"
+   },
+   "ids": [
+    "A"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "data": "A=0, B=0"
+   },
+   "ids": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "input": {
+    "data": "Core=12",
+    "unit": "todos"
+   },
+   "ids": [
+    "Core"
+   ],
+   "summary": "1 bar; largest: Core (12 todos); total 12 todos"
+  },
+  {
+   "input": {
+    "data": "A=-1"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "data": "A=x"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "data": "A"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

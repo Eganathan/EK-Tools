@@ -706,5 +706,6 @@
     "legend": "Orange is the current step."
    }
   }
- ]
+ ],
+ "primary": "steps"
 }

@@ -1,0 +1,125 @@
+{
+ "tool": "reach-matrix",
+ "title": "Reach matrix",
+ "primary": "links",
+ "inputs": [
+  {
+   "name": "parts",
+   "type": "textarea",
+   "label": "Parts",
+   "hint": "Separated by commas or one per line: Build server, Chat, Cloud function.",
+   "rows": 2
+  },
+  {
+   "name": "links",
+   "type": "textarea",
+   "label": "Links: A -> B | yes, no or unproven | how",
+   "hint": "One per line. A link nobody has proven is a guess.",
+   "rows": 5
+  }
+ ],
+ "example_link": "?title=Can+the+parts+talk%3F&parts=Build+server%2C+Chat%2C+Cloud+function&links=Build+server+-%3E+Cloud+function+%7C+yes+%7C+HTTPS+call+tested%0ACloud+function+-%3E+Chat+%7C+unproven+%7C+needs+an+outbound+rule%0ABuild+server+-%3E+Chat+%7C+no+%7C+blocked+by+the+firewall",
+ "examples": [
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "A -> B | yes | tested"
+   },
+   "ids": [
+    "A -> B"
+   ],
+   "summary": "1 link: 1 proven, 0 impossible, 0 unproven. Every link is proven."
+  },
+  {
+   "input": {
+    "parts": "A, B, C",
+    "links": "A -> B | yes\nB -> C | unproven | needs a rule\nA -> C | no"
+   },
+   "ids": [
+    "A -> B",
+    "B -> C",
+    "A -> C"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "a -> b | ?"
+   },
+   "ids": [
+    "A -> B"
+   ],
+   "details": [
+    "unproven"
+   ]
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "A → B | ok"
+   },
+   "ids": [
+    "A -> B"
+   ],
+   "details": [
+    "yes"
+   ]
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "A -> A | yes\nA -> B | yes\nA -> B | no"
+   },
+   "ids": [
+    "A -> B"
+   ],
+   "notes": 2
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "A -> Z | yes"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "A -> B | maybe so"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": "A and B"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "parts": "A",
+    "links": "A -> A | yes"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "parts": "A, B",
+    "links": ""
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

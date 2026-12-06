@@ -1,201 +1,202 @@
 {
-  "tool": "checklist",
-  "title": "Checklist: what is done and what is pending",
-  "inputs": [
-    {
-      "name": "items",
-      "type": "textarea",
-      "label": "Items: paste a task list",
-      "hint": "One item per line. Mark with [x] done, [~] in progress, [!] blocked or [ ] pending, like a Markdown task list. Or separate items with commas."
-    },
-    {
-      "name": "done",
-      "type": "text",
-      "label": "Done (optional, separated by commas)",
-      "hint": "Items listed here are always done."
-    },
-    {
-      "name": "pending",
-      "type": "text",
-      "label": "Pending (optional, separated by commas)",
-      "hint": "Items listed here are always pending."
-    }
-  ],
-  "example_link": "?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B%7E%5D+Review%0A%5B%21%5D+Deploy%0A%5B+%5D+Announce",
-  "examples": [
-    {
-      "input": {
-        "items": "[x] Docs\n[~] Review\n[!] Deploy\n[ ] Announce"
-      },
-      "ids": [
-        "Docs",
-        "Review",
-        "Deploy",
-        "Announce"
-      ],
-      "details": [
-        "done",
-        "in progress",
-        "blocked",
-        "pending"
-      ],
-      "summary": "1 of 4 done (25%), 1 in progress, 1 blocked"
-    },
-    {
-      "input": {
-        "items": "- [x] Write docs\n- [x] Add tests\n- [ ] Deploy\n- [ ] Announce"
-      },
-      "ids": [
-        "Write docs",
-        "Add tests",
-        "Deploy",
-        "Announce"
-      ]
-    },
-    {
-      "input": {
-        "items": "[x] Plan, with details\n[ ] Ship"
-      },
-      "ids": [
-        "Plan, with details",
-        "Ship"
-      ]
-    },
-    {
-      "input": {
-        "items": "1. One\n2. Two"
-      },
-      "ids": [
-        "One",
-        "Two"
-      ]
-    },
-    {
-      "input": {
-        "items": "\"Write, review docs\", Test"
-      },
-      "ids": [
-        "Write, review docs",
-        "Test"
-      ]
-    },
-    {
-      "input": {
-        "items": "[✓] Tick mark"
-      },
-      "ids": [
-        "Tick mark"
-      ]
-    },
-    {
-      "input": {
-        "done": "A, a",
-        "pending": "B"
-      },
-      "ids": [
-        "A",
-        "B"
-      ],
-      "notes": 1
-    },
-    {
-      "input": {
-        "done": "A",
-        "pending": "A"
-      },
-      "ids": [
-        "A"
-      ],
-      "notes": 1
-    },
-    {
-      "input": {
-        "items": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-      },
-      "ids": [
-        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
-      ],
-      "notes": 1
-    },
-    {
-      "input": {
-        "title": "Launch",
-        "done": "Write docs, Add tests",
-        "pending": "Deploy, Announce"
-      },
-      "ids": [
-        "Write docs",
-        "Add tests",
-        "Deploy",
-        "Announce"
-      ]
-    },
-    {
-      "input": {
-        "done": "A",
-        "pending": ""
-      },
-      "ids": [
-        "A"
-      ]
-    },
-    {
-      "input": {
-        "done": " ,, ",
-        "pending": ""
-      },
-      "ids": [],
-      "ok": false
-    },
-    {
-      "input": {},
-      "ids": [],
-      "ok": false
-    },
-    {
-      "input": {
-        "done": "A",
-        "title": "  Launch  ",
-        "note": "Updated today"
-      },
-      "ids": [
-        "A"
-      ],
-      "slots": {
-        "title": "Launch",
-        "note": "Updated today"
-      }
-    },
-    {
-      "input": {
-        "done": "A",
-        "title": "   ",
-        "legend": ""
-      },
-      "ids": [
-        "A"
-      ],
-      "slots": {}
-    },
-    {
-      "input": {
-        "done": "A",
-        "title": "T",
-        "description": "D",
-        "summary": "S",
-        "legend": "L",
-        "note": "N"
-      },
-      "ids": [
-        "A"
-      ],
-      "slots": {
-        "title": "T",
-        "description": "D",
-        "summary": "S",
-        "legend": "L",
-        "note": "N"
-      }
-    }
-  ]
+ "tool": "checklist",
+ "title": "Checklist: what is done and what is pending",
+ "inputs": [
+  {
+   "name": "items",
+   "type": "textarea",
+   "label": "Items: paste a task list",
+   "hint": "One item per line. Mark with [x] done, [~] in progress, [!] blocked or [ ] pending, like a Markdown task list. Or separate items with commas."
+  },
+  {
+   "name": "done",
+   "type": "text",
+   "label": "Done (optional, separated by commas)",
+   "hint": "Items listed here are always done."
+  },
+  {
+   "name": "pending",
+   "type": "text",
+   "label": "Pending (optional, separated by commas)",
+   "hint": "Items listed here are always pending."
+  }
+ ],
+ "example_link": "?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B%7E%5D+Review%0A%5B%21%5D+Deploy%0A%5B+%5D+Announce",
+ "examples": [
+  {
+   "input": {
+    "items": "[x] Docs\n[~] Review\n[!] Deploy\n[ ] Announce"
+   },
+   "ids": [
+    "Docs",
+    "Review",
+    "Deploy",
+    "Announce"
+   ],
+   "details": [
+    "done",
+    "in progress",
+    "blocked",
+    "pending"
+   ],
+   "summary": "1 of 4 done (25%), 1 in progress, 1 blocked"
+  },
+  {
+   "input": {
+    "items": "- [x] Write docs\n- [x] Add tests\n- [ ] Deploy\n- [ ] Announce"
+   },
+   "ids": [
+    "Write docs",
+    "Add tests",
+    "Deploy",
+    "Announce"
+   ]
+  },
+  {
+   "input": {
+    "items": "[x] Plan, with details\n[ ] Ship"
+   },
+   "ids": [
+    "Plan, with details",
+    "Ship"
+   ]
+  },
+  {
+   "input": {
+    "items": "1. One\n2. Two"
+   },
+   "ids": [
+    "One",
+    "Two"
+   ]
+  },
+  {
+   "input": {
+    "items": "\"Write, review docs\", Test"
+   },
+   "ids": [
+    "Write, review docs",
+    "Test"
+   ]
+  },
+  {
+   "input": {
+    "items": "[✓] Tick mark"
+   },
+   "ids": [
+    "Tick mark"
+   ]
+  },
+  {
+   "input": {
+    "done": "A, a",
+    "pending": "B"
+   },
+   "ids": [
+    "A",
+    "B"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "done": "A",
+    "pending": "A"
+   },
+   "ids": [
+    "A"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "items": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "ids": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "title": "Launch",
+    "done": "Write docs, Add tests",
+    "pending": "Deploy, Announce"
+   },
+   "ids": [
+    "Write docs",
+    "Add tests",
+    "Deploy",
+    "Announce"
+   ]
+  },
+  {
+   "input": {
+    "done": "A",
+    "pending": ""
+   },
+   "ids": [
+    "A"
+   ]
+  },
+  {
+   "input": {
+    "done": " ,, ",
+    "pending": ""
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "done": "A",
+    "title": "  Launch  ",
+    "note": "Updated today"
+   },
+   "ids": [
+    "A"
+   ],
+   "slots": {
+    "title": "Launch",
+    "note": "Updated today"
+   }
+  },
+  {
+   "input": {
+    "done": "A",
+    "title": "   ",
+    "legend": ""
+   },
+   "ids": [
+    "A"
+   ],
+   "slots": {}
+  },
+  {
+   "input": {
+    "done": "A",
+    "title": "T",
+    "description": "D",
+    "summary": "S",
+    "legend": "L",
+    "note": "N"
+   },
+   "ids": [
+    "A"
+   ],
+   "slots": {
+    "title": "T",
+    "description": "D",
+    "summary": "S",
+    "legend": "L",
+    "note": "N"
+   }
+  }
+ ],
+ "primary": "items"
 }

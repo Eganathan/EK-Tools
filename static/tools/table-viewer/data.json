@@ -1,0 +1,169 @@
+{
+ "tool": "table-viewer",
+ "title": "Table viewer",
+ "primary": "table",
+ "inputs": [
+  {
+   "name": "table",
+   "type": "textarea",
+   "label": "Table: paste Markdown or CSV",
+   "hint": "The first row is the column names. Markdown tables with | and CSV or TSV both work.",
+   "rows": 7
+  },
+  {
+   "name": "sort",
+   "type": "text",
+   "label": "Sort by (optional)",
+   "hint": "A column name or number. Start with - for high to low: -Todos."
+  },
+  {
+   "name": "filter",
+   "type": "text",
+   "label": "Filter (optional)",
+   "hint": "Only rows that contain this text."
+  },
+  {
+   "name": "total",
+   "type": "text",
+   "label": "Totals (optional)",
+   "hint": "Column names separated by commas, or * for every number column."
+  }
+ ],
+ "example_link": "?title=Projects&table=Project%2CState%2CTodos%0ACore%2Copen%2C12%0ADocs%2Cdone%2C5%0ASite%2Copen%2C8&sort=-Todos&total=%2A",
+ "examples": [
+  {
+   "input": {
+    "table": "Project,State,Todos\nCore,open,12\nDocs,done,5\nSite,open,8"
+   },
+   "ids": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "input": {
+    "table": "Project,State,Todos\nCore,open,12\nDocs,done,5\nSite,open,8",
+    "sort": "-Todos"
+   },
+   "ids": [
+    "1",
+    "2",
+    "3"
+   ],
+   "details": [
+    "open | 12",
+    "open | 8",
+    "done | 5"
+   ]
+  },
+  {
+   "input": {
+    "table": "Project,State,Todos\nCore,open,12\nDocs,done,5\nSite,open,8",
+    "sort": "Todos"
+   },
+   "ids": [
+    "1",
+    "2",
+    "3"
+   ],
+   "details": [
+    "done | 5",
+    "open | 8",
+    "open | 12"
+   ]
+  },
+  {
+   "input": {
+    "table": "Project,State,Todos\nCore,open,12\nDocs,done,5\nSite,open,8",
+    "filter": "open"
+   },
+   "ids": [
+    "1",
+    "2"
+   ],
+   "summary": "2 of 3 rows, 3 columns"
+  },
+  {
+   "input": {
+    "table": "Project,State,Todos\nCore,open,12\nDocs,done,5\nSite,open,8",
+    "total": "*"
+   },
+   "ids": [
+    "1",
+    "2",
+    "3"
+   ],
+   "summary": "3 rows, 3 columns; totals: Todos 25"
+  },
+  {
+   "input": {
+    "table": "| Name | Score |\n|---|---:|\n| A | 1,000 |\n| B | 2,500 |",
+    "total": "Score",
+    "sort": "3"
+   },
+   "ids": [
+    "1",
+    "2"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "table": "Name;Score\n\"Smith, J\";5\nLee;7",
+    "sort": "-2"
+   },
+   "ids": [
+    "1",
+    "2"
+   ],
+   "details": [
+    "7",
+    "5"
+   ]
+  },
+  {
+   "input": {
+    "table": "A\tB\n1\t2\n3\t4",
+    "total": "B"
+   },
+   "ids": [
+    "1",
+    "2"
+   ],
+   "summary": "2 rows, 2 columns; totals: B 6"
+  },
+  {
+   "input": {
+    "table": "A,B\n1,2",
+    "sort": "Nope"
+   },
+   "ids": [
+    "1"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "table": "A,B\n1,2",
+    "total": "A,Nope"
+   },
+   "ids": [
+    "1"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "table": "Only a header"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}
