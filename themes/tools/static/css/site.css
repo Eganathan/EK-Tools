@@ -243,7 +243,6 @@
 .tool { margin:24px 0;padding:20px;border:1px solid var(--ek-border);border-radius:16px;background:var(--ek-surface); }
 .tool[hidden] { display:none; }
 .tool-out { margin-top:8px; }
-.tool-summary { margin:0 0 12px;font-weight:700; }
 .tool-empty { color:var(--ek-muted);font-weight:400; }
 .tool-matches { margin:0;padding-left:20px; }
 .tool-matches li { margin-bottom:10px; }
@@ -572,8 +571,6 @@
 .tool-fig-head { margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--ek-border); }
 .tool-fig-title { margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em; }
 .tool-fig-desc { margin:6px 0 0;color:var(--ek-muted);font-size:14px;line-height:1.5; }
-.tool-summary { margin:0 0 18px;padding:10px 14px;border-left:3px solid var(--ek-accent);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--ek-accent) 8%,transparent);font-size:15px;font-weight:600;line-height:1.45; }
-.tool-summary.tool-empty { border-left-color:var(--ek-warn);background:color-mix(in srgb,var(--ek-warn) 10%,transparent);font-weight:500; }
 .tool-view { margin-top:4px; }
 .tool-fig-legend { margin:16px 0 0; }
 .tool-notes { margin:14px 0 0;padding:10px 14px 10px 30px;border-radius:10px;background:color-mix(in srgb,var(--ek-text) 5%,transparent); }
@@ -595,3 +592,14 @@
   .sim-stage,.sim-stage > .tool-out { max-height:none !important;overflow:visible !important;border:0 !important;background:none !important;padding:0 !important; }
   .tool-figure { break-inside:avoid; }
 }
+
+/* The result line: quiet. A machine summary is a small caption; a summary the author wrote is a normal lead sentence. */
+.tool-meta { margin:0 0 16px;font-size:13px;font-weight:400;line-height:1.5;color:var(--ek-muted); }
+.tool-lead { margin:0 0 16px;font-size:16px;font-weight:500;line-height:1.5; }
+.tool-summary.tool-empty { margin:0 0 14px;padding:8px 12px;border-left:3px solid var(--ek-warn);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--ek-warn) 8%,transparent);font-size:14px;font-weight:400;line-height:1.5;color:var(--ek-text); }
+
+/* Numbers that used to live only in the summary */
+.tool-count { display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:15px; }
+.tool-count span { color:var(--ek-muted);font-size:13px;font-variant-numeric:tabular-nums; }
+.tool-legend-total { margin-top:4px;padding-top:8px !important;border-top:1px solid var(--ek-border);color:var(--ek-muted);font-size:13px; }
+.tool-legend-total em { margin-left:auto; }

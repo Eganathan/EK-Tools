@@ -1,0 +1,18 @@
+{{- /* Generated from Command Center shared/site-theme/ek-404.html. Do not edit the copy. */ -}}
+{{ define "main" }}
+<!-- Generated into every site from Command Center shared/site-theme/ek-404.html. Do not edit the copies.
+     The common "page not found" content: plain words, a way back, the other sites, and a small game (ek-404.js). -->
+<section class="ek-404" aria-labelledby="ek404-title">
+  <div class="ek-404-copy">
+    <p class="eyebrow">Error 404</p>
+    <h1 id="ek404-title">That page is not here.</h1>
+    <p class="hero-description">The link may be old, or the address may have a typo. Go back to the start, or take a short break with the game.</p>
+    <p class="ek-btns"><a class="ek-btn ek-btn-primary" href="{{ "/" | relURL }}">{{ .Site.Title }} home</a></p>
+    <nav class="ek-404-more" aria-label="Other sites"><span>Elsewhere</span><a href="https://eknath.dev/">eknath.dev</a><a href="https://md.eknath.dev/">Blog</a><a href="https://projects.eknath.dev/">Projects</a><a href="https://qref.eknath.dev/">QuickRef</a></nav>
+  </div>
+  <div class="ek-game" data-ek-game>
+    <noscript><p class="ek-game-hint">The game needs JavaScript. The links on the left still work.</p></noscript>
+  </div>
+</section>
+<script src="{{ "js/ek-404.js" | relURL }}" defer></script>
+{{ end }}

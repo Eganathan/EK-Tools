@@ -65,7 +65,7 @@ function drawView(view) {
   if (view.type === 'checklist') {
     const items = view.items.map(i => `<li class="is-${i.status}"><span class="tool-box" aria-hidden="true">${STATUS_MARK[i.status]}</span><span class="tool-item">${esc(i.label)}</span><em>${i.status === 'doing' ? 'in progress' : i.status}</em></li>`).join('');
     const legend = view.legend.length > 1 ? `<ul class="tool-key" aria-label="Legend">${view.legend.map(l => `<li class="is-${l.status}"><span class="tool-box" aria-hidden="true">${STATUS_MARK[l.status]}</span>${esc(l.label)}<em>${l.count}</em></li>`).join('')}</ul>` : '';
-    return `<div class="tool-view"><div class="tool-progress" role="img" aria-label="${view.percent}% done"><span style="width:${view.percent}%"></span></div>${legend}<ul class="tool-checklist">${items}</ul></div>`;
+    return `<div class="tool-view"><p class="tool-count"><strong>${view.legend.find(l => l.status === 'done')?.count ?? 0} of ${view.items.length} done</strong><span>${view.percent}%</span></p><div class="tool-progress" role="img" aria-label="${view.percent}% done"><span style="width:${view.percent}%"></span></div>${legend}<ul class="tool-checklist">${items}</ul></div>`;
   }
   if (view.type === 'pie') {
     let angle = -Math.PI / 2; const cx = 100, cy = 100, r = 90;
@@ -78,7 +78,7 @@ function drawView(view) {
       const mid = start + sweep / 2, at = `data-mx="${(cx + 0.55 * r * Math.cos(mid)).toFixed(1)}" data-my="${(cy + 0.55 * r * Math.sin(mid)).toFixed(1)}"`;
       return `<path d="M${cx} ${cy} L${point(start)} A${r} ${r} 0 ${sweep > Math.PI ? 1 : 0} 1 ${point(angle)} Z" ${at} ${attrs}/>`;
     }).join('');
-    const legend = view.slices.map((sl, i) => `<li data-i="${i}" tabindex="0"><span class="tool-swatch" style="background:${COLORS[i % COLORS.length]}"></span><span class="tool-legend-name">${esc(sl.label)}</span><span class="tool-legend-bar"><span style="width:${sl.percent}%;background:${COLORS[i % COLORS.length]}"></span></span><em>${sl.value} · ${sl.percent}%</em></li>`).join('');
+    const legend = view.slices.map((sl, i) => `<li data-i="${i}" tabindex="0"><span class="tool-swatch" style="background:${COLORS[i % COLORS.length]}"></span><span class="tool-legend-name">${esc(sl.label)}</span><span class="tool-legend-bar"><span style="width:${sl.percent}%;background:${COLORS[i % COLORS.length]}"></span></span><em>${sl.value} · ${sl.percent}%</em></li>`).join('') + `<li class="tool-legend-total"><span>Total</span><em>${Math.round(view.total * 100) / 100}</em></li>`;
     return `<div class="tool-view tool-pie"><div class="tool-pie-art"><svg viewBox="0 0 200 200" role="img" aria-label="Pie chart: ${esc(view.slices.map(x => `${x.label} ${x.percent}%`).join(', '))}">${paths}</svg><div class="tool-tip" role="tooltip" hidden></div></div><ul class="tool-legend">${legend}</ul></div>`;
   }
   if (view.type === 'journey') {
@@ -163,13 +163,13 @@ function wireFlows(scope) {
 function drawMore(view) {
   if (view.type === 'bars') {
     const rows = view.bars.map(b => `<li><span class="bar-label">${esc(b.label)}</span><span class="bar-track"><span class="bar-fill" style="width:${b.percent}%"></span></span><span class="bar-value">${esc(b.value)}${view.unit ? ` ${esc(view.unit)}` : ''}</span></li>`).join('');
-    return `<div class="tool-view"><ul class="bars" aria-label="Bar chart">${rows}</ul></div>`;
+    return `<div class="tool-view"><ul class="bars" aria-label="Bar chart">${rows}</ul><p class="tool-hintline">Total ${Math.round(view.total * 100) / 100}${view.unit ? ` ${esc(view.unit)}` : ''}</p></div>`;
   }
   if (view.type === 'table') {
     const head = view.columns.map((c, i) => `<th scope="col"${c.numeric ? ' class="is-num"' : ''}>${view.sortable ? `<button type="button" class="tb-sort" data-sort="${esc(c.name)}">${esc(c.name)}${view.sort?.col === i ? (view.sort.desc ? ' ▼' : ' ▲') : ''}</button>` : esc(c.name)}</th>`).join('') + (view.flagText ? '<th scope="col"><span class="sr-only">Check</span></th>' : '');
     const body = view.rows.map((r, k) => `<tr${view.flags?.[k] ? ' class="is-flag"' : ''}>${r.map((v, i) => `<td${view.columns[i]?.numeric ? ' class="is-num"' : ''}>${esc(v) || (view.flags?.[k] && i === r.length - 1 ? '<em>none</em>' : '')}</td>`).join('')}${view.flagText ? `<td>${view.flags?.[k] ? `<span class="tb-flag">${esc(view.flagText)}</span>` : ''}</td>` : ''}</tr>`).join('');
     const totals = Object.keys(view.totals ?? {}).length ? `<tfoot><tr>${view.columns.map((c, i) => `<td${c.numeric ? ' class="is-num"' : ''}>${i === 0 && !(c.name in view.totals) ? 'Total' : c.name in view.totals ? esc(view.totals[c.name]) : ''}</td>`).join('')}</tr></tfoot>` : '';
-    return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${totals}</table></div>`;
+    return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${totals}</table>${view.count !== view.of ? `<p class="tool-hintline">Showing ${view.count} of ${view.of} rows</p>` : ''}</div>`;
   }
   if (view.type === 'matrix') {
     const head = view.criteria.map(c => `<th scope="col" class="is-num">${esc(c.name)}<small>weight ${c.weight}${c.invert ? ' · lower is better' : ''}</small></th>`).join('');
@@ -236,10 +236,15 @@ function drawResult(result) {
   const notes = (result.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('');
   if (!result.ok) return `<p class="tool-summary tool-empty">${esc(result.summary)}</p>${notes ? `<ul class="tool-notes">${notes}</ul>` : ''}`;
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
+  // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
+  // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist'].includes(result.view?.type);
+  const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
-    + `<p class="tool-summary${slot.summary ? ' is-custom' : ''}">${esc(slot.summary ?? result.summary)}</p>`
+    + (slot.summary ? `<p class="tool-summary tool-lead is-custom">${esc(slot.summary)}</p>` : quiet ? meta : '')
     + drawView(result.view) + matches
+    + (!slot.summary && !quiet ? meta : '')
     + (slot.legend ? `<p class="tool-fig-legend">${esc(slot.legend)}</p>` : '')
     + (notes ? `<ul class="tool-notes">${notes}</ul>` : '')
     + (slot.note ? `<figcaption class="tool-fig-note">${esc(slot.note)}</figcaption>` : '')
@@ -254,7 +259,7 @@ function toMarkdown(result) {
   lines.push(`**${slot.summary ?? result.summary}**`, '');
   if (view?.type === 'checklist') view.items.forEach(i => lines.push(`- [${{ done: 'x', doing: '~', blocked: '!', pending: ' ' }[i.status]}] ${i.label}`));
   else if (view?.type === 'pie') { lines.push('| Name | Value | Share |', '|---|---|---|'); view.slices.forEach(x => lines.push(`| ${x.label} | ${x.value} | ${x.percent}% |`)); }
-  else if (view?.type === 'journey') view.steps.forEach(st => { const note = (() => { try { return localStorage.getItem(`ek-tools:journey:${view.key}:${st.n}`) ?? ''; } catch { return ''; } })(); lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(now)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Guard:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
+  else if (view?.type === 'journey') view.steps.forEach(st => { const note = (() => { try { return localStorage.getItem(`ek-tools:journey:${view.key}:${st.n}`) ?? ''; } catch { return ''; } })(); lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(current)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Check:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
   else if (view?.type === 'flow') view.steps.forEach((t, i) => lines.push(`${i + 1}. ${t}${view.loops.filter(l => l.from === i + 1).map(l => ` (back to step ${l.to})`).join('')}`));
   else result.matches.forEach((m, i) => lines.push(`${i + 1}. **${m.label}**: ${m.detail}`));
   if (slot.legend) lines.push('', `_${slot.legend}_`);
@@ -362,6 +367,15 @@ async function start(form) {
   };
   // Every slot is optional: nothing is drawn for an empty one, so there is no blank heading or gap.
   const draw = drawResult;
+  // The address follows what you do. Typing replaces the current entry; a journey step adds one, so Back goes to the step before.
+  // A long address stays compact (#z=) and is never rewritten into the long form.
+  let addressToken = 0, pushNext = false;
+  const writeAddress = async (plain, input, mode, push) => {
+    const token = ++addressToken; let url = plain;
+    if (plain.length >= 1500) { try { url = await compact(input, mode); } catch { /* keep the long form */ } }
+    if (token !== addressToken || url === location.href) return;
+    (push ? history.pushState : history.replaceState).call(history, null, '', url);
+  };
   const update = () => {
     const input = read(); last = (query.problem && !names.some(name => query.get(name))) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
     flowObserver?.disconnect();
@@ -369,7 +383,7 @@ async function start(form) {
     wireFlows(out); restoreNotes();
     { const card = out.querySelector('.jr-card'), at = last.view?.type === 'journey' ? last.view.at : null; if (card && lastAt !== null && at !== lastAt) card.classList.add('is-enter'); lastAt = at; }
     pre.textContent = JSON.stringify(last, null, 2);
-    history.replaceState(null, '', link(input, present ? 'present' : ''));
+    writeAddress(link(input, present ? 'present' : ''), input, present ? 'present' : '', pushNext); pushNext = false;
     form.querySelector('[data-edit]').hidden = !present;
     form.querySelector('[data-present]').setAttribute('aria-pressed', String(present));
     copied.textContent = '';
@@ -413,7 +427,7 @@ async function start(form) {
   form.querySelector('[data-example]')?.addEventListener('click', () => { write(new URLSearchParams(data.example_link)); update(); });
   form.querySelector('[data-clear]').addEventListener('click', () => { write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
   // Guided journey: the buttons only change the "at" and "done" inputs, so the address always says where you are.
-  const numberList = text => String(text ?? '').split(/[,\s]+/).map(Number).filter(Number.isInteger);
+  const numberList = text => String(text ?? '').split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isInteger);
   const field2 = name => form.elements[name];
   const setStep = n => { field2('at').value = String(n); };
   out.addEventListener('click', event => {
@@ -422,7 +436,7 @@ async function start(form) {
     if (action === 'goto') setStep(Number(b.dataset.n));
     else if (action === 'back') setStep(Math.max(1, v.at - 1));
     else if (action === 'next') { setStep(Math.min(v.steps.length, v.at + 1)); if (v.at === v.steps.length) setStep(v.at); }
-    update(); const card = out.querySelector('.jr-card'); card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); card?.querySelector('h3')?.focus({ preventScroll: true });
+    pushNext = true; update(); const card = out.querySelector('.jr-card'); card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); card?.querySelector('h3')?.focus({ preventScroll: true });
   });
   out.addEventListener('change', event => {
     if (!event.target.matches?.('[data-jr="guard"]') || !last?.view) return;
