@@ -75,7 +75,7 @@ Docs=5
 
 Lines that start with `@name value` set the tool's other inputs (a legend, a sort, a unit). Everything else in the block is the tool's main input. A code block with any other name, such as `bash`, stays ordinary code.
 
-The tools you can put in: `checklist`, `pie-chart`, `bar-chart`, `flow`, `journey`, `table-viewer`, `decision-matrix`, `timeline`, `reach-matrix`, `failure-table`, `capacity-calculator`, `stats`, `compare`, `lookup`, `sequence`, `diagram`. A block that cannot be drawn shows what to fix and does not stop the rest of the report.
+The tools you can put in: `checklist`, `pie-chart`, `bar-chart`, `flow`, `journey`, `table-viewer`, `decision-matrix`, `timeline`, `reach-matrix`, `failure-table`, `capacity-calculator`, `stats`, `compare`, `lookup`, `sequence`, `diagram`, `palette`. A block that cannot be drawn shows what to fix and does not stop the rest of the report.
 
 ## Sending a report from a script
 

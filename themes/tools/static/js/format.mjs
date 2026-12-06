@@ -84,6 +84,15 @@ export function toMarkdown(result, readNote) {
     if (view.groups.length) byGroup.forEach((items, g) => lines.push(`- **${g}**: ${items.join(', ')}`));
     view.edges.forEach((e, i) => lines.push(`${i + 1}. **${e.fromLabel} ${e.bidir ? '<->' : e.dashed ? '-->' : '->'} ${e.toLabel}**${e.label ? `: ${e.label}` : ''}`));
   }
+  else if (view?.type === 'palette') {
+    lines.push(`Source colour ${view.source.hex}: hue ${view.source.hue}°, tone ${view.source.tone}.`, '');
+    mdTable(['Tone', ...view.ramps.map(r => r.name)], view.tones.map((t, i) => [t, ...view.ramps.map(r => r.tones[i].hex)]));
+    lines.push('');
+    mdTable(['Harmony', 'Colours'], view.harmonies.map(h => [h.name, h.colors.join(', ')]));
+    lines.push('');
+    mdTable(['Role', 'Light', 'Dark', 'Text on it (light / dark)', 'Contrast (light / dark)'], view.roles.light.map((r, i) => [r.name, r.hex, view.roles.dark[i].hex, `${r.on} / ${view.roles.dark[i].on}`, `${r.ratio} / ${view.roles.dark[i].ratio}`]));
+    lines.push('', '```css', view.css, '```');
+  }
   else if (view?.type === 'journey') view.steps.forEach(st => { const note = readNote ? readNote(view.key, st.n) : ''; lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(current)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Check:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
   else if (view?.type === 'flow') view.steps.forEach((t, i) => lines.push(`${i + 1}. ${t}${view.loops.filter(l => l.from === i + 1).map(l => ` (back to step ${l.to})`).join('')}`));
   else result.matches.forEach((m, i) => lines.push(`${i + 1}. **${m.label}**: ${m.detail}`));

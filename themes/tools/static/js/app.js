@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
     return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
@@ -205,6 +205,21 @@ function drawMore(view) {
   if (view.type === 'lookup') {
     const rows = view.rows.map(r => `<tr class="${r.hit ? 'lk-hit' : ''}"><th scope="row">${esc(r.maxLabel)}${r.hit ? ' <span class="lk-badge">match</span>' : ''}</th><td><strong>${esc(r.answer)}</strong></td><td class="tb-formula">${esc(r.note || '')}</td></tr>`).join('');
     return `<div class="tool-view tb-wrap"><table class="tb lk"><thead><tr><th scope="col">Up to</th><th scope="col">Answer</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if (view.type === 'palette') {
+    // Text on a swatch: the darker or the lighter of black and white, whichever reads better.
+    const ink = t => (t.onBlack >= t.onWhite ? '#000' : '#fff');
+    const sw = (hexv, label, inkv, extra = '') => `<button type="button" class="pl-sw" data-hex="${hexv}" style="background:${hexv};color:${inkv}" aria-label="Copy ${hexv}${extra ? ', ' + esc(extra) : ''}"><span class="pl-label">${label}</span><span class="pl-hex">${hexv}</span></button>`;
+    const src = view.source;
+    // Black or white text for a colour given as #RRGGBB, whichever has the higher contrast.
+    const inkFor = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); const y = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; return (y + 0.05) / 0.05 >= 1.05 / (y + 0.05) ? '#000' : '#fff'; };
+    const ramps = view.ramps.map(r => `<section class="pl-ramp"><h4>${esc(r.name)} <small>hue ${r.hue}°, chroma ${r.chroma}</small></h4><div class="pl-tones">${r.tones.map(t => sw(t.hex, t.tone, ink(t), `tone ${t.tone}, contrast ${t.onWhite}:1 on white, ${t.onBlack}:1 on black`)).join('')}</div></section>`).join('');
+    const harmonies = view.harmonies.map(h => `<div class="pl-harmony"><span class="pl-hname">${esc(h.name)}</span><div class="pl-tones pl-few">${h.colors.map(c => sw(c, '', inkFor(c))).join('')}</div></div>`).join('');
+    const roleCol = (mode, list) => `<div class="pl-roles-col"><h4>${mode === 'light' ? 'Light' : 'Dark'} theme</h4>${list.map(r => `<button type="button" class="pl-role" data-hex="${r.hex}" style="background:${r.hex};color:${r.on}" aria-label="Copy ${r.hex}, ${esc(r.name)}, text ${r.on}, contrast ${r.ratio}:1"><span class="pl-rname">${esc(r.name)}</span><span class="pl-rhex">${r.hex}</span><span class="pl-rratio">${r.ratio}:1 ${esc(r.grade)}</span></button>`).join('')}</div>`;
+    return `<div class="tool-view pl"><div class="pl-source"><span class="pl-chip" style="background:${src.hex}"></span><div><strong>${src.hex}</strong><span>rgb(${src.rgb.join(', ')}) · hsl(${src.hsl[0]}, ${src.hsl[1]}%, ${src.hsl[2]}%) · hue ${src.hue}° · tone ${src.tone}</span></div></div>`
+      + `<h3 class="pl-h">Tonal palettes</h3>${ramps}<h3 class="pl-h">Harmonies</h3><div class="pl-harmonies">${harmonies}</div>`
+      + `<h3 class="pl-h">Roles for a screen</h3><div class="pl-roles">${roleCol('light', view.roles.light)}${roleCol('dark', view.roles.dark)}</div>`
+      + `<details class="pl-css"><summary>CSS variables</summary><pre><code>${esc(view.css)}</code></pre><p><button type="button" class="ek-btn ek-btn-sm" data-copy-css>Copy CSS</button></p></details></div>`;
   }
   if (view.type === 'sequence') {
     const n = view.actors.length, maxLbl = Math.max(0, ...view.steps.map(s => s.label.length * 7.2 + 34));
@@ -349,7 +364,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -609,3 +624,12 @@ document.addEventListener('click', async event => {
   document.addEventListener('focusin', event => { const el = part(event); if (el) focusOn(el); });
   document.addEventListener('focusout', event => { const el = part(event); if (el) focusOff(el.closest('svg')); });
 }
+
+// Palette: click a swatch to copy its hex; "Copy CSS" copies the variables.
+document.addEventListener('click', async event => {
+  const sw = event.target.closest?.('.pl-sw, .pl-role'), css = event.target.closest?.('[data-copy-css]');
+  const text = sw ? sw.dataset.hex : css ? css.closest('.pl-css')?.querySelector('code')?.textContent : null;
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); } catch { return; }
+  const el = sw || css; el.classList.add('is-copied'); setTimeout(() => el.classList.remove('is-copied'), 900);
+});

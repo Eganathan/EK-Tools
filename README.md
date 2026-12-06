@@ -1,6 +1,6 @@
 # EK Tools (tools.eknath.dev)
 
-Tools: checklist, pie chart, bar chart, flow, guided journey, table viewer, decision matrix, timeline, reach matrix, capacity calculator, failure table, and the **report**: a message (for example a model's summary at the end of a session) as one page, with the other tools embedded in it.
+Tools: palette, checklist, pie chart, bar chart, flow, guided journey, table viewer, decision matrix, timeline, reach matrix, capacity calculator, failure table, and the **report**: a message (for example a model's summary at the end of a session) as one page, with the other tools embedded in it.
 
 Small tools that go with the articles on the other Eknath sites. A Hugo site that uses the shared theme from Command Center (generated files under `themes/tools/` and `layouts/` are copied by `npm run theme:sync` there; do not edit them here).
 

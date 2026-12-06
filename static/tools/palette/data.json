@@ -1,0 +1,255 @@
+{
+ "tool": "palette",
+ "title": "Palette from one colour",
+ "inputs": [
+  {
+   "name": "color",
+   "type": "text",
+   "label": "Colour: #RRGGBB, rgb(…), hsl(…) or a name",
+   "hint": "For example: #3F51B5, rgb(63, 81, 181), hsl(231, 48%, 48%) or blue. Pick one colour and the tool builds the rest."
+  }
+ ],
+ "example_link": "?title=Brand+palette&color=%233F51B5",
+ "examples": [
+  {
+   "input": {
+    "color": "#3F51B5"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ]
+  },
+  {
+   "input": {
+    "color": "3f51b5"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ]
+  },
+  {
+   "input": {
+    "color": "#36B"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ]
+  },
+  {
+   "input": {
+    "color": "rgb(63, 81, 181)"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ]
+  },
+  {
+   "input": {
+    "color": "hsl(231, 48%, 48%)"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ]
+  },
+  {
+   "input": {
+    "color": "blue"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ]
+  },
+  {
+   "input": {
+    "color": "#3F51B580"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "color": "#888888"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "color": "#FF0000",
+    "title": "Alert red"
+   },
+   "ids": [
+    "light-primary",
+    "light-primaryContainer",
+    "light-secondary",
+    "light-secondaryContainer",
+    "light-tertiary",
+    "light-tertiaryContainer",
+    "light-surface",
+    "light-surfaceVariant",
+    "dark-primary",
+    "dark-primaryContainer",
+    "dark-secondary",
+    "dark-secondaryContainer",
+    "dark-tertiary",
+    "dark-tertiaryContainer",
+    "dark-surface",
+    "dark-surfaceVariant"
+   ],
+   "slots": {
+    "title": "Alert red"
+   }
+  },
+  {
+   "input": {
+    "color": "banana"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "color": "rgb(300, 0, 0)"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "color": ""
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ],
+ "primary": "color"
+}

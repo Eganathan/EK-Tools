@@ -18,7 +18,8 @@
   "compare": "rows",
   "lookup": "ranges",
   "sequence": "messages",
-  "diagram": "spec"
+  "diagram": "spec",
+  "palette": "color"
  },
  "inputs": [
   {
