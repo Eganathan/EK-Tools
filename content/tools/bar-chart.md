@@ -2,7 +2,7 @@
 title: "Bar chart"
 description: "Compare many items side by side: bars sorted by size, with a unit and a total."
 tool: bar-chart
-category: Planning
+category: Charts and data
 tags: [tool, charts]
 ---
 

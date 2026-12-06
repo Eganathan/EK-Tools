@@ -1,10 +1,13 @@
 {{- /* Generated from Command Center shared/site-theme/ek-area-switch.html. Do not edit the copy.
        Parameters: label (string), items (slice of dict: title, caption, href, count, current, key), back (optional dict: href, label,
        a round back button shown before the switch). Style: .ek-areabar, .ek-back and .ek-areas in ek-theme.css. */ -}}
+{{- $multi := gt (len .items) 1 -}}
+{{- if or $multi .back }}
 <div class="ek-areabar">
   {{- with .back }}
   <a class="ek-back" href="{{ .href }}" aria-label="{{ .label }}" title="{{ .label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></a>
   {{- end }}
+  {{- if $multi }}
   <nav class="ek-areas" aria-label="{{ .label }}">
     {{- range .items }}
     <a class="ek-area" href="{{ .href }}"{{ with .key }} data-area="{{ . }}"{{ end }}{{ if .current }} aria-current="page"{{ end }}>
@@ -13,4 +16,6 @@
     </a>
     {{- end }}
   </nav>
+  {{- end }}
 </div>
+{{- end }}

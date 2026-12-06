@@ -2,7 +2,7 @@
 title: "Report"
 description: "A message as a page: Markdown with checklists, charts, tables and the other tools inside it."
 tool: report
-category: Reports
+category: Guides and reports
 tags: [tool, report]
 wide: true
 ---

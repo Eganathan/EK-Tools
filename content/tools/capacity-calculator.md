@@ -2,7 +2,7 @@
 title: "Capacity calculator"
 description: "From users and what they do, work out requests per second, bandwidth and storage, with every formula shown."
 tool: capacity-calculator
-category: Design
+category: Design and decisions
 tags: [tool, design]
 wide: true
 ---

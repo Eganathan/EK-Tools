@@ -185,7 +185,7 @@ function drawMore(view) {
     const mark = { yes: '✓', no: '✕', unproven: '?' };
     const head = view.parts.map(p => `<th scope="col">${esc(p)}</th>`).join('');
     const rows = view.parts.map(a => `<tr><th scope="row">${esc(a)}</th>${view.parts.map(b => { if (a === b) return '<td class="rm-self"></td>'; const c = find(a, b); return c ? `<td class="rm-${c.state}" title="${esc(`${a} → ${b}: ${c.state}${c.how ? ` (${c.how})` : ''}`)}"><span aria-label="${c.state}">${mark[c.state]}</span>${c.how ? `<small>${esc(c.how)}</small>` : ''}</td>` : '<td class="rm-none"></td>'; }).join('')}</tr>`).join('');
-    return `<div class="tool-view tb-wrap"><table class="tb rm"><thead><tr><th scope="col"><span class="rm-corner">caller ↓ · callee →</span></th>${head}</tr></thead><tbody>${rows}</tbody></table><ul class="tool-key" aria-label="Legend"><li class="rm-yes">✓ proven</li><li class="rm-no">✕ impossible</li><li class="rm-unproven">? unproven</li></ul></div>`;
+    return `<div class="tool-view tb-wrap"><table class="tb rm"><thead><tr><th scope="col"><span class="rm-corner">caller ↓ · callee →</span></th>${head}</tr></thead><tbody>${rows}</tbody></table><ul class="tool-key" aria-label="Legend"><li class="rm-yes">✓ proven</li><li class="rm-no">✕ impossible</li><li class="rm-unproven">? unproven</li><li class="rm-none-key">– not written down</li></ul></div>`;
   }
   if (view.type === 'facts') {
     const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');

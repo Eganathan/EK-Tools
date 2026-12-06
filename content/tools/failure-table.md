@@ -2,7 +2,7 @@
 title: "Failure table"
 description: "What happens when each part fails, with the ones that have no handling flagged."
 tool: failure-table
-category: Design
+category: Design and decisions
 tags: [tool, design]
 wide: true
 ---

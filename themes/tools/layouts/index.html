@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "page-top.html" . }}
 {{ $tools := where .Site.RegularPages "Section" "tools" }}
-{{ $symbols := dict "algorithms" "ƒ" "planning" "▦" "guides" "⇢" "data" "▤" "decisions" "⚖" "design" "◇" "reports" "✉" }}
+{{ $symbols := dict "planning" "▦" "charts-and-data" "▤" "design-and-decisions" "◇" "guides-and-reports" "✉" }}
 {{ $rail := slice (dict "title" "All tools" "href" "#all" "symbol" "⌘" "count" (len $tools) "current" true) }}
 {{ $groups := slice }}
 {{ range $name, $pages := $tools.GroupByParam "category" }}

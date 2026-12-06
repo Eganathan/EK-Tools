@@ -19,6 +19,11 @@
   --ek-fs-h2: 24px;
   --ek-fs-h1-prose: 30px;
   --ek-fs-h1-article: clamp(29px, 3.5vw, 44px);
+  /* One width, one hero size, one footer size and one card corner for every site. */
+  --ek-shell: 1184px;
+  --ek-fs-hero: clamp(2.5rem, 4.3vw, 3.45rem);
+  --ek-fs-footer: 13px;
+  --ek-radius-card: 12px;
   --ek-lh-body: 1.7;
   --ek-lh-prose: 1.9;
   --ek-bg: #f5f7fa;

@@ -2,7 +2,7 @@
 title: "Decision matrix"
 description: "Rank options against weighted criteria, with the arithmetic shown."
 tool: decision-matrix
-category: Decisions
+category: Design and decisions
 tags: [tool, decision]
 wide: true
 ---

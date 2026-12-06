@@ -2,7 +2,7 @@
 title: "Table viewer"
 description: "Paste a Markdown or CSV table, then sort, filter and total it."
 tool: table-viewer
-category: Data
+category: Charts and data
 tags: [tool, table]
 wide: true
 ---

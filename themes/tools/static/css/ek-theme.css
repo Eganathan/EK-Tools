@@ -58,7 +58,7 @@ h1,h2,h3 {
   stroke-linejoin:round
 }
 .shell {
-  width:min(1184px,calc(100% - 80px));
+  width:min(var(--ek-shell,1184px),calc(100% - 80px));
   margin-inline:auto
 }
 .site-header {
@@ -169,7 +169,7 @@ h1,h2,h3 {
   background:var(--accent)
 }
 .hero h1 {
-  font-size:clamp(36px,4.3vw,56px);
+  font-size:var(--ek-fs-hero);
   letter-spacing:-.045em;
   max-width:850px
 }
@@ -495,7 +495,7 @@ kbd {
   border-top:1px solid var(--border);
   margin-top:72px;
   padding-block:26px;
-  font-size:11px;
+  font-size:var(--ek-fs-footer,13px);
   color:var(--muted)
 }
 .site-footer div {
@@ -708,7 +708,7 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .hero h1 { font-weight:800;letter-spacing:-.055em;line-height:1.12; }
 .gradient-text { background:none;-webkit-text-fill-color:currentColor;color:var(--ek-accent); }
 .eyebrow { letter-spacing:.13em;font-size:10px; }
-.panel { backdrop-filter:none;box-shadow:none;border-radius:12px; }
+.panel { backdrop-filter:none;box-shadow:none;border-radius:var(--ek-radius-card,12px); }
 .search-box { border-radius:8px;background:var(--ek-panel); }
 .article-header h1 { font-weight:800; }
 .hover-card:hover { border-color:var(--ek-accent);box-shadow:none; }
