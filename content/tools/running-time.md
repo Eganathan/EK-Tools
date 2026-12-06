@@ -2,6 +2,7 @@
 title: "What running time can I afford?"
 description: "Type how big your input can get and see the running time you can afford, from the row it falls in."
 tool: running-time
+category: Algorithms
 tags: [tool, algorithms]
 ---
 

@@ -1,0 +1,33 @@
+{{- /* Same library layout as QuickRef: hero, a left rail, a search bar and grouped cards.
+       Parameters: eyebrow, headline (HTML), description, meta (slice), noun, nounOne, total, placeholder,
+       railLabel, railItems (title, href, symbol, count, current), railNote (title, text, link, href), groups (id, title, pages). */ -}}
+<section class="hero">
+  <p class="eyebrow">{{ .eyebrow }}</p>
+  <h1>{{ .headline | safeHTML }}</h1>
+  <p class="hero-description">{{ .description }}</p>
+  <p class="hero-meta">{{ range .meta }}<span>{{ . }}</span>{{ end }}</p>
+</section>
+<div class="library-layout">
+  <aside class="collections panel">
+    <p class="rail-label">{{ .railLabel }}</p>
+    <nav aria-label="{{ .railLabel }}">
+      {{- range .railItems }}
+      <a href="{{ .href }}"{{ if .current }} aria-current="page"{{ end }}><span class="collection-symbol" aria-hidden="true">{{ .symbol | safeHTML }}</span>{{ .title }}<span class="count">{{ .count }}</span></a>
+      {{- end }}
+    </nav>
+    <div class="rail-note"><span class="section-index">{{ .railNote.title }}</span><p>{{ .railNote.text }}</p><a href="{{ .railNote.href }}">{{ .railNote.link }}</a></div>
+  </aside>
+  <div class="library-content">
+    <div class="library-toolbar" data-enhanced data-noun="{{ .noun }}" data-noun-one="{{ .nounOne }}" hidden>
+      <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input data-search type="search" aria-label="Search {{ .noun }}" placeholder="{{ .placeholder }}" autocomplete="off"><kbd>/</kbd></label>
+      <p class="result-count" data-results aria-live="polite">{{ .total }} {{ .noun }}</p>
+    </div>
+    {{- range $index, $group := .groups }}
+    <section class="reference-group" id="{{ $group.id }}">
+      <div class="section-heading"><span class="section-index">{{ printf "%02d" (add $index 1) }}</span><h2>{{ $group.title }}</h2><span class="count" data-group-count>{{ len $group.pages }} {{ if eq (len $group.pages) 1 }}{{ $.nounOne }}{{ else }}{{ $.noun }}{{ end }}</span></div>
+      <div class="reference-grid">{{ range $group.pages.ByTitle }}{{ partial "tool-card.html" . }}{{ end }}</div>
+    </section>
+    {{- end }}
+    <div class="empty-state" data-empty hidden><h2>No {{ .noun }} found.</h2><p>Try a different title, topic, or tag.</p><button class="text-button" data-reset type="button">Clear search →</button></div>
+  </div>
+</div>

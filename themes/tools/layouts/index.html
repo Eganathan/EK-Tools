@@ -1,10 +1,23 @@
 {{ define "main" }}
-<section class="hero"><p class="eyebrow">Tools</p><h1>Small tools that go with the articles</h1>
-<p class="hero-description">Look something up, tick what applies, get the answer. Each tool is also a plain function that an agent can run to check exactly what matched.</p></section>
-<section class="tool-grid">
-{{ range where .Site.RegularPages "Section" "tools" }}
-<a class="tool-card" href="{{ .RelPermalink }}"><h2>{{ .Title }}</h2><p>{{ .Description }}</p></a>
+{{ partial "page-top.html" . }}
+{{ $tools := where .Site.RegularPages "Section" "tools" }}
+{{ $symbols := dict "algorithms" "ƒ" "writing" "✎" }}
+{{ $rail := slice (dict "title" "All tools" "href" "#all" "symbol" "⌘" "count" (len $tools) "current" true) }}
+{{ $groups := slice }}
+{{ range $name, $pages := $tools.GroupByParam "category" }}
+  {{ $id := .Key | urlize }}
+  {{ $rail = $rail | append (dict "title" .Key "href" (printf "#%s" $id) "symbol" (index $symbols $id | default "↗") "count" (len .Pages) "current" false) }}
+  {{ $groups = $groups | append (dict "id" $id "title" .Key "pages" .Pages) }}
 {{ end }}
-</section>
-<p class="tool-note">For agents: the <a href="{{ "index.json" | relURL }}">registry</a> lists every tool, its logic and its data. Run one with <code>node cli.mjs &lt;tool&gt; '&lt;input JSON&gt;'</code> in the repository.</p>
+<span id="all"></span>
+{{ partial "library.html" (dict
+  "eyebrow" "The developer's tool shelf"
+  "headline" "Tick it. Type it.<br><span class=\"gradient-text\">Get the answer.</span>"
+  "description" "Small tools that go with the articles. Look something up, tick what applies, and see exactly what matched. Every tool is also a plain function an agent can run."
+  "meta" (slice (printf "%d tools" (len $tools)) "Works without JavaScript" "Runs from the command line")
+  "noun" "tools" "nounOne" "tool" "total" (len $tools)
+  "placeholder" "Search tools, topics, or tags…"
+  "railLabel" "Categories" "railItems" $rail
+  "railNote" (dict "title" "For agents." "text" "The registry lists every tool, where its logic and data live, and how to run it." "link" "Open the registry ↗" "href" ("/index.json" | relURL))
+  "groups" $groups) }}
 {{ end }}

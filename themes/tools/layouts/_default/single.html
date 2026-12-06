@@ -1,6 +1,15 @@
 {{ define "main" }}
+{{ partial "page-top.html" . }}
+{{ $repo := .Site.Params.repository }}
 <article>
-  <header class="article-header panel"><p class="eyebrow">Tool</p><h1>{{ .Title }}</h1>{{ with .Description }}<p class="hero-description">{{ . }}</p>{{ end }}</header>
-  <div class="article-body panel">{{ .Content }}</div>
+  <header class="article-header panel">
+    <div class="article-actions" role="group" aria-label="Page actions">
+      <a class="article-action" href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ .File.Path }}" target="_blank" rel="noopener" title="The source Markdown on GitHub">Raw ↗</a>
+      <a class="article-action" href="https://github.com/Eganathan/{{ $repo }}/edit/master/content/{{ .File.Path }}" target="_blank" rel="noopener" title="Suggest a change to this page on GitHub">Edit ↗</a>
+    </div>
+    <p class="eyebrow">{{ with .Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p>
+    <div class="tag-list">{{ range .Params.tags }}<a class="tag" href="{{ (printf "/tags/%s/" (. | urlize)) | relURL }}">{{ . }}</a>{{ end }}</div>
+  </header>
+  <div class="article-layout"><div class="article-body panel prose">{{ .Content }}</div>{{ if gt (len .Fragments.Headings) 0 }}<details class="toc" open><summary>On this page</summary>{{ .TableOfContents }}</details>{{ end }}</div>
 </article>
 {{ end }}

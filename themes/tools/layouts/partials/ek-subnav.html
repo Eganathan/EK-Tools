@@ -1,0 +1,8 @@
+{{- /* Generated from Command Center shared/site-theme/ek-subnav.html. Do not edit the copy.
+       The slim secondary menu under the main header, same look as the Blog's menu. Style: .ek-subnav in ek-theme.css.
+       Parameters: label (string), items (slice of dict: title, href, current, external). */ -}}
+<nav class="ek-subnav" aria-label="{{ .label }}">
+  {{- range .items }}
+  <a href="{{ .href }}"{{ if .current }} aria-current="page"{{ end }}{{ if .external }} target="_blank" rel="noopener"{{ end }}>{{ .title }}{{ if .external }} ↗{{ end }}</a>
+  {{- end }}
+</nav>

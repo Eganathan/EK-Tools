@@ -2,6 +2,7 @@
 title: "What do you notice about the problem?"
 description: "Tick what you notice about a problem and get the techniques to try, best match first."
 tool: technique-finder
+category: Algorithms
 tags: [tool, algorithms]
 ---
 

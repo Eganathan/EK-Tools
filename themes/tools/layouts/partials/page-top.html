@@ -1,0 +1,13 @@
+{{- /* The slim secondary menu, then the area bar with a round back button (except on the home page). Presentation: shared ek-subnav.html and ek-area-switch.html. */ -}}
+{{- $repo := printf "https://github.com/Eganathan/%s" .Site.Params.repository -}}
+{{- $subnav := slice
+  (dict "title" "Tags" "href" ("/tags/" | relURL) "current" (in (slice "taxonomy" "term") .Kind))
+  (dict "title" "Registry" "href" ("/index.json" | relURL))
+  (dict "title" "Contribute" "href" (printf "%s/blob/master/README.md" $repo) "external" true)
+  (dict "title" "Source" "href" $repo "external" true)
+  (dict "title" "RSS" "href" ("/index.xml" | relURL)) -}}
+{{ partial "ek-subnav.html" (dict "label" "Tools menu" "items" $subnav) }}
+{{- $items := slice (dict "key" "tools" "title" "Tools" "href" ("/" | relURL) "count" (len (where .Site.RegularPages "Section" "tools")) "current" true) -}}
+{{- $params := dict "label" "Tools" "items" $items -}}
+{{- if not .IsHome }}{{ $params = merge $params (dict "back" (dict "href" ("/" | relURL) "label" "All tools")) }}{{ end -}}
+{{ partial "ek-area-switch.html" $params }}
