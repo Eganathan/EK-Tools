@@ -207,9 +207,10 @@ function drawMore(view) {
     return `<div class="tool-view tb-wrap"><table class="tb lk"><thead><tr><th scope="col">Up to</th><th scope="col">Answer</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   if (view.type === 'sequence') {
-    const n = view.actors.length, colW = n <= 1 ? 160 : Math.max(126, Math.min(170, Math.floor(620 / (n - 1))));
-    const padX = n <= 1 ? 80 : 76, topY = 58, rowH = 50;
-    const width = n <= 1 ? 340 : Math.max(400, padX * 2 + (n - 1) * colW), height = topY + view.steps.length * rowH + 22;
+    const n = view.actors.length, maxLbl = Math.max(0, ...view.steps.map(s => s.label.length * 7.2 + 34));
+    const colW = n <= 1 ? 160 : Math.max(136, Math.min(240, Math.max(Math.floor(620 / (n - 1)), Math.ceil(maxLbl))));
+    const padX = n <= 1 ? 80 : 78, topY = 58, rowH = 50;
+    const width = n <= 1 ? Math.max(340, Math.ceil(maxLbl + 140)) : Math.max(400, padX * 2 + (n - 1) * colW), height = topY + view.steps.length * rowH + 22;
     const ax = i => n <= 1 ? padX : padX + i * colW;
     const head = view.actors.map((a, i) => {
       const x = ax(i), boxW = Math.min(132, Math.max(76, a.length * 8 + 22)), show = a.length > 16 ? a.slice(0, 15) + '…' : a;
@@ -228,10 +229,10 @@ function drawMore(view) {
   }
   if (view.type === 'diagram') {
     const sketch = view.style === 'sketch', byId = new Map(view.nodes.map(n => [n.id, n]));
-    const j = (seed, amp = 1.6) => (sketch ? Math.sin(seed * 12.9898 + 78.233) * amp : 0);
+    const j = (seed, amp = 1.4) => (sketch ? Math.sin(seed * 12.9898 + 78.233) * amp : 0);
     const sketchBox = (x, y, w, h, seed, cls) => {
       if (!sketch) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${cls}"/>`;
-      const p1 = `M${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + j(seed + 3, 1.2)).toFixed(1)} ${(x + w + j(seed + 4)).toFixed(1)} ${(y + j(seed + 5)).toFixed(1)} Q${(x + w + j(seed + 6, 1.2)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + w + j(seed + 7)).toFixed(1)} ${(y + h + j(seed + 8)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + h + j(seed + 9, 1.2)).toFixed(1)} ${(x + j(seed + 10)).toFixed(1)} ${(y + h + j(seed + 11)).toFixed(1)} Q${(x + j(seed + 12, 1.2)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)}`;
+      const p1 = `M${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + j(seed + 3, 1.0)).toFixed(1)} ${(x + w + j(seed + 4)).toFixed(1)} ${(y + j(seed + 5)).toFixed(1)} Q${(x + w + j(seed + 6, 1.0)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + w + j(seed + 7)).toFixed(1)} ${(y + h + j(seed + 8)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + h + j(seed + 9, 1.0)).toFixed(1)} ${(x + j(seed + 10)).toFixed(1)} ${(y + h + j(seed + 11)).toFixed(1)} Q${(x + j(seed + 12, 1.0)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)}`;
       return `<path d="${p1}" class="${cls}"/>`;
     };
     const groupsSvg = (view.groups ?? []).map((g, gi) => `${sketchBox(g.x, g.y, g.w, g.h, gi * 17 + 3, 'dg-group')}<text x="${g.x + 12}" y="${g.y + 18}" class="dg-group-name">${esc(g.name)}</text>`).join('');
@@ -239,46 +240,84 @@ function drawMore(view) {
       const a = Math.atan2(dy, dx), l = 9;
       return `<path d="M${(x - l * Math.cos(a - 0.48)).toFixed(1)} ${(y - l * Math.sin(a - 0.48)).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)} L${(x - l * Math.cos(a + 0.48)).toFixed(1)} ${(y - l * Math.sin(a + 0.48)).toFixed(1)}" class="${cls}"/>`;
     };
+    const qPoint = (x1, y1, cx, cy, x2, y2, t) => {
+      const mt = 1 - t;
+      return [mt * mt * x1 + 2 * mt * t * cx + t * t * x2, mt * mt * y1 + 2 * mt * t * cy + t * t * y2];
+    };
+    const td = view.direction === 'td';
+    const placedLabels = [];
+    const overlaps = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+    const labelFits = box => !placedLabels.some(p => overlaps(box, p)) && !view.nodes.some(n => overlaps(box, { x: n.x - 4, y: n.y - 4, w: n.w + 8, h: n.h + 8 }));
+    let skipSlot = 0, backSlot = 0;
+    const labelItems = [];
     const edgesSvg = (view.edges ?? []).map((e, ei) => {
       const a = byId.get(e.from), b = byId.get(e.to); if (!a || !b) return '';
       const cls = `dg-edge${e.dashed ? ' is-dashed' : ''}`, hcls = `dg-head${e.dashed ? ' is-dashed' : ''}`;
       if (a.id === b.id) {
         const cx = a.x + a.w / 2, top = a.y - 30;
         const d = `M${cx - 16} ${a.y} C${cx - 18} ${top} ${cx + 18} ${top} ${cx + 16} ${a.y - 2}`;
-        return `<path d="${d}" class="${cls}"/>${head(cx + 16, a.y - 1, 0, 1, hcls)}${e.label ? `<text x="${cx}" y="${top - 4}" text-anchor="middle" class="dg-elabel">${esc(e.label)}</text>` : ''}`;
+        if (e.label) labelItems.push({ pts: [[cx, top - 8]], text: e.label });
+        return `<path d="${d}" class="${cls}"/>${head(cx + 16, a.y - 1, 0, 1, hcls)}`;
       }
-      let x1, y1, x2, y2, cx, cy, lx, ly;
-      const td = view.direction === 'td';
+      let x1, y1, x2, y2, cx, cy;
+      const rA = a.rank ?? 0, rB = b.rank ?? 0;
       if (!td) {
-        const fwd = a.x + a.w <= b.x + 8;
-        if (fwd) {
+        if (rB - rA === 1) {
           x1 = a.x + a.w; y1 = a.y + a.h / 2; x2 = b.x; y2 = b.y + b.h / 2;
-          cx = (x1 + x2) / 2; cy = (y1 + y2) / 2 + j(ei * 7 + 2, 7);
-          lx = cx; ly = (y1 + y2) / 2 - 7;
-        } else {
+          cx = (x1 + x2) / 2; cy = (y1 + y2) / 2 + j(ei * 7 + 2, 4);
+        } else if (rB - rA > 1) {
+          const between = view.nodes.filter(n => (n.rank ?? 0) > rA && (n.rank ?? 0) < rB);
+          const minTop = Math.min(a.y, b.y, ...between.map(n => n.y));
+          const lift = minTop - 36 - (skipSlot++ % 4) * 20;
           x1 = a.x + a.w / 2; y1 = a.y; x2 = b.x + b.w / 2; y2 = b.y;
-          const lift = Math.min(y1, y2) - 34 - (ei % 3) * 14;
-          cx = (x1 + x2) / 2; cy = lift; lx = cx; ly = (0.5 * lift + 0.25 * (y1 + y2)) - 6;
+          cx = (x1 + x2) / 2; cy = lift;
+        } else {
+          const between = view.nodes.filter(n => (n.rank ?? 0) >= Math.min(rA, rB) && (n.rank ?? 0) <= Math.max(rA, rB));
+          const minTop = Math.min(a.y, b.y, ...between.map(n => n.y));
+          const lift = minTop - 38 - (backSlot++ % 4) * 20;
+          x1 = a.x + a.w / 2; y1 = a.y; x2 = b.x + b.w / 2; y2 = b.y;
+          cx = (x1 + x2) / 2; cy = lift;
         }
       } else {
-        const fwd = a.y + a.h <= b.y + 8;
-        if (fwd) {
+        if (rB - rA === 1) {
           x1 = a.x + a.w / 2; y1 = a.y + a.h; x2 = b.x + b.w / 2; y2 = b.y;
-          cx = (x1 + x2) / 2 + j(ei * 7 + 2, 7); cy = (y1 + y2) / 2;
-          lx = (x1 + x2) / 2 + 8; ly = cy + 4;
+          cx = (x1 + x2) / 2 + j(ei * 7 + 2, 4); cy = (y1 + y2) / 2;
         } else {
+          const between = view.nodes.filter(n => (n.rank ?? 0) >= Math.min(rA, rB) && (n.rank ?? 0) <= Math.max(rA, rB));
+          const maxRight = Math.max(a.x + a.w, b.x + b.w, ...between.map(n => n.x + n.w));
+          const right = maxRight + 44 + ((rB > rA ? skipSlot++ : backSlot++) % 4) * 22;
           x1 = a.x + a.w; y1 = a.y + a.h / 2; x2 = b.x + b.w; y2 = b.y + b.h / 2;
-          const right = Math.max(x1, x2) + 42 + (ei % 3) * 16;
-          cx = right; cy = (y1 + y2) / 2; lx = 0.5 * right + 0.25 * (x1 + x2) + 6; ly = cy;
+          cx = right; cy = (y1 + y2) / 2;
         }
       }
       const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
       const endHead = head(x2, y2, x2 - cx, y2 - cy, hcls);
       const startHead = e.bidir ? head(x1, y1, x1 - cx, y1 - cy, hcls) : '';
-      return `<path d="${d}" class="${cls}"/>${endHead}${startHead}${e.label ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(e.label)}</text>` : ''}`;
+      if (e.label) {
+        const ts = [0.5, 0.36, 0.64, 0.28, 0.72];
+        labelItems.push({ pts: ts.map(t => qPoint(x1, y1, cx, cy, x2, y2, t)), text: e.label });
+      }
+      return `<path d="${d}" class="${cls}"/>${endHead}${startHead}`;
+    }).join('');
+    const labelsSvg = labelItems.map(({ pts, text }) => {
+      const pw = Math.ceil(text.length * 6.9 + 14), ph = 20;
+      let chosen = pts[0];
+      const offsets = [[0, 0], [0, -14], [0, 14], [0, -26], [0, 26]];
+      outer: for (const [px, py] of pts) {
+        for (const [dx, dy] of offsets) {
+          const cand = { x: px + dx - pw / 2, y: py + dy - ph / 2, w: pw, h: ph };
+          if (labelFits(cand)) { chosen = [px + dx, py + dy]; placedLabels.push(cand); break outer; }
+        }
+      }
+      const [lx, ly] = chosen;
+      return `<rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - ph / 2).toFixed(1)}" width="${pw}" height="${ph}" rx="6" class="dg-pill"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(text)}</text>`;
     }).join('');
     const nodesSvg = view.nodes.map((n, ni) => `${sketchBox(n.x, n.y, n.w, n.h, ni * 23 + 5, 'dg-node')}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 5}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text>`).join('');
-    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" viewBox="0 0 ${view.width} ${view.height}" width="${view.width}" height="${view.height}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}</svg></div>`;
+    const minY = Math.min(0, ...view.nodes.map(n => n.y), ...view.groups.map(g => g.y), ...placedLabels.map(p => p.y - 8));
+    const maxX = Math.max(view.width, ...view.nodes.map(n => n.x + n.w + 24), ...placedLabels.map(p => p.x + p.w + 16));
+    const maxY = Math.max(view.height, ...view.nodes.map(n => n.y + n.h + 24), ...placedLabels.map(p => p.y + p.h + 16));
+    const vbY = Math.floor(minY - 8), vbW = Math.ceil(maxX), vbH = Math.ceil(maxY - vbY);
+    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}${labelsSvg}</svg></div>`;
   }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;

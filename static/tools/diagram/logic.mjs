@@ -82,7 +82,6 @@ export function run(data, input) {
     const solo = /^node\s+(.+)$/i.exec(line);
     if (solo) { ensureNode(solo[1]); continue; }
 
-    // Split optional trailing ": label" or "| label" before parsing chained arrows (A -> B -> C: label).
     let edgePart = line, edgeLabel = '';
     const lblMatch = /^(.+?)\s*[:|]\s*([^>|<-]+)$/.exec(line);
     if (lblMatch && /(?:<-->|<->|-->|\.\.>|->|=>|→)/.test(lblMatch[1])) {
@@ -114,7 +113,7 @@ export function run(data, input) {
     return { ok: false, input, summary: 'No nodes or connections could be read. Write lines like "Browser -> API: HTTPS".', matches: [], notes: [...notes] };
   }
 
-  // Cycle-safe layered layout: break back-edges via DFS, then assign longest-path ranks.
+  // Cycle-safe layered rank assignment via DFS back-edge detection + longest-path layering.
   const adj = new Map(nodes.map(n => [n.id, []]));
   edges.forEach((e, idx) => { if (e.from !== e.to) adj.get(e.from)?.push({ to: e.to, idx }); });
   const state = new Map(), back = new Set();
@@ -141,74 +140,137 @@ export function run(data, input) {
   }
 
   const maxRank = Math.max(0, ...rank.values());
-  const layers = Array.from({ length: maxRank + 1 }, () => []);
   nodes.forEach((n, order) => {
-    n.w = Math.min(200, Math.max(116, n.label.length * 8 + 34));
+    n.w = Math.min(210, Math.max(118, n.label.length * 8.2 + 34));
     n.h = 46;
     n.rank = rank.get(n.id) ?? 0;
     n.order = order;
-    layers[n.rank].push(n);
   });
-  const gRank = new Map(groups.map((g, i) => [g.name, i + 1]));
-  layers.forEach(col => col.sort((a, b) => (gRank.get(a.group) ?? 99) - (gRank.get(b.group) ?? 99) || a.order - b.order));
 
-  const pad = 40, gapMain = direction === 'lr' ? 84 : 70, gapCross = 28, groupGap = 18;
-  const colWidths = layers.map(l => Math.max(116, ...l.map(n => n.w)));
-  const rowHeights = layers.map(l => Math.max(46, ...l.map(n => n.h)));
+  // Pack groups into disjoint bands along the cross axis so group boxes never overlap.
+  const bands = []; // each band: { ranges: [[minR, maxR]], hasGroup: bool, groups: Set }
+  const activeGroups = groups
+    .map(g => {
+      const members = nodes.filter(n => n.group === g.name);
+      if (!members.length) return null;
+      return { name: g.name, minR: Math.min(...members.map(n => n.rank)), maxR: Math.max(...members.map(n => n.rank)) };
+    })
+    .filter(Boolean);
 
-  let width = 0, height = 0;
-  if (direction === 'lr') {
-    const colSpans = layers.map(col => col.reduce((s, n, i) => s + n.h + (i ? gapCross + (col[i - 1].group !== n.group ? groupGap : 0) : 0), 0));
-    const maxSpan = Math.max(...colSpans, 46);
-    let x = pad;
-    layers.forEach((col, r) => {
-      let y = pad + (maxSpan - colSpans[r]) / 2;
-      col.forEach((n, i) => {
-        if (i) y += gapCross + (col[i - 1].group !== n.group ? groupGap : 0);
-        n.x = Math.round(x + (colWidths[r] - n.w) / 2);
-        n.y = Math.round(y);
-        y += n.h;
-      });
-      x += colWidths[r] + (r < layers.length - 1 ? gapMain : 0);
-    });
-    width = Math.round(x + pad);
-    height = Math.round(maxSpan + pad * 2);
-  } else {
-    const rowSpans = layers.map(row => row.reduce((s, n, i) => s + n.w + (i ? gapCross + (row[i - 1].group !== n.group ? groupGap : 0) : 0), 0));
-    const maxSpan = Math.max(...rowSpans, 116);
-    let y = pad;
-    layers.forEach((row, r) => {
-      let x = pad + (maxSpan - rowSpans[r]) / 2;
-      row.forEach((n, i) => {
-        if (i) x += gapCross + (row[i - 1].group !== n.group ? groupGap : 0);
-        n.x = Math.round(x);
-        n.y = Math.round(y + (rowHeights[r] - n.h) / 2);
-        x += n.w;
-      });
-      y += rowHeights[r] + (r < layers.length - 1 ? gapMain : 0);
-    });
-    width = Math.round(maxSpan + pad * 2);
-    height = Math.round(y + pad);
+  const groupBand = new Map();
+  for (const g of activeGroups) {
+    let bIdx = bands.findIndex(b => b.ranges.every(([a, c]) => c < g.minR || a > g.maxR));
+    if (bIdx < 0) { bIdx = bands.length; bands.push({ ranges: [], hasGroup: true, groups: new Set() }); }
+    bands[bIdx].ranges.push([g.minR, g.maxR]);
+    bands[bIdx].groups.add(g.name);
+    groupBand.set(g.name, bIdx);
   }
 
-  const outGroups = groups.map(g => {
-    const members = nodes.filter(n => n.group === g.name);
-    if (!members.length) return null;
-    const minX = Math.min(...members.map(n => n.x)) - 16;
-    const minY = Math.min(...members.map(n => n.y)) - 30;
-    const maxX = Math.max(...members.map(n => n.x + n.w)) + 16;
-    const maxY = Math.max(...members.map(n => n.y + n.h)) + 16;
-    return { name: g.name, x: minX, y: minY, w: maxX - minX, h: maxY - minY };
-  }).filter(Boolean);
+  // Assign ungrouped nodes to a band not occupied by any group at their rank.
+  const nodeBand = new Map();
+  let freeBand = -1;
+  for (const n of nodes) {
+    if (n.group && groupBand.has(n.group)) { nodeBand.set(n.id, groupBand.get(n.group)); continue; }
+    let bIdx = bands.findIndex(b => b.ranges.every(([a, c]) => n.rank < a || n.rank > c));
+    if (bIdx < 0) {
+      if (freeBand < 0) { freeBand = bands.length; bands.push({ ranges: [], hasGroup: false, groups: new Set() }); }
+      bIdx = freeBand;
+    }
+    nodeBand.set(n.id, bIdx);
+  }
+  if (!bands.length) bands.push({ ranges: [], hasGroup: false, groups: new Set() });
 
-  // Shift down/right if any group box extended into the top/left padding.
-  const shiftX = Math.max(0, 18 - Math.min(pad, ...outGroups.map(g => g.x)));
-  const shiftY = Math.max(0, 18 - Math.min(pad, ...outGroups.map(g => g.y)));
+  const nodeGap = 28, bandGap = 32, groupTopPad = 32, groupSidePad = 16, groupBotPad = 16, outerPad = 34;
+
+  // Main-axis sizing: ensure enough gap after each rank for the longest adjacent edge label.
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const gapAfter = Array.from({ length: maxRank + 1 }, (_, r) => {
+    let maxLbl = 0;
+    for (const e of edges) {
+      const a = byId.get(e.from), b = byId.get(e.to);
+      if (!a || !b || !e.label) continue;
+      if (Math.abs(b.rank - a.rank) === 1 && Math.min(a.rank, b.rank) === r) {
+        maxLbl = Math.max(maxLbl, e.label.length * 7.6);
+      }
+    }
+    return direction === 'lr' ? Math.max(124, Math.ceil(maxLbl + 52)) : Math.max(82, Math.ceil(maxLbl ? 96 : 82));
+  });
+
+  const mainSizes = Array.from({ length: maxRank + 1 }, (_, r) => {
+    const inRank = nodes.filter(n => n.rank === r);
+    if (!inRank.length) return direction === 'lr' ? 120 : 46;
+    return Math.max(...inRank.map(n => (direction === 'lr' ? n.w : n.h)));
+  });
+
+  const rankStart = [outerPad];
+  for (let r = 0; r < maxRank; r++) rankStart.push(rankStart[r] + mainSizes[r] + gapAfter[r]);
+
+  let crossCursor = outerPad;
+  let maxCrossEnd = outerPad;
+  for (let b = 0; b < bands.length; b++) {
+    const bNodes = nodes.filter(n => nodeBand.get(n.id) === b);
+    if (!bNodes.length) continue;
+    const hasGrp = bands[b].hasGroup;
+    const topExtra = hasGrp ? groupTopPad : 0;
+    const botExtra = hasGrp ? groupBotPad : 0;
+
+    // Cross-axis span of each rank within this band.
+    const cellSpans = Array.from({ length: maxRank + 1 }, (_, r) => {
+      const list = bNodes.filter(n => n.rank === r).sort((x, y) => x.order - y.order);
+      if (!list.length) return 0;
+      return list.reduce((s, n, i) => s + (direction === 'lr' ? n.h : n.w) + (i ? nodeGap : 0), 0);
+    });
+    const bandCross = Math.max(direction === 'lr' ? 46 : 118, ...cellSpans);
+
+    for (let r = 0; r <= maxRank; r++) {
+      const list = bNodes.filter(n => n.rank === r).sort((x, y) => x.order - y.order);
+      if (!list.length) continue;
+      let c = crossCursor + topExtra + (bandCross - cellSpans[r]) / 2;
+      for (const n of list) {
+        if (direction === 'lr') {
+          n.x = Math.round(rankStart[r] + (mainSizes[r] - n.w) / 2);
+          n.y = Math.round(c);
+          c += n.h + nodeGap;
+        } else {
+          n.x = Math.round(c);
+          n.y = Math.round(rankStart[r] + (mainSizes[r] - n.h) / 2);
+          c += n.w + nodeGap;
+        }
+      }
+    }
+    crossCursor += topExtra + bandCross + botExtra;
+    maxCrossEnd = crossCursor;
+    crossCursor += bandGap;
+  }
+
+  const outGroups = activeGroups.map(g => {
+    const members = nodes.filter(n => n.group === g.name);
+    const minX = Math.min(...members.map(n => n.x)) - groupSidePad;
+    const minY = Math.min(...members.map(n => n.y)) - groupTopPad;
+    const maxX = Math.max(...members.map(n => n.x + n.w)) + groupSidePad;
+    const maxY = Math.max(...members.map(n => n.y + n.h)) + groupBotPad;
+    return { name: g.name, x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+  });
+
+  // Ensure enough room at top/bottom/sides for skip-rank arcs and group boxes.
+  const minXAll = Math.min(outerPad, ...nodes.map(n => n.x), ...outGroups.map(g => g.x));
+  const minYAll = Math.min(outerPad, ...nodes.map(n => n.y), ...outGroups.map(g => g.y));
+  const hasSkipArc = edges.some(e => {
+    const a = byId.get(e.from), b = byId.get(e.to);
+    return a && b && (Math.abs(b.rank - a.rank) > 1 || b.rank < a.rank);
+  });
+  const arcPad = hasSkipArc ? 34 : 0;
+  const shiftX = Math.max(0, outerPad - minXAll) + (direction === 'td' ? arcPad : 0);
+  const shiftY = Math.max(0, outerPad - minYAll) + (direction === 'lr' ? arcPad : 0);
   if (shiftX || shiftY) {
     nodes.forEach(n => { n.x += shiftX; n.y += shiftY; });
     outGroups.forEach(g => { g.x += shiftX; g.y += shiftY; });
-    width += shiftX * 2; height += shiftY * 2;
   }
+
+  const maxXAll = Math.max(...nodes.map(n => n.x + n.w), ...outGroups.map(g => g.x + g.w));
+  const maxYAll = Math.max(...nodes.map(n => n.y + n.h), ...outGroups.map(g => g.y + g.h), maxCrossEnd);
+  const width = Math.round(maxXAll + outerPad + (direction === 'td' ? arcPad : 0));
+  const height = Math.round(maxYAll + outerPad);
 
   return {
     ok: true, input,

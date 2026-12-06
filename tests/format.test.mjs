@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { renderMarkdown, safeUrl, toExcalidraw, toMarkdown } from '../themes/tools/static/js/format.mjs';
+import { run as runDiagram } from '../static/tools/diagram/logic.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -121,4 +122,32 @@ test('cli.mjs exits cleanly with code 2 on missing args or bad JSON', () => {
   }
   const out = execFileSync('node', [path.join(root, 'cli.mjs'), 'report', '{"report":"```stats\\nTests | 10 | ok\\n```"}'], { encoding: 'utf8' });
   assert.equal(JSON.parse(out).ok, true);
+});
+
+test('diagram layout keeps groups and nodes disjoint even across shared ranks', () => {
+  const res = runDiagram({}, {
+    spec: [
+      'group Agents: Web Chat, Antigravity, Claude Code',
+      'group Local: Keel, Tools CLI',
+      'group Static Site: llms.txt, tools.eknath.dev',
+      'Web Chat -> llms.txt: read guide',
+      'Web Chat -> tools.eknath.dev: build #z= link',
+      'Antigravity -> Keel: .agents/ + MCP',
+      'Antigravity -> Tools CLI: run & verify',
+      'Tools CLI -> tools.eknath.dev: compressed link'
+    ].join('\n')
+  });
+  assert.equal(res.ok, true);
+  const overlaps = (a, b) => !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  const { groups, nodes } = res.view;
+  for (let i = 0; i < groups.length; i++) {
+    for (let j = i + 1; j < groups.length; j++) {
+      assert.equal(overlaps(groups[i], groups[j]), false, `groups ${groups[i].name} and ${groups[j].name} overlap`);
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      assert.equal(overlaps(nodes[i], nodes[j]), false, `nodes ${nodes[i].label} and ${nodes[j].label} overlap`);
+    }
+  }
 });
