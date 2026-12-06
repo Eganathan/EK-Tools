@@ -44,18 +44,19 @@ export function run(data, input) {
   const notes = new Set();
   const parts = split(input?.data), entries = [];
   for (const p of parts) { if (/^\d{3}(\.\d+)?$/.test(p) && entries.length && /\d$/.test(entries[entries.length - 1])) entries[entries.length - 1] += p; else entries.push(p); }
-  const sums = new Map(), names = new Map();
+  const sums = new Map(), names = new Map(), skipped = [];
   for (const entry of entries) {
     let at = entry.lastIndexOf('='); if (at < 0) at = entry.lastIndexOf(':');
     const label = at > 0 ? clean(entry.slice(0, at), notes) : '', value = at > 0 ? toNumber(entry.slice(at + 1)) : NaN;
-    if (!label || !Number.isFinite(value) || value < 0) return fail(input, `"${entry}" is not name=number (for example Core=12). Negative numbers are not allowed.`, notes);
-    if (value > 1e15) return fail(input, `"${entry}" is too large to draw.`, notes);
+    if (!label || !Number.isFinite(value) || value < 0) { skipped.push(`"${entry}" is not name=number (for example Core=12; no negative numbers)`); continue; }
+    if (value > 1e15) { skipped.push(`"${entry}" is too large to draw`); continue; }
     const key = label.toLowerCase(), first = names.get(key) ?? label; names.set(key, first);
     if (sums.has(first)) notes.add(`"${first}" appeared twice; the values were added.`);
     sums.set(first, (sums.get(first) ?? 0) + value);
   }
   let bars = [...sums].map(([label, value]) => ({ label, value }));
-  if (!bars.length) return fail(input, 'Give at least one value, for example Core=12, Docs=5.', notes);
+  for (const line of skipped) notes.add(`Skipped ${line}.`);
+  if (!bars.length) return fail(input, skipped.length ? `${skipped[0]}. Nothing else to draw.` : 'Give at least one value, for example Core=12, Docs=5.', notes);
   const sort = ['name', 'none'].includes(String(input?.sort ?? '').trim().toLowerCase()) ? String(input.sort).trim().toLowerCase() : 'value';
   if (sort === 'value') bars.sort((a, b) => b.value - a.value); else if (sort === 'name') bars.sort((a, b) => a.label.localeCompare(b.label));
   if (bars.length > MAX_BARS) { notes.add(`Only the first ${MAX_BARS} bars are shown (of ${bars.length}).`); bars = bars.slice(0, MAX_BARS); }

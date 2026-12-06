@@ -45,13 +45,13 @@ export function run(data, input) {
   for (const p of parts) {
     if (/^\d{3}(\.\d+)?$/.test(p) && entries.length && /\d$/.test(entries[entries.length - 1])) entries[entries.length - 1] += p; else entries.push(p);
   }
-  const sums = new Map(), names = new Map();
+  const sums = new Map(), names = new Map(), skipped = [];
   for (const entry of entries) {
     let at = entry.lastIndexOf('='); if (at < 0) at = entry.lastIndexOf(':');
     const label = at > 0 ? clean(entry.slice(0, at), notes) : '';
     const value = at > 0 ? number(entry.slice(at + 1)) : NaN;
-    if (!label || !Number.isFinite(value)) return { ok: false, input, summary: `"${entry}" is not name=number (for example Done=5). Negative numbers are not allowed.`, matches: [], notes: [...notes] };
-    if (value > 1e12) return { ok: false, input, summary: `"${entry}" is too large to draw.`, matches: [], notes: [...notes] };
+    if (!label || !Number.isFinite(value)) { skipped.push(`"${entry}" is not name=number (for example Done=5; no negative numbers)`); continue; }
+    if (value > 1e12) { skipped.push(`"${entry}" is too large to draw`); continue; }
     if (value === 0) { notes.add(`"${label}" is 0, so it has no slice.`); continue; }
     // The same name in a different case is the same slice; the first spelling is kept.
     const key = label.toLowerCase(), first = names.get(key) ?? label;
@@ -60,7 +60,8 @@ export function run(data, input) {
     sums.set(first, (sums.get(first) ?? 0) + value);
   }
   let slices = [...sums].map(([label, value]) => ({ label, value }));
-  if (!slices.length) return { ok: false, input, summary: 'Give at least one value above zero, for example Done=5, Pending=3.', matches: [], notes: [...notes] };
+  for (const line of skipped) notes.add(`Skipped ${line}.`);
+  if (!slices.length) return { ok: false, input, summary: skipped.length ? `${skipped[0]}. Nothing else to draw.` : 'Give at least one value above zero, for example Done=5, Pending=3.', matches: [], notes: [...notes] };
   if (slices.length > MAX_SLICES) {
     slices.sort((a, b) => b.value - a.value);
     const rest = slices.slice(MAX_SLICES - 1);

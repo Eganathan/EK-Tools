@@ -48,10 +48,14 @@ let uid = 0;
 async function readAddress() {
   const params = new URLSearchParams(location.search);
   for (const [key, value] of new URLSearchParams(location.hash.slice(1))) params.set(key, value);
+  const problems = [];
   if (params.has('z')) {
-    try { for (const [key, value] of new URLSearchParams(await inflateText(params.get('z')))) params.set(key, value); } catch { /* a damaged compact link: use what is readable */ }
-    params.delete('z');
+    const code = params.get('z'); params.delete('z');
+    try { const { inflateText } = await compactCode(); for (const [k, v] of new URLSearchParams(await inflateText(code))) params.set(k, v); }
+    catch (e) { problems.push(/compact link/.test(e?.message ?? '') ? e.message : 'This compact link could not be read. Ask for a new one.'); }
   }
+  try { const { limitParams } = await compactCode(); const cut = limitParams(params); if (cut) problems.push(cut); } catch { /* the module could not load: carry on */ }
+  params.problem = problems.join(' ');
   return params;
 }
 
@@ -89,7 +93,7 @@ function drawView(view) {
       ? `<article class="jr-card jr-finish"><span class="jr-finish-mark" aria-hidden="true">✓</span><h3>All ${n} steps are done.</h3><p>Copy your notes as Markdown from the toolbar, or open any step from the roadmap to look again.</p></article>`
       : `<article class="jr-card" aria-labelledby="jr-title">`
         + `<p class="jr-kicker"><span>Step ${cur.n} of ${n}</span><span class="jr-pill ${isDone ? 'is-passed' : ''}">${isDone ? 'Check passed' : 'In progress'}</span></p>`
-        + `<h3 id="jr-title">${esc(cur.title)}</h3>`
+        + `<h3 id="jr-title" tabindex="-1">${esc(cur.title)}</h3>`
         + (cur.ask ? `<p class="jr-ask">${esc(cur.ask)}</p>` : '')
         + (cur.why || cur.lead ? `<div class="jr-why">${cur.why ? `<p><strong>Why it matters.</strong> ${esc(cur.why)}</p>` : ''}${cur.lead ? `<p>${esc(cur.lead)}</p>` : ''}</div>` : '')
         + doList
@@ -222,9 +226,10 @@ function renderMarkdown(md) {
 }
 
 // ---- compact links: long data is compressed (deflate) and put after #z= so it still fits in a chat message or an email ----
-const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function deflateText(text) { const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw')); return b64url(new Uint8Array(await new Response(stream).arrayBuffer())); }
-async function inflateText(code) { const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
+// The compact-link code (with its size limits and its tests) is in compact.mjs; load it once, from next to this script.
+const SCRIPT_URL = document.currentScript?.src || new URL('js/app.js', document.baseURI).href;
+let compactModule = null;
+const compactCode = () => (compactModule ??= import(new URL('compact.mjs', SCRIPT_URL).href));
 
 function drawResult(result) {
   const slot = result.slots ?? {};
@@ -232,8 +237,7 @@ function drawResult(result) {
   if (!result.ok) return `<p class="tool-summary tool-empty">${esc(result.summary)}</p>${notes ? `<ul class="tool-notes">${notes}</ul>` : ''}`;
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   return `<figure class="tool-figure">`
-    + (slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : '')
-    + (slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : '')
+    + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
     + `<p class="tool-summary${slot.summary ? ' is-custom' : ''}">${esc(slot.summary ?? result.summary)}</p>`
     + drawView(result.view) + matches
     + (slot.legend ? `<p class="tool-fig-legend">${esc(slot.legend)}</p>` : '')
@@ -260,7 +264,7 @@ function toMarkdown(result) {
 
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
-async function figureImage(figure, stage) {
+async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2, height = Math.ceil(box.height) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || '#151e2f'), ink = style.color || pick('--ek-text');
@@ -268,6 +272,10 @@ async function figureImage(figure, stage) {
   const vars = ['--ek-bg', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent'].map(name => `${name}:${pick(name)}`).join(';');
   const inner = new XMLSerializer().serializeToString(figure);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;
+  return { svg, width, height };
+}
+async function figureImage(figure, stage) {
+  const { svg, width, height } = await figureSvg(figure, stage);
   try {
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
     const canvas = document.createElement('canvas'); canvas.width = width * 2; canvas.height = height * 2;
@@ -277,6 +285,13 @@ async function figureImage(figure, stage) {
   } catch { /* fall through to SVG */ }
   return { blob: new Blob([svg], { type: 'image/svg+xml' }), name: 'tool.svg' };
 }
+// The result as one HTML file that opens anywhere: the page's own styles are copied in, nothing is fetched.
+function standaloneHtml(figure, title) {
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).map(rule => rule.cssText).join('\n').slice(0, 400000);
+  const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+  return `<!doctype html>\n<html lang="en" data-theme="${esc(theme)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${css}\nbody{margin:0;padding:32px 20px;background:var(--ek-bg);color:var(--ek-text);font:16px/1.55 system-ui,sans-serif}main{max-width:820px;margin:0 auto}footer{margin:32px auto 0;max-width:820px;font-size:12px;color:var(--ek-muted)}</style></head><body><main>${new XMLSerializer().serializeToString(figure).replace(/ xmlns="[^"]*"/, '')}</main><footer>Made with tools.eknath.dev</footer></body></html>`;
+}
+const slug = text => String(text || 'tool').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'tool';
 const save = ({ blob, name }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 
 // Optional text every tool accepts. Empty ones are left out of the page and out of the link.
@@ -318,11 +333,13 @@ async function start(form) {
   const optional = `<details class="ek-more"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
   const names = [...data.inputs.map(i => i.name), ...SLOTS.map(slot => slot.name)];
   const example = data.example_link ? `<button type="button" class="ek-btn ek-btn-sm" data-example>Load an example</button>` : '';
-  const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
+  const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
+  const item = (attr, text) => `<button type="button" role="menuitem" class="ek-menu-item" ${attr}>${text}</button>`;
+  const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
   form.innerHTML = `<details class="sim-controls"${wide && data.tool === 'journey' ? '' : ' open'}><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
-    + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${btn('data-copy-present', 'Present link', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Copy', item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-copy-md', 'Text as Markdown'))}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('Download', item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="print"', 'Print or save as PDF'), true)}${btn('data-toggle-json aria-pressed="false"', 'Data for a model', 'Show exactly what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {
@@ -346,7 +363,7 @@ async function start(form) {
   // Every slot is optional: nothing is drawn for an empty one, so there is no blank heading or gap.
   const draw = drawResult;
   const update = () => {
-    const input = read(); last = run(data, input, host);
+    const input = read(); last = (query.problem && !names.some(name => query.get(name))) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
     flowObserver?.disconnect();
     out.innerHTML = draw(last);
     wireFlows(out); restoreNotes();
@@ -357,12 +374,12 @@ async function start(form) {
     form.querySelector('[data-present]').setAttribute('aria-pressed', String(present));
     copied.textContent = '';
   };
-  const say = (text) => { copied.textContent = text; setTimeout(update, 2500); };
+  const say = text => { copied.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => { copied.textContent = ''; }, 2500); };
   const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); say(done); } catch { say('Copy failed: your browser blocked the clipboard.'); } };
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
   form.addEventListener('input', event => { if (!own(event)) update(); }); form.addEventListener('change', event => { if (!own(event)) update(); }); form.addEventListener('submit', e => e.preventDefault());
-  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } return `${location.origin}${location.pathname}#z=${await deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
+  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-view]').addEventListener('click', async () => copy(await compact(read()), 'Link copied.'));
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'Present link copied.'));
   form.querySelector('[data-present]').addEventListener('click', () => { setPresent(true); update(); window.scrollTo(0, 0); });
@@ -373,7 +390,25 @@ async function start(form) {
     write(query); setPresent(query.get('mode') === 'present'); update();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
-  form.querySelector('[data-png]').addEventListener('click', async () => { const figure = out.querySelector('.tool-figure'); if (!figure) return say('Nothing to save yet.'); const file = await figureImage(figure, form.querySelector('.sim-stage')); save(file); say(file.name === 'tool.png' ? 'Image saved.' : 'Saved as SVG (your browser blocked PNG).'); });
+  // Download: every option works on what is on the screen now.
+  const download = async kind => {
+    const figure = out.querySelector('.tool-figure'), stage = form.querySelector('.sim-stage');
+    if (!figure || !last?.ok) return say('Nothing to save yet.');
+    const name = slug(last.slots?.title || data.title);
+    if (kind === 'png') { const file = await figureImage(figure, stage); save({ blob: file.blob, name: `${name}.${file.name.endsWith('png') ? 'png' : 'svg'}` }); return say(file.name.endsWith('png') ? 'Image saved.' : 'Saved as SVG (your browser blocked PNG).'); }
+    if (kind === 'svg') { const { svg } = await figureSvg(figure, stage); save({ blob: new Blob([svg], { type: 'image/svg+xml' }), name: `${name}.svg` }); return say('SVG saved.'); }
+    if (kind === 'md') { save({ blob: new Blob([toMarkdown(last)], { type: 'text/markdown' }), name: `${name}.md` }); return say('Markdown saved.'); }
+    if (kind === 'json') { save({ blob: new Blob([JSON.stringify(last, null, 2)], { type: 'application/json' }), name: `${name}.json` }); return say('Data saved.'); }
+    if (kind === 'html') { save({ blob: new Blob([standaloneHtml(figure, last.slots?.title || data.title)], { type: 'text/html' }), name: `${name}.html` }); return say('Web page saved.'); }
+    if (kind === 'print') window.print();
+  };
+  form.addEventListener('click', event => { const b = event.target.closest?.('[data-dl]'); if (b) download(b.dataset.dl); });
+  // Menus: one open at a time; a choice, a click elsewhere or Escape closes them; Escape puts focus back on the menu button.
+  const menus = () => [...form.querySelectorAll('.ek-menu')];
+  form.addEventListener('toggle', event => { if (event.target.open) menus().filter(m => m !== event.target).forEach(m => { m.open = false; }); }, true);
+  form.addEventListener('click', event => { if (event.target.closest?.('.ek-menu-item')) menus().forEach(m => { m.open = false; }); });
+  document.addEventListener('click', event => { if (!event.target.closest?.('.ek-menu')) menus().forEach(m => { m.open = false; }); });
+  form.addEventListener('keydown', event => { if (event.key !== 'Escape') return; const open = menus().find(m => m.open); if (open) { open.open = false; open.querySelector('summary')?.focus(); } });
   form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); });
   form.querySelector('[data-example]')?.addEventListener('click', () => { write(new URLSearchParams(data.example_link)); update(); });
   form.querySelector('[data-clear]').addEventListener('click', () => { write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
@@ -387,7 +422,7 @@ async function start(form) {
     if (action === 'goto') setStep(Number(b.dataset.n));
     else if (action === 'back') setStep(Math.max(1, v.at - 1));
     else if (action === 'next') { setStep(Math.min(v.steps.length, v.at + 1)); if (v.at === v.steps.length) setStep(v.at); }
-    update(); out.querySelector('.jr-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    update(); const card = out.querySelector('.jr-card'); card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); card?.querySelector('h3')?.focus({ preventScroll: true });
   });
   out.addEventListener('change', event => {
     if (!event.target.matches?.('[data-jr="guard"]') || !last?.view) return;

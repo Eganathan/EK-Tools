@@ -68,13 +68,6 @@
   },
   {
    "input": {
-    "data": "A=-1,B=2"
-   },
-   "ids": [],
-   "ok": false
-  },
-  {
-   "input": {
     "data": "A"
    },
    "ids": [],
@@ -175,6 +168,24 @@
     "A"
    ],
    "slots": {}
+  },
+  {
+   "input": {
+    "data": "A=-1,B=2"
+   },
+   "ids": [
+    "B"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "data": "A=1, B=1e30"
+   },
+   "ids": [
+    "A"
+   ],
+   "notes": 1
   }
  ],
  "primary": "data"

@@ -18,7 +18,7 @@ The logic is a pure function, so a browser, Node and an agent get the same answe
 { ok, input, summary, matches: [{ id, label, detail }],
   notes: [ ... ],            // what the tool adjusted: duplicates merged, long items shortened, zero values dropped
   slots: { title, description, summary, legend, note },   // only the filled ones
-  view:  { type: 'checklist' | 'pie' | 'flow', ... } }     // what the page draws; omitted for plain lists
+  view:  { type: 'checklist' | 'pie' | 'bars' | 'flow' | 'journey' | 'table' | 'matrix' | 'timeline' | 'reach' | 'facts' | 'report', ... } }   // what the page draws
 ```
 
 - **Optional text slots** (`title`, `description`, `summary`, `legend`, `note`) work on every tool. An empty slot is left out of the result and draws nothing on the page: no blank heading, no gap.
@@ -28,7 +28,8 @@ The logic is a pure function, so a browser, Node and an agent get the same answe
 - **Export**: Copy link, Present link, Markdown and Image (PNG; SVG if the browser blocks it) in the toolbar over the result.
 - **Layout**: the article is on the left. The tool is on the right: the result is pinned, only the controls under it scroll.
 - **Registry**: `/index.json` lists each tool's parameters, an input schema, and an example link in both forms.
-- Input types in `data.json`: `number` and `text` (one line), `textarea` (many lines), `choices` (checkboxes read from a list in the data).
+- Input types in `data.json`: `number` and `text` (one line), `textarea` (many lines), `select` (a choice from a list in the data, used by the journey) and `choices` (checkboxes read from a list in the data; no tool uses it now).
+- Compact links (`#z=`) are read with hard limits (120,000 characters of link, 200 KB when expanded, 30,000 characters per value) in `themes/tools/static/js/compact.mjs`, which has its own tests.
 - Text from a link is always shown as plain text; markup in it is never run.
 
 ## Reports and sending links from a script
