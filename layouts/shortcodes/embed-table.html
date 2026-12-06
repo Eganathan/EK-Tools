@@ -1,0 +1,14 @@
+{{- /* {{< embed-table >}}: every tool a report can hold, read from the report's own data so it cannot drift. For each: the block name,
+       what goes in the body of the block, and the other inputs, set with @name lines. */ -}}
+{{- $report := readFile "static/tools/report/data.json" | transform.Unmarshal -}}
+<table>
+<thead><tr><th>Block</th><th>Put in the body</th><th>Other inputs (<code>@name value</code>)</th></tr></thead>
+<tbody>
+{{- range $tool, $primary := $report.embeds }}
+{{- $d := readFile (printf "static/tools/%s/data.json" $tool) | transform.Unmarshal }}
+{{- $label := "nothing: set every value with @name lines" }}
+{{- $others := slice }}
+{{- range $d.inputs }}{{ if eq .name $primary }}{{ $label = .label }}{{ else }}{{ $others = $others | append (printf "<code>%s</code>" .name) }}{{ end }}{{ end }}
+<tr><td><code>{{ $tool }}</code></td><td>{{ $label }}</td><td>{{ if $others }}{{ delimit $others ", " | safeHTML }}{{ else }}none{{ end }}</td></tr>
+{{- end }}
+</tbody></table>

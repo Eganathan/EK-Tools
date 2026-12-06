@@ -37,6 +37,51 @@ Node:
 
 Limits enforced by the page: max 120,000 chars in `#z=`, max 200 KB inflated, max 30,000 chars per parameter.
 
+## Combine several tools into one page (the report)
+
+To build something unique for a user, write one Markdown message and put tools inside it. The result is one page and one link: a status update with a checklist, a chart and a diagram, in the order you choose. Use a single tool when you only need one thing; use the report when the whole message is the point.
+
+1. Write Markdown. Headings and sentences carry the story.
+2. Where a tool shows a point better than words, add a fenced block named after the tool. The body is the tool's main input. Extra inputs go on lines that start with `@name value`. Text after the tool name on the first line is the block's title.
+3. Put the Markdown in the `report` parameter of {{ "tools/report/" | absURL }} (compress it with `#z=` when long, see above), add `&mode=present`, and give the user the link.
+
+Blocks you can use (`block`: what goes in the body; other inputs):
+{{- $report := readFile "static/tools/report/data.json" | transform.Unmarshal }}
+{{- range $tool, $primary := $report.embeds }}
+{{- $d := readFile (printf "static/tools/%s/data.json" $tool) | transform.Unmarshal }}
+{{- $label := "nothing, use @name lines" }}{{ $others := slice }}
+{{- range $d.inputs }}{{ if eq .name $primary }}{{ $label = .label }}{{ else }}{{ $others = $others | append .name }}{{ end }}{{ end }}
+- `{{ $tool }}`: {{ $label }}{{ if $others }}; other inputs: {{ delimit $others ", " }}{{ end }}
+{{- end }}
+
+A complete example:
+
+    # Sprint 14: status for the team
+
+    We shipped the login rewrite and are one item short of the release.
+
+    ```checklist Release checklist
+    [x] Login rewrite merged
+    [x] Migration tested
+    [ ] Load test signed off
+    ```
+
+    ```pie-chart Work by state
+    Done=12
+    In review=3
+    Blocked=1
+    ```
+
+    ```diagram How a request flows
+    group Edge: Browser, CDN
+    group Core: API, DB
+    Browser -> CDN: HTTPS
+    CDN -> API: /api
+    API -> DB: SQL
+    ```
+
+    > Blocked item: the load-test environment. Owner: Sam.
+
 ## Tools
 
 Full JSON schemas: {{ "index.json" | absURL }}

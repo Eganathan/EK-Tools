@@ -15,6 +15,52 @@ wide: true
 
 The page is filled in from its address, so a person or an AI model can build the link and you only have to open it.
 
+## Combine several tools into one page
+
+The report is the one place where the tools work together. A person, or an AI model, writes one Markdown message and puts any of the tools inside it. The result is a single page and a single link, so a status update can hold a checklist, a chart and a diagram together, in an order you choose. Nothing is installed and no account is needed.
+
+**The steps for a model:**
+
+1. Write the message in Markdown. Headings and sentences carry the story.
+2. Where a tool would show a point better than words, add a fenced block named after the tool. Put the tool's main input in the body. Put its other inputs on lines that start with `@name value`. Text after the tool name on the first line is the block's title.
+3. Turn the Markdown into a link (see "For agents" below), add `mode=present`, and hand the link over.
+
+**The tools you can put in:**
+
+{{< embed-table >}}
+
+**A worked example.** This is a complete report. It has a checklist, a pie chart and a diagram, written for a team:
+
+`````markdown
+# Sprint 14: status for the team
+
+We shipped the login rewrite and are one item short of the release.
+
+```checklist Release checklist
+[x] Login rewrite merged
+[x] Migration tested
+[ ] Load test signed off
+```
+
+```pie-chart Work by state
+Done=12
+In review=3
+Blocked=1
+```
+
+```diagram How a request flows
+group Edge: Browser, CDN
+group Core: API, DB
+Browser -> CDN: HTTPS
+CDN -> API: /api
+API -> DB: SQL
+```
+
+> Blocked item: the load-test environment. Owner: Sam.
+`````
+
+Use a tool by itself when you only need one thing: its own page has an editor. Use the report when the point is the whole message.
+
 ## Writing a report
 
 Write ordinary Markdown: headings, paragraphs, lists, quotes, links, tables and code. To put a tool in, start a fenced block with the tool's name and an optional title:
