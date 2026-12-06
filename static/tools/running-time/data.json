@@ -1,0 +1,25 @@
+{
+  "tool": "running-time",
+  "title": "What running time can I afford?",
+  "inputs": [
+    {"name": "n", "type": "number", "label": "How big can n get?", "hint": "For example 100000, 10^5 or 1e5."}
+  ],
+  "rows": [
+    {"limit": "up to 12", "max": 12, "answer": "O(n!)", "note": "permutations"},
+    {"limit": "up to 25", "max": 25, "answer": "O(2^n)", "note": "subsets, bitmask"},
+    {"limit": "up to 500", "max": 500, "answer": "O(n^3)", "note": ""},
+    {"limit": "up to 5,000", "max": 5000, "answer": "O(n^2)", "note": ""},
+    {"limit": "up to 10^6", "max": 1000000, "answer": "O(n log n) or O(n)", "note": ""},
+    {"limit": "up to 10^8", "max": 100000000, "answer": "O(n)", "note": "one simple pass, nothing heavier"}
+  ],
+  "above": {"limit": "more than 10^8", "answer": "O(log n) or O(1)", "note": "usually a formula or a binary search"},
+  "examples": [
+    {"input": {"n": "10"}, "ids": ["up to 12"]},
+    {"input": {"n": "13"}, "ids": ["up to 25"]},
+    {"input": {"n": "100000"}, "ids": ["up to 10^6"]},
+    {"input": {"n": "10^5"}, "ids": ["up to 10^6"]},
+    {"input": {"n": "1e8"}, "ids": ["up to 10^8"]},
+    {"input": {"n": "100,000,001"}, "ids": ["more than 10^8"]},
+    {"input": {"n": "abc"}, "ids": [], "ok": false}
+  ]
+}

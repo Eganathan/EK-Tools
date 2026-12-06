@@ -1,0 +1,25 @@
+enableRobotsTXT = true
+baseURL = "https://tools.eknath.dev"
+languageCode = "en-us"
+title = "Tools"
+theme = "tools"
+
+[params]
+  description = "Small tools that go with the articles: look something up, tick what applies, get the answer. Every tool can also be run by an agent."
+  homeTitle = "Tools · Small helpers by Eknath"
+  author = "Eganathan R (Eknath)"
+  siteid = "tools"
+  repository = "EK-Tools"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+  section = ["HTML", "RSS"]
+  page = ["HTML"]
+
+[services.rss]
+  limit = -1

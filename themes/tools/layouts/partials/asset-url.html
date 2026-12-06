@@ -1,0 +1,4 @@
+{{- /* Site-owned asset URL with a content hash, so a changed file is never served stale from the 10 minute Pages cache. */ -}}
+{{- $path := printf "themes/tools/static/%s" . -}}
+{{- $url := . | relURL -}}
+{{- if fileExists $path -}}{{- return printf "%s?v=%s" $url (substr (md5 (readFile $path)) 0 8) -}}{{- else -}}{{- return $url -}}{{- end -}}

@@ -1,0 +1,24 @@
+/* Tools site: only what the shared theme (ek-tokens.css, ek-theme.css) does not already give. Uses its --ek-* tokens. */
+.tool-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:24px 0; }
+.tool-card { display:block;padding:20px;border:1px solid var(--ek-border);border-radius:16px;background:var(--ek-surface);color:var(--ek-text); }
+.tool-card:hover { border-color:var(--ek-accent); }
+.tool-card h2 { margin:0 0 8px;font-size:18px; }
+.tool-card p { margin:0;color:var(--ek-muted);font-size:14px; }
+.tool-note { color:var(--ek-muted);font-size:14px; }
+.tool { margin:24px 0;padding:20px;border:1px solid var(--ek-border);border-radius:16px;background:var(--ek-surface); }
+.tool[hidden] { display:none; }
+.tool-title { margin:0 0 16px;font-size:16px; }
+.tool-field { margin:0 0 16px;padding:0;border:0; }
+.tool-field legend,.tool-field > label { display:block;margin-bottom:8px;font-weight:600;font-size:14px; }
+.tool-field input[type=text] { width:100%;max-width:320px;padding:10px 12px;border:1px solid var(--ek-border);border-radius:10px;background:var(--ek-bg);color:var(--ek-text);font:inherit; }
+.tool-hint { margin:6px 0 0;color:var(--ek-muted);font-size:13px; }
+.tool-choice { display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;cursor:pointer; }
+.tool-choice input { margin-top:3px; }
+.tool-out { margin-top:8px; }
+.tool-summary { margin:0 0 12px;font-weight:700; }
+.tool-empty { color:var(--ek-muted);font-weight:400; }
+.tool-matches { margin:0;padding-left:20px; }
+.tool-matches li { margin-bottom:10px; }
+.tool-matches span { display:block;color:var(--ek-muted);font-size:13px; }
+.tool-json { margin-top:16px;font-size:13px;color:var(--ek-muted); }
+.tool-json pre { overflow:auto;padding:12px;border:1px solid var(--ek-border);border-radius:10px; }

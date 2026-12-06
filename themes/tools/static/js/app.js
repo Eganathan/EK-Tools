@@ -1,0 +1,27 @@
+// Runs each tool form. The page is complete without this: forms stay hidden and the article's own table is the fallback.
+// A tool is /tools/<id>/logic.mjs (export run(data, input)) plus /tools/<id>/data.json; the same files an agent can run.
+const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let uid = 0;
+async function start(form) {
+  const [{ run }, data] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json())]);
+  const id = `tool-${++uid}`;
+  const fields = data.inputs.map(input => {
+    if (input.type === 'choices') {
+      const boxes = data[input.from].map(o => `<label class="tool-choice"><input type="checkbox" name="${esc(input.name)}" value="${esc(o.id)}"><span>${esc(o.label)}</span></label>`).join('');
+      return `<fieldset class="tool-field"><legend>${esc(input.label)}</legend>${boxes}</fieldset>`;
+    }
+    return `<div class="tool-field"><label for="${id}-${esc(input.name)}">${esc(input.label)}</label><input id="${id}-${esc(input.name)}" name="${esc(input.name)}" type="text" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off" aria-describedby="${id}-hint">${input.hint ? `<p class="tool-hint" id="${id}-hint">${esc(input.hint)}</p>` : ''}</div>`;
+  }).join('');
+  form.innerHTML = `<h3 class="tool-title">${esc(data.title)}</h3>${fields}<div class="tool-out" aria-live="polite"></div><details class="tool-json"><summary>Result as JSON (what an agent receives)</summary><pre></pre></details>`;
+  const out = form.querySelector('.tool-out'), pre = form.querySelector('pre');
+  const read = () => Object.fromEntries(data.inputs.map(i => [i.name, i.type === 'choices'
+    ? [...form.querySelectorAll(`input[name="${i.name}"]:checked`)].map(b => b.value) : form.elements[i.name].value]));
+  const update = () => {
+    const result = run(data, read());
+    out.innerHTML = `<p class="tool-summary${result.ok ? '' : ' tool-empty'}">${esc(result.summary)}</p>` + (result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '');
+    pre.textContent = JSON.stringify(result, null, 2);
+  };
+  form.addEventListener('input', update); form.addEventListener('change', update); form.addEventListener('submit', e => e.preventDefault());
+  update(); form.hidden = false;
+}
+for (const form of document.querySelectorAll('form[data-tool]')) start(form).catch(() => { form.innerHTML = '<p>The tool could not load. The table in the article has the same answers.</p>'; form.hidden = false; });

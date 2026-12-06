@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="eknath.">
+  <title>eknath.</title>
+  <defs>
+    <linearGradient id="g" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6c8fff"/>
+      <stop offset="1" stop-color="#2447bd"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+  <g transform="translate(-4 -1.5)" fill="none" stroke="#fff" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 34.5H46A13 13 0 1 0 42.2 43.7"/>
+  </g>
+  <circle cx="49.5" cy="44.5" r="4.2" fill="#d9ef88"/>
+</svg>

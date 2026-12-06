@@ -1,0 +1,6 @@
+{{ define "main" }}
+<article>
+  <header class="article-header panel"><p class="eyebrow">Tool</p><h1>{{ .Title }}</h1>{{ with .Description }}<p class="hero-description">{{ . }}</p>{{ end }}</header>
+  <div class="article-body panel">{{ .Content }}</div>
+</article>
+{{ end }}

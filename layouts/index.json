@@ -1,0 +1,9 @@
+{{- /* Registry for agents: every tool, where its page, logic and data live, and how to run it. */ -}}
+{{- $tools := slice -}}
+{{- range where .Site.RegularPages "Section" "tools" -}}
+  {{- $page := . -}}
+  {{- with .Params.tool -}}
+    {{- $tools = $tools | append (dict "id" . "title" $page.Title "page" $page.Permalink "logic" (printf "/tools/%s/logic.mjs" . | absURL) "data" (printf "/tools/%s/data.json" . | absURL) "run" (printf "node cli.mjs %s '<input JSON>'" .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- dict "contract" "run(data, input) returns { ok, input, summary, matches: [{ id, label, detail }] }" "tools" $tools | jsonify (dict "indent" "  ") -}}

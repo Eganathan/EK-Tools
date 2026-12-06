@@ -1,0 +1,6 @@
+{{- /* {{< tool "running-time" >}}: the form for a tool. Hidden until JavaScript runs it, so an article is complete without it.
+       The logic is /tools/<id>/logic.mjs and the data is /tools/<id>/data.json: the same files an agent can run (see cli.mjs). */ -}}
+{{- $id := .Get 0 -}}
+<form class="tool" data-tool="{{ $id }}" data-logic="{{ printf "/tools/%s/logic.mjs" $id | relURL }}" data-data="{{ printf "/tools/%s/data.json" $id | relURL }}" hidden>
+  <p class="tool-loading">Loading the tool…</p>
+</form>

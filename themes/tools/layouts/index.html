@@ -1,0 +1,10 @@
+{{ define "main" }}
+<section class="hero"><p class="eyebrow">Tools</p><h1>Small tools that go with the articles</h1>
+<p class="hero-description">Look something up, tick what applies, get the answer. Each tool is also a plain function that an agent can run to check exactly what matched.</p></section>
+<section class="tool-grid">
+{{ range where .Site.RegularPages "Section" "tools" }}
+<a class="tool-card" href="{{ .RelPermalink }}"><h2>{{ .Title }}</h2><p>{{ .Description }}</p></a>
+{{ end }}
+</section>
+<p class="tool-note">For agents: the <a href="{{ "index.json" | relURL }}">registry</a> lists every tool, its logic and its data. Run one with <code>node cli.mjs &lt;tool&gt; '&lt;input JSON&gt;'</code> in the repository.</p>
+{{ end }}
