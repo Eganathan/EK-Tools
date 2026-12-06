@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { renderMarkdown, safeUrl, toMarkdown } from '../themes/tools/static/js/format.mjs';
+import { renderMarkdown, safeUrl, toExcalidraw, toMarkdown } from '../themes/tools/static/js/format.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -91,6 +91,25 @@ test('toMarkdown formats tables, bars, timelines, and reports cleanly', () => {
     view: { type: 'sequence', actors: ['A', 'B'], steps: [{ n: 1, from: 'A', to: 'B', label: 'call', dashed: false }, { n: 2, from: 'B', to: 'A', label: 'ok', dashed: true }] }
   });
   assert.match(seqMd, /1\. \*\*A -> B\*\*: call\n2\. \*\*B --> A\*\*: ok/);
+
+  const dgView = {
+    type: 'diagram',
+    style: 'sketch',
+    direction: 'lr',
+    groups: [{ name: 'Core', x: 10, y: 10, w: 200, h: 120 }],
+    nodes: [{ id: 'n1', label: 'API', group: 'Core', x: 20, y: 40, w: 120, h: 46 }, { id: 'n2', label: 'DB', group: 'Core', x: 220, y: 40, w: 120, h: 46 }],
+    edges: [{ from: 'n1', to: 'n2', fromLabel: 'API', toLabel: 'DB', label: 'SQL', dashed: false, bidir: false }]
+  };
+  const dgMd = toMarkdown({ summary: '2 nodes', slots: {}, matches: [], view: dgView });
+  assert.match(dgMd, /\*\*Core\*\*: API, DB/);
+  assert.match(dgMd, /1\. \*\*API -> DB\*\*: SQL/);
+
+  const ex = toExcalidraw(dgView);
+  assert.equal(ex.type, 'excalidraw');
+  assert.equal(ex.version, 2);
+  assert.ok(ex.elements.some(e => e.type === 'rectangle' && e.roughness === 1));
+  assert.ok(ex.elements.some(e => e.type === 'arrow' && e.endBinding?.elementId));
+  assert.equal(toExcalidraw({ type: 'pie' }), null);
 });
 
 test('cli.mjs exits cleanly with code 2 on missing args or bad JSON', () => {

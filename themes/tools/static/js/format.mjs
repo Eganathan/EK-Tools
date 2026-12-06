@@ -78,10 +78,84 @@ export function toMarkdown(result, readNote) {
   else if (view?.type === 'compare') mdTable([view.aspectLabel, ...view.options.map((o, i) => i === view.highlight ? `${o} (preferred)` : o)], view.rows.map(r => [r.label, ...r.cells]));
   else if (view?.type === 'lookup') mdTable(['Up to', 'Answer', 'Note'], view.rows.map(r => [r.hit ? `${r.maxLabel} (match)` : r.maxLabel, r.answer, r.note || '']));
   else if (view?.type === 'sequence') view.steps.forEach(s => lines.push(`${s.n}. **${s.from} ${s.dashed ? '-->' : '->'} ${s.to}**: ${s.label}`));
+  else if (view?.type === 'diagram') {
+    const byGroup = new Map();
+    view.nodes.forEach(n => { const g = n.group || 'Nodes'; byGroup.set(g, [...(byGroup.get(g) ?? []), n.label]); });
+    if (view.groups.length) byGroup.forEach((items, g) => lines.push(`- **${g}**: ${items.join(', ')}`));
+    view.edges.forEach((e, i) => lines.push(`${i + 1}. **${e.fromLabel} ${e.bidir ? '<->' : e.dashed ? '-->' : '->'} ${e.toLabel}**${e.label ? `: ${e.label}` : ''}`));
+  }
   else if (view?.type === 'journey') view.steps.forEach(st => { const note = readNote ? readNote(view.key, st.n) : ''; lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(current)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Check:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
   else if (view?.type === 'flow') view.steps.forEach((t, i) => lines.push(`${i + 1}. ${t}${view.loops.filter(l => l.from === i + 1).map(l => ` (back to step ${l.to})`).join('')}`));
   else result.matches.forEach((m, i) => lines.push(`${i + 1}. **${m.label}**: ${m.detail}`));
   if (slot.legend) lines.push('', `_${slot.legend}_`);
   if (slot.note) lines.push('', `> ${slot.note}`);
   return lines.join('\n').trim() + '\n';
+}
+
+// Serialize a diagram view to an Excalidraw v2 JSON document so users can open and edit it freehand.
+export function toExcalidraw(view) {
+  if (view?.type !== 'diagram') return null;
+  const elements = [];
+  let seq = 1;
+  const nextId = p => `${p}-${seq++}`;
+  const baseProps = (id, type, x, y, width, height, extra = {}) => ({
+    id, type, x, y, width, height, angle: 0,
+    strokeColor: '#1e293b', backgroundColor: 'transparent', fillStyle: 'solid',
+    strokeWidth: 2, strokeStyle: 'solid', roughness: view.style === 'sketch' ? 1 : 0, opacity: 100,
+    groupIds: [], frameId: null, roundness: null, seed: seq * 97, version: 1, versionNonce: seq * 131,
+    isDeleted: false, boundElements: null, updated: 1, link: null, locked: false,
+    ...extra
+  });
+  const textEl = (id, x, y, width, height, text, fontSize = 15, containerId = null) => baseProps(id, 'text', x, y, width, height, {
+    text, fontSize, fontFamily: view.style === 'sketch' ? 1 : 2,
+    textAlign: containerId ? 'center' : 'left', verticalAlign: containerId ? 'middle' : 'top',
+    containerId, originalText: text, autoResize: true, lineHeight: 1.25, strokeWidth: 1
+  });
+
+  (view.groups ?? []).forEach(g => {
+    elements.push(baseProps(nextId('grp'), 'rectangle', g.x, g.y, g.w, g.h, {
+      strokeColor: '#64748b', backgroundColor: '#f1f5f9', strokeStyle: 'dashed', strokeWidth: 1, roundness: { type: 3 }
+    }));
+    elements.push(textEl(nextId('glbl'), g.x + 12, g.y + 8, Math.max(80, g.name.length * 8), 20, g.name, 13));
+  });
+
+  const nodeById = new Map();
+  (view.nodes ?? []).forEach(n => {
+    const rectId = nextId('node'), txtId = nextId('ntxt');
+    nodeById.set(n.id, { ...n, rectId });
+    elements.push(baseProps(rectId, 'rectangle', n.x, n.y, n.w, n.h, {
+      strokeColor: '#315efb', backgroundColor: '#ffffff', roundness: { type: 3 },
+      boundElements: [{ id: txtId, type: 'text' }]
+    }));
+    elements.push(textEl(txtId, n.x + 8, n.y + 12, n.w - 16, 22, n.label, 15, rectId));
+  });
+
+  (view.edges ?? []).forEach(e => {
+    const a = nodeById.get(e.from), b = nodeById.get(e.to);
+    if (!a || !b) return;
+    const x1 = a.x + (view.direction === 'td' ? a.w / 2 : a.w), y1 = a.y + (view.direction === 'td' ? a.h : a.h / 2);
+    const x2 = b.x + (view.direction === 'td' ? b.w / 2 : 0), y2 = b.y + (view.direction === 'td' ? 0 : b.h / 2);
+    const dx = x2 - x1, dy = y2 - y1, arrId = nextId('arr');
+    elements.push(baseProps(arrId, 'arrow', x1, y1, Math.abs(dx) || 1, Math.abs(dy) || 1, {
+      strokeStyle: e.dashed ? 'dashed' : 'solid', roundness: { type: 2 },
+      points: [[0, 0], [dx, dy]],
+      startBinding: { elementId: a.rectId, focus: 0, gap: 4 },
+      endBinding: { elementId: b.rectId, focus: 0, gap: 4 },
+      startArrowhead: e.bidir ? 'arrow' : null,
+      endArrowhead: 'arrow'
+    }));
+    if (e.label) {
+      const lw = Math.max(40, e.label.length * 7.5);
+      elements.push(textEl(nextId('elbl'), Math.round(x1 + dx / 2 - lw / 2), Math.round(y1 + dy / 2 - 20), lw, 18, e.label, 13));
+    }
+  });
+
+  return {
+    type: 'excalidraw',
+    version: 2,
+    source: 'https://tools.eknath.dev/tools/diagram/',
+    elements,
+    appState: { gridSize: null, viewBackgroundColor: '#ffffff' },
+    files: {}
+  };
 }

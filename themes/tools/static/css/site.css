@@ -635,3 +635,15 @@
 .sq-line.is-dashed { stroke:var(--ek-accent);stroke-dasharray:6 4; }
 .sq-head { fill:none;stroke:var(--ek-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
 .sq-msg { fill:var(--ek-text);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--ek-surface);stroke-width:5px;stroke-linejoin:round; }
+.dg-wrap { overflow-x:auto; }
+.dg-svg { display:block;max-width:100%;height:auto;margin:0 auto; }
+.dg-group { fill:color-mix(in srgb,var(--ek-text) 4%,transparent);stroke:var(--ek-border);stroke-width:1.5;stroke-dasharray:6 4; }
+.dg-group-name { fill:var(--ek-muted);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase; }
+.dg-node { fill:var(--ek-bg);stroke:var(--ek-accent);stroke-width:2; }
+.dg-nlabel { fill:var(--ek-text);font-size:14px;font-weight:700; }
+.dg-edge { fill:none;stroke:var(--ek-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+.dg-edge.is-dashed { stroke:var(--ek-accent);stroke-dasharray:6 5; }
+.dg-head { fill:none;stroke:var(--ek-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+.dg-head.is-dashed { stroke:var(--ek-accent); }
+.dg-elabel { fill:var(--ek-muted);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--ek-surface);stroke-width:5px;stroke-linejoin:round; }
+.dg-svg.is-sketch .dg-nlabel,.dg-svg.is-sketch .dg-elabel { font-style:italic; }

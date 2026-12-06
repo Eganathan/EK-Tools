@@ -1,0 +1,85 @@
+{
+ "tool": "diagram",
+ "title": "Architecture diagram",
+ "primary": "spec",
+ "inputs": [
+  {
+   "name": "spec",
+   "type": "textarea",
+   "label": "Nodes, arrows, and groups",
+   "hint": "Write A -> B: label (--> for dashed, <-> for both ways). Use \"group Zone: A, B\" to box parts together.",
+   "rows": 7
+  },
+  {
+   "name": "direction",
+   "type": "text",
+   "label": "Direction",
+   "hint": "lr (left to right, default) or td (top down)."
+  },
+  {
+   "name": "style",
+   "type": "text",
+   "label": "Style",
+   "hint": "sketch (hand-drawn look, default) or clean."
+  }
+ ],
+ "example_link": "?title=Request+path&spec=group+Edge%3A+Browser%2C+CDN%0Agroup+Core%3A+API%2C+Auth%2C+DB%2C+Queue%0ABrowser+-%3E+CDN%3A+HTTPS%0ACDN+-%3E+API%3A+miss%0AAPI+-%3E+Auth%3A+verify+token%0AAPI+-%3E+DB%3A+read%2Fwrite%0AAPI+--%3E+Queue%3A+async+job",
+ "examples": [
+  {
+   "input": {
+    "spec": "group Edge: Browser, CDN\ngroup Core: API, DB\nBrowser -> CDN: HTTPS\nCDN -> API: /api\nAPI -> DB: SQL"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n2->n3",
+    "3-n3->n4"
+   ],
+   "summary": "4 nodes, 3 edges, 2 groups"
+  },
+  {
+   "input": {
+    "spec": "Client -> API -> Worker: job\nWorker --> Client: webhook",
+    "direction": "td",
+    "style": "clean"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n2->n3",
+    "3-n3->n1"
+   ],
+   "details": [
+    "connection",
+    "job",
+    "webhook"
+   ]
+  },
+  {
+   "input": {
+    "spec": "A <-> B: sync\nnode Cache"
+   },
+   "ids": [
+    "1-n1->n2"
+   ]
+  },
+  {
+   "input": {
+    "spec": "[Only one node]"
+   },
+   "ids": [
+    "n1"
+   ]
+  },
+  {
+   "input": {
+    "spec": "not an arrow"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

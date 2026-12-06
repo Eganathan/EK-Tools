@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
     return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
@@ -226,6 +226,60 @@ function drawMore(view) {
     }).join('');
     return `<div class="tool-view sq-wrap"><svg class="sq-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
   }
+  if (view.type === 'diagram') {
+    const sketch = view.style === 'sketch', byId = new Map(view.nodes.map(n => [n.id, n]));
+    const j = (seed, amp = 1.6) => (sketch ? Math.sin(seed * 12.9898 + 78.233) * amp : 0);
+    const sketchBox = (x, y, w, h, seed, cls) => {
+      if (!sketch) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${cls}"/>`;
+      const p1 = `M${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + j(seed + 3, 1.2)).toFixed(1)} ${(x + w + j(seed + 4)).toFixed(1)} ${(y + j(seed + 5)).toFixed(1)} Q${(x + w + j(seed + 6, 1.2)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + w + j(seed + 7)).toFixed(1)} ${(y + h + j(seed + 8)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + h + j(seed + 9, 1.2)).toFixed(1)} ${(x + j(seed + 10)).toFixed(1)} ${(y + h + j(seed + 11)).toFixed(1)} Q${(x + j(seed + 12, 1.2)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)}`;
+      return `<path d="${p1}" class="${cls}"/>`;
+    };
+    const groupsSvg = (view.groups ?? []).map((g, gi) => `${sketchBox(g.x, g.y, g.w, g.h, gi * 17 + 3, 'dg-group')}<text x="${g.x + 12}" y="${g.y + 18}" class="dg-group-name">${esc(g.name)}</text>`).join('');
+    const head = (x, y, dx, dy, cls) => {
+      const a = Math.atan2(dy, dx), l = 9;
+      return `<path d="M${(x - l * Math.cos(a - 0.48)).toFixed(1)} ${(y - l * Math.sin(a - 0.48)).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)} L${(x - l * Math.cos(a + 0.48)).toFixed(1)} ${(y - l * Math.sin(a + 0.48)).toFixed(1)}" class="${cls}"/>`;
+    };
+    const edgesSvg = (view.edges ?? []).map((e, ei) => {
+      const a = byId.get(e.from), b = byId.get(e.to); if (!a || !b) return '';
+      const cls = `dg-edge${e.dashed ? ' is-dashed' : ''}`, hcls = `dg-head${e.dashed ? ' is-dashed' : ''}`;
+      if (a.id === b.id) {
+        const cx = a.x + a.w / 2, top = a.y - 30;
+        const d = `M${cx - 16} ${a.y} C${cx - 18} ${top} ${cx + 18} ${top} ${cx + 16} ${a.y - 2}`;
+        return `<path d="${d}" class="${cls}"/>${head(cx + 16, a.y - 1, 0, 1, hcls)}${e.label ? `<text x="${cx}" y="${top - 4}" text-anchor="middle" class="dg-elabel">${esc(e.label)}</text>` : ''}`;
+      }
+      let x1, y1, x2, y2, cx, cy, lx, ly;
+      const td = view.direction === 'td';
+      if (!td) {
+        const fwd = a.x + a.w <= b.x + 8;
+        if (fwd) {
+          x1 = a.x + a.w; y1 = a.y + a.h / 2; x2 = b.x; y2 = b.y + b.h / 2;
+          cx = (x1 + x2) / 2; cy = (y1 + y2) / 2 + j(ei * 7 + 2, 7);
+          lx = cx; ly = (y1 + y2) / 2 - 7;
+        } else {
+          x1 = a.x + a.w / 2; y1 = a.y; x2 = b.x + b.w / 2; y2 = b.y;
+          const lift = Math.min(y1, y2) - 34 - (ei % 3) * 14;
+          cx = (x1 + x2) / 2; cy = lift; lx = cx; ly = (0.5 * lift + 0.25 * (y1 + y2)) - 6;
+        }
+      } else {
+        const fwd = a.y + a.h <= b.y + 8;
+        if (fwd) {
+          x1 = a.x + a.w / 2; y1 = a.y + a.h; x2 = b.x + b.w / 2; y2 = b.y;
+          cx = (x1 + x2) / 2 + j(ei * 7 + 2, 7); cy = (y1 + y2) / 2;
+          lx = (x1 + x2) / 2 + 8; ly = cy + 4;
+        } else {
+          x1 = a.x + a.w; y1 = a.y + a.h / 2; x2 = b.x + b.w; y2 = b.y + b.h / 2;
+          const right = Math.max(x1, x2) + 42 + (ei % 3) * 16;
+          cx = right; cy = (y1 + y2) / 2; lx = 0.5 * right + 0.25 * (x1 + x2) + 6; ly = cy;
+        }
+      }
+      const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const endHead = head(x2, y2, x2 - cx, y2 - cy, hcls);
+      const startHead = e.bidir ? head(x1, y1, x1 - cx, y1 - cy, hcls) : '';
+      return `<path d="${d}" class="${cls}"/>${endHead}${startHead}${e.label ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(e.label)}</text>` : ''}`;
+    }).join('');
+    const nodesSvg = view.nodes.map((n, ni) => `${sketchBox(n.x, n.y, n.w, n.h, ni * 23 + 5, 'dg-node')}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 5}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text>`).join('');
+    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" viewBox="0 0 ${view.width} ${view.height}" width="${view.width}" height="${view.height}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}</svg></div>`;
+  }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
   }
@@ -246,7 +300,7 @@ function drawResult(result) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -268,7 +322,7 @@ async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2, height = Math.ceil(box.height) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const inner = new XMLSerializer().serializeToString(figure);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;
@@ -340,8 +394,9 @@ async function start(form) {
   const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
+  const dlItems = item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="print"', 'Print or save as PDF');
   form.innerHTML = `<details class="sim-controls"${wide && data.tool === 'journey' ? '' : ' open'}><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
-    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Copy', item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-copy-md', 'Text as Markdown'))}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('Download', item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="print"', 'Print or save as PDF'), true)}${btn('data-toggle-json aria-pressed="false"', 'Data for a model', 'Show exactly what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Copy', item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-copy-md', 'Text as Markdown'))}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('Download', dlItems, true)}${btn('data-toggle-json aria-pressed="false"', 'Data for a model', 'Show exactly what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {
@@ -410,6 +465,7 @@ async function start(form) {
     const name = slug(last.slots?.title || data.title);
     if (kind === 'png') { const file = await figureImage(figure, stage); save({ blob: file.blob, name: `${name}.${file.name.endsWith('png') ? 'png' : 'svg'}` }); return say(file.name.endsWith('png') ? 'Image saved.' : 'Saved as SVG (your browser blocked PNG).'); }
     if (kind === 'svg') { const { svg } = await figureSvg(figure, stage); save({ blob: new Blob([svg], { type: 'image/svg+xml' }), name: `${name}.svg` }); return say('SVG saved.'); }
+    if (kind === 'excalidraw') { const doc = formatHelper.toExcalidraw?.(last.view); if (!doc) return say('Nothing to export.'); save({ blob: new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }), name: `${name}.excalidraw` }); return say('Excalidraw file saved.'); }
     if (kind === 'md') { save({ blob: new Blob([toMarkdown(last)], { type: 'text/markdown' }), name: `${name}.md` }); return say('Markdown saved.'); }
     if (kind === 'json') { save({ blob: new Blob([JSON.stringify(last, null, 2)], { type: 'application/json' }), name: `${name}.json` }); return say('Data saved.'); }
     if (kind === 'html') { save({ blob: new Blob([standaloneHtml(figure, last.slots?.title || data.title)], { type: 'text/html' }), name: `${name}.html` }); return say('Web page saved.'); }

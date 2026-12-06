@@ -17,7 +17,8 @@
   "stats": "metrics",
   "compare": "rows",
   "lookup": "ranges",
-  "sequence": "messages"
+  "sequence": "messages",
+  "diagram": "spec"
  },
  "inputs": [
   {
