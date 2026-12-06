@@ -27,10 +27,13 @@ const makeLink = (id, input, siteBase) => {
 };
 const siteBase = (opt('base') ?? 'https://tools.eknath.dev').replace(/\/$/, '');
 const [cmd, a, b] = positional;
-if (!cmd) { console.error("usage: node cli.mjs <tool> '<input JSON>' | link <tool> '<JSON>' | report <file.md>   (tools: " + names.join(', ') + ')'); process.exit(2); }
-if (cmd === 'link') { console.log(makeLink(a, b ? JSON.parse(b) : {}, siteBase)); }
+const usage = () => { console.error("usage: node cli.mjs <tool> '<input JSON>' | link <tool> '<JSON>' | report <file.md>   (tools: " + names.join(', ') + ')'); process.exit(2); };
+const parseJson = raw => { try { return raw ? JSON.parse(raw) : {}; } catch (e) { console.error(`invalid JSON input: ${e.message}`); process.exit(2); } };
+if (!cmd) usage();
+if (cmd === 'link') { if (!a) usage(); if (!tools[a]) { console.error(`no tool called "${a}". Tools: ${names.join(', ')}`); process.exit(2); } console.log(makeLink(a, parseJson(b), siteBase)); }
 else if (cmd === 'report') {
+  if (!a) usage();
   const text = await readFile(a, 'utf8'), input = { report: text };
   if (flag('check')) { const r = use('report', input); console.error(`${r.ok ? 'ok' : 'NOT OK'}: ${r.summary}`); for (const n of r.notes ?? []) console.error(`  - ${n}`); if (!r.ok) process.exit(1); }
   console.log(makeLink('report', input, siteBase));
-} else { const result = use(cmd, a ? JSON.parse(a) : {}); console.log(JSON.stringify(result, null, 2)); process.exit(result.ok ? 0 : 1); }
+} else { const result = use(cmd, parseJson(a)); console.log(JSON.stringify(result, null, 2)); process.exit(result.ok ? 0 : 1); }

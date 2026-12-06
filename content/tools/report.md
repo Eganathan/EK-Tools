@@ -70,7 +70,29 @@ Text is cut to a sensible length (100 to 300 characters) and shown as plain text
 
 ## For agents
 
-Build the link above with your own values and give it to the user. Or run the logic without a browser:
+You do not need this repository to use the tools. Build a URL with your values after `#` and hand it to the user:
+
+- **Short link:** `https://tools.eknath.dev/tools/report/#report=<url-encoded-markdown>&mode=present`
+- **Compressed link (`#z=`):** When the query string is 1,500 characters or longer, compress the URL-encoded string with raw deflate (no zlib header) and encode it as base64url without `=` padding:
+
+```python
+import base64, urllib.parse, zlib
+c = zlib.compressobj(9, zlib.DEFLATED, -15)
+q = urllib.parse.urlencode({"report": md}).encode()
+z = base64.urlsafe_b64encode(c.compress(q) + c.flush()).decode().rstrip("=")
+url = f"https://tools.eknath.dev/tools/report/#z={z}&mode=present"
+```
+
+```js
+import { deflateRawSync } from 'node:zlib';
+const q = new URLSearchParams({ report: md }).toString();
+const z = deflateRawSync(Buffer.from(q)).toString('base64url');
+const url = `https://tools.eknath.dev/tools/report/#z=${z}&mode=present`;
+```
+
+See [/llms.txt](/llms.txt) for a single-page agent guide across all tools, or [/index.json](/index.json) for JSON schemas.
+
+If you have this repository checked out locally, you can also run the logic without a browser:
 
 ```bash
 node cli.mjs report '{"report": "# Done\n\n```checklist\n[x] Tools live\n[ ] Report tool\n```"}'

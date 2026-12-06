@@ -2,5 +2,5 @@
   "name": "ek-tools",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/tools.test.mjs tests/compact.test.mjs" }
+  "scripts": { "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs" }
 }

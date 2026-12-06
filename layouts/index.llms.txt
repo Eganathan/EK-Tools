@@ -1,0 +1,51 @@
+# {{ .Site.Title }} (tools.eknath.dev)
+
+> {{ .Site.Params.description }}
+
+Share results with a user by putting parameters after `#` in a URL. Everything after `#` stays in the user's browser and is never sent to a server.
+
+## How to build a link
+
+1. Pick a tool URL below: `{{ "tools/" | absURL }}<id>/`
+2. Put URL-encoded `name=value` parameters after `#`.
+3. Add `&mode=present` to hide the article and editor and show only the result.
+4. Optional text parameters on every tool (omit any you do not need): `title`, `description`, `summary`, `legend`, `note`.
+
+Example:
+
+    {{ "tools/pie-chart/" | absURL }}#data=Done%3D5%2C%20Pending%3D3%2C%20Blocked%3D1&mode=present
+
+## Compressed links (`#z=`) for long data or reports
+
+When the part after `#` is 1,500 characters or longer, compress the `URLSearchParams` string with raw deflate (no zlib header, `wbits=-15` in Python / `zlib.deflateRawSync` in Node) and base64url-encode without `=` padding:
+
+Python:
+
+    import base64, urllib.parse, zlib
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    q = urllib.parse.urlencode({"report": md}).encode()
+    z = base64.urlsafe_b64encode(c.compress(q) + c.flush()).decode().rstrip("=")
+    url = "{{ "tools/report/" | absURL }}#z=" + z + "&mode=present"
+
+Node:
+
+    import { deflateRawSync } from 'node:zlib';
+    const q = new URLSearchParams({ report: md }).toString();
+    const z = deflateRawSync(Buffer.from(q)).toString('base64url');
+    const url = `{{ "tools/report/" | absURL }}#z=${z}&mode=present`;
+
+Limits enforced by the page: max 120,000 chars in `#z=`, max 200 KB inflated, max 30,000 chars per parameter.
+
+## Tools
+
+Full JSON schemas: {{ "index.json" | absURL }}
+{{ range where .Site.RegularPages "Section" "tools" }}
+  {{- $page := . }}
+  {{- with .Params.tool }}
+    {{- $d := readFile (printf "static/tools/%s/data.json" .) | transform.Unmarshal }}
+    {{- $names := slice }}{{- range $d.inputs }}{{- $names = $names | append .name }}{{- end }}
+- [{{ $page.Title }}]({{ $page.Permalink }}): {{ $page.Description }}
+  - id: `{{ . }}` | params: `{{ delimit $names "`, `" }}`
+  - example: {{ printf "/tools/%s/#%s" . (strings.TrimPrefix "?" ($d.example_link | default "")) | absURL }}
+  {{- end }}
+{{ end }}

@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { renderMarkdown, safeUrl, toMarkdown } from '../themes/tools/static/js/format.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('safeUrl only allows http(s) and mailto URLs', () => {
+  assert.equal(safeUrl('https://tools.eknath.dev/a'), 'https://tools.eknath.dev/a');
+  assert.equal(safeUrl('mailto:hi@eknath.dev'), 'mailto:hi@eknath.dev');
+  assert.equal(safeUrl('javascript:alert(1)'), '');
+  assert.equal(safeUrl('data:text/html,<script>'), '');
+});
+
+test('renderMarkdown protects inline code spans from emphasis pairing', () => {
+  const html = renderMarkdown('Use `a * b` and `c * d` safely.');
+  assert.equal(html, '<p>Use <code>a * b</code> and <code>c * d</code> safely.</p>');
+});
+
+test('renderMarkdown stops paragraphs before horizontal rules, tables, and deep headings', () => {
+  const md = 'Intro line\n---\n##### Subhead\nParagraph\n| A | B |\n|---|---|\n| 1 | 2 |';
+  const html = renderMarkdown(md);
+  assert.match(html, /<p>Intro line<\/p><hr><h6>Subhead<\/h6><p>Paragraph<\/p><div class="tb-wrap"><table class="tb">/);
+});
+
+test('renderMarkdown escapes HTML and blocks unsafe links', () => {
+  const html = renderMarkdown('<script>x</script> [bad](javascript:alert(1)) [ok](https://eknath.dev)');
+  assert.ok(!html.includes('<script>'));
+  assert.ok(!html.includes('href="javascript:'));
+  assert.equal(html.match(/<a /g)?.length, 1);
+  assert.match(html, /<a href="https:\/\/eknath\.dev"/);
+});
+
+test('toMarkdown formats tables, bars, timelines, and reports cleanly', () => {
+  const barsMd = toMarkdown({
+    summary: '2 bars',
+    slots: { title: 'Load' },
+    matches: [],
+    view: { type: 'bars', unit: 'todos', bars: [{ label: 'Core', value: 12, percent: 100 }] }
+  });
+  assert.match(barsMd, /\| Item \| Value \(todos\) \| Share \|/);
+  assert.match(barsMd, /\| Core \| 12 \| 100% \|/);
+
+  const tableMd = toMarkdown({
+    summary: '1 row',
+    slots: {},
+    matches: [],
+    view: { type: 'table', columns: [{ name: 'A|B' }, { name: 'N' }], rows: [['x', '1']] }
+  });
+  assert.match(tableMd, /\| A\\\|B \| N \|/);
+
+  const reportMd = toMarkdown({
+    summary: '1 section',
+    input: { report: '## Hello\n\nBody' },
+    slots: { title: 'Report' },
+    matches: [],
+    view: { type: 'report', blocks: [] }
+  });
+  assert.match(reportMd, /^# Report\n\n## Hello\n\nBody/);
+});
+
+test('cli.mjs exits cleanly with code 2 on missing args or bad JSON', () => {
+  for (const args of [['link'], ['report'], ['link', 'unknown-tool'], ['pie-chart', '{bad']]) {
+    assert.throws(
+      () => execFileSync('node', [path.join(root, 'cli.mjs'), ...args], { stdio: 'pipe' }),
+      err => err.status === 2
+    );
+  }
+});

@@ -19,8 +19,15 @@ theme = "tools"
 [taxonomies]
   tag = "tags"
 
+[outputFormats]
+  [outputFormats.LLMS]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
+
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS", "JSON", "LLMS"]
   section = ["HTML", "RSS"]
   page = ["HTML"]
 

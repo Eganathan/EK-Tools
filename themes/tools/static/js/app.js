@@ -40,6 +40,7 @@
 // Link-driven: every input can be set from the address. The data goes after # (it never reaches a server); ?name=value also works.
 // mode=present shows only the result, large: for reports, screenshots and links a model hands you.
 const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let formatHelper = { esc, safeUrl: u => (/^(https?:\/\/|mailto:)/i.test(String(u ?? '').trim()) ? String(u).trim() : ''), renderMarkdown: t => `<p>${esc(t)}</p>`, toMarkdown: r => String(r?.summary ?? '') };
 const COLORS = ['#6c8cff', '#4fd1a5', '#f5b84d', '#f0716f', '#b48cff', '#5ccbe0', '#e58fc7', '#9ccc65'];
 const STATUS_MARK = { done: '✓', doing: '~', blocked: '!', pending: '' };
 let uid = 0;
@@ -104,7 +105,8 @@ function drawView(view) {
         + `</div>`
         + `<details class="jr-note"><summary>Add a note for this step <em>(kept in this browser only)</em></summary><textarea class="ek-textarea" data-note data-note-key="${esc(`${view.key}:${cur.n}`)}" rows="3" placeholder="What you decided, found or still need to check."></textarea></details>`
         + `<div class="jr-nav"><button type="button" class="ek-btn" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><span class="jr-hint">${isDone ? '' : 'Pass the check to continue'}</span><button type="button" class="ek-btn ek-btn-primary ek-btn-lg" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step'} <span aria-hidden="true">→</span></button></div></article>`;
-    return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${view.source ? ` · <a href="${esc(view.source)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
+    const sourceUrl = formatHelper.safeUrl(view.source);
+    return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
   if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
@@ -192,44 +194,17 @@ function drawMore(view) {
     return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Value</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   if (view.type === 'report') {
-    return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
+    return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
   }
   return '';
-}
-
-// ---- a small, safe Markdown renderer for text in reports: headings, paragraphs, lists, quotes, code, tables, links ----
-function renderMarkdown(md) {
-  const inline = raw => {
-    let t = esc(raw);
-    t = t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>').replace(/(^|[\s(])_([^_\s][^_]*)_/g, '$1<em>$2</em>');
-    return t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  };
-  const lines = md.replace(/\r/g, '').split('\n'), out = []; let i = 0;
-  while (i < lines.length) {
-    const line = lines[i];
-    if (!line.trim()) { i++; continue; }
-    let m;
-    if ((m = /^```\s*(\S*)\s*$/.exec(line))) { const code = []; i++; while (i < lines.length && !/^```\s*$/.test(lines[i])) code.push(lines[i++]); i++; out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`); continue; }
-    if ((m = /^(#{1,4})\s+(.*)$/.exec(line))) { const n = Math.min(6, m[1].length + 1); out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; continue; }
-    if (/^(-{3,}|\*{3,})\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
-    if (/^>\s?/.test(line)) { const q = []; while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, '')); out.push(`<blockquote>${q.map(inline).join('<br>')}</blockquote>`); continue; }
-    if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) { const ordered = /^\s*\d/.test(line), items = []; while (i < lines.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*+]|\d+[.)])\s+/, '')); out.push(`<${ordered ? 'ol' : 'ul'}>${items.map(x => { const t = /^\[( |x|X)\]\s+(.*)$/.exec(x); return `<li>${t ? `<span class="tool-box md-box ${t[1] === ' ' ? '' : 'is-done'}" aria-hidden="true">${t[1] === ' ' ? '' : '✓'}</span>${inline(t[2])}` : inline(x)}</li>`; }).join('')}</${ordered ? 'ol' : 'ul'}>`); continue; }
-    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
-      const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()); const head = cells(line); i += 2; const rows = [];
-      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
-      out.push(`<div class="tb-wrap"><table class="tb"><thead><tr>${head.map(h => `<th>${inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); continue;
-    }
-    const para = []; while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|>|\s*([-*+]|\d+[.)])\s)/.test(lines[i])) para.push(lines[i++]);
-    out.push(`<p>${para.map(inline).join('<br>')}</p>`);
-  }
-  return out.join('');
 }
 
 // ---- compact links: long data is compressed (deflate) and put after #z= so it still fits in a chat message or an email ----
 // The compact-link code (with its size limits and its tests) is in compact.mjs; load it once, from next to this script.
 const SCRIPT_URL = document.currentScript?.src || new URL('js/app.js', document.baseURI).href;
-let compactModule = null;
+let compactModule = null, formatModule = null;
 const compactCode = () => (compactModule ??= import(new URL('compact.mjs', SCRIPT_URL).href));
+const formatCode = () => (formatModule ??= import(new URL('format.mjs', SCRIPT_URL).href));
 
 function drawResult(result) {
   const slot = result.slots ?? {};
@@ -252,29 +227,16 @@ function drawResult(result) {
 }
 
 // The same result as plain Markdown, to paste into a chat or a document.
-function toMarkdown(result) {
-  const slot = result.slots ?? {}, view = result.view, lines = [];
-  if (slot.title) lines.push(`## ${slot.title}`, '');
-  if (slot.description) lines.push(slot.description, '');
-  lines.push(`**${slot.summary ?? result.summary}**`, '');
-  if (view?.type === 'checklist') view.items.forEach(i => lines.push(`- [${{ done: 'x', doing: '~', blocked: '!', pending: ' ' }[i.status]}] ${i.label}`));
-  else if (view?.type === 'pie') { lines.push('| Name | Value | Share |', '|---|---|---|'); view.slices.forEach(x => lines.push(`| ${x.label} | ${x.value} | ${x.percent}% |`)); }
-  else if (view?.type === 'journey') view.steps.forEach(st => { const note = (() => { try { return localStorage.getItem(`ek-tools:journey:${view.key}:${st.n}`) ?? ''; } catch { return ''; } })(); lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(current)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Check:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
-  else if (view?.type === 'flow') view.steps.forEach((t, i) => lines.push(`${i + 1}. ${t}${view.loops.filter(l => l.from === i + 1).map(l => ` (back to step ${l.to})`).join('')}`));
-  else result.matches.forEach((m, i) => lines.push(`${i + 1}. **${m.label}**: ${m.detail}`));
-  if (slot.legend) lines.push('', `_${slot.legend}_`);
-  if (slot.note) lines.push('', `> ${slot.note}`);
-  return lines.join('\n').trim() + '\n';
-}
+const toMarkdown = result => formatHelper.toMarkdown(result, (key, n) => { try { return localStorage.getItem(`ek-tools:journey:${key}:${n}`) ?? ''; } catch { return ''; } });
 
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
 async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2, height = Math.ceil(box.height) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
-  const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /\.tool-/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
-  const vars = ['--ek-bg', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent'].map(name => `${name}:${pick(name)}`).join(';');
+  const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const inner = new XMLSerializer().serializeToString(figure);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;
   return { svg, width, height };
@@ -309,7 +271,8 @@ const SLOTS = [
 ];
 
 async function start(form) {
-  const [{ run }, data] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json())]);
+  const [{ run }, data, fmt] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json()), formatCode().catch(() => null)]);
+  if (fmt) formatHelper = fmt;
   const id = `tool-${++uid}`; let query = await readAddress(), present = query.get('mode') === 'present';
   const setPresent = on => { present = on; document.documentElement.classList.toggle('sim-present', on); };
   setPresent(present);
@@ -329,9 +292,10 @@ async function start(form) {
       const opts = Object.entries(data[input.from]).map(([key, v]) => `<option value="${esc(key)}"${preset === key ? ' selected' : ''}>${esc(v.title)}</option>`).join('');
       return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label><select class="ek-select" id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>(my own steps)</option>${opts}</select>${input.hint ? `<p class="ek-hint">${esc(input.hint)}</p>` : ''}</div>`;
     }
+    const hintAttr = input.hint ? ` aria-describedby="${fid}-hint"` : '';
     const control = input.type === 'textarea'
-      ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}" aria-describedby="${fid}-hint">${esc(preset)}</textarea>`
-      : `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off" aria-describedby="${fid}-hint">`;
+      ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}"${hintAttr}>${esc(preset)}</textarea>`
+      : `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off"${hintAttr}>`;
     return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${control}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
   };
   const optionalOpen = SLOTS.some(slot => query.get(slot.name));
@@ -377,7 +341,9 @@ async function start(form) {
     (push ? history.pushState : history.replaceState).call(history, null, '', url);
   };
   const update = () => {
-    const input = read(); last = (query.problem && !names.some(name => query.get(name))) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
+    const input = read(), hasValues = names.some(name => query.get(name));
+    last = (query.problem && !hasValues) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
+    if (query.problem && hasValues) last = { ...last, notes: [query.problem, ...(last.notes ?? [])] };
     flowObserver?.disconnect();
     out.innerHTML = draw(last);
     wireFlows(out); restoreNotes();
@@ -392,7 +358,7 @@ async function start(form) {
   const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); say(done); } catch { say('Copy failed: your browser blocked the clipboard.'); } };
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
-  form.addEventListener('input', event => { if (!own(event)) update(); }); form.addEventListener('change', event => { if (!own(event)) update(); }); form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('submit', e => e.preventDefault());
   const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-view]').addEventListener('click', async () => copy(await compact(read()), 'Link copied.'));
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'Present link copied.'));
@@ -424,8 +390,8 @@ async function start(form) {
   document.addEventListener('click', event => { if (!event.target.closest?.('.ek-menu')) menus().forEach(m => { m.open = false; }); });
   form.addEventListener('keydown', event => { if (event.key !== 'Escape') return; const open = menus().find(m => m.open); if (open) { open.open = false; open.querySelector('summary')?.focus(); } });
   form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); });
-  form.querySelector('[data-example]')?.addEventListener('click', () => { write(new URLSearchParams(data.example_link)); update(); });
-  form.querySelector('[data-clear]').addEventListener('click', () => { write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
+  form.querySelector('[data-example]')?.addEventListener('click', () => { query.problem = ''; write(new URLSearchParams(data.example_link)); update(); });
+  form.querySelector('[data-clear]').addEventListener('click', () => { query.problem = ''; write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
   // Guided journey: the buttons only change the "at" and "done" inputs, so the address always says where you are.
   const numberList = text => String(text ?? '').split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isInteger);
   const field2 = name => form.elements[name];

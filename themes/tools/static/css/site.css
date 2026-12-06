@@ -240,6 +240,7 @@
 .ek-subnav + .ek-areabar { margin-top: 22px; }
 
 /* Tools: forms and results */
+:root { --ek-surface: var(--ek-panel); }
 .tool { margin:24px 0;padding:20px;border:1px solid var(--ek-border);border-radius:16px;background:var(--ek-surface); }
 .tool[hidden] { display:none; }
 .tool-out { margin-top:8px; }
