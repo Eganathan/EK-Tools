@@ -73,11 +73,75 @@ function drawView(view) {
     const legend = view.slices.map((sl, i) => `<li data-i="${i}" tabindex="0"><span class="tool-swatch" style="background:${COLORS[i % COLORS.length]}"></span><span class="tool-legend-name">${esc(sl.label)}</span><span class="tool-legend-bar"><span style="width:${sl.percent}%;background:${COLORS[i % COLORS.length]}"></span></span><em>${sl.value} · ${sl.percent}%</em></li>`).join('');
     return `<div class="tool-view tool-pie"><div class="tool-pie-art"><svg viewBox="0 0 200 200" role="img" aria-label="Pie chart: ${esc(view.slices.map(x => `${x.label} ${x.percent}%`).join(', '))}">${paths}</svg><div class="tool-tip" role="tooltip" hidden></div></div><ul class="tool-legend">${legend}</ul></div>`;
   }
+  if (view.type === 'journey') {
+    const cur = view.steps[view.at - 1];
+    const chips = view.steps.map(st => `<button type="button" class="jr-chip is-${st.status}" data-jr="goto" data-n="${st.n}" title="${esc(st.title)}" aria-label="Step ${st.n}: ${esc(st.title)} (${st.status})"${st.n === view.at ? ' aria-current="step"' : ''}>${st.status === 'done' ? '✓' : st.n}</button>`).join('<span class="jr-sep" aria-hidden="true"></span>');
+    const list = items => items.length ? `<ul class="jr-do">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
+    const isDone = view.done.includes(view.at), last = view.at === view.steps.length;
+    const card = view.finished
+      ? `<article class="jr-card jr-finish"><p class="jr-kicker">Finished</p><h3>All ${view.steps.length} steps are done.</h3><p>Copy your notes as Markdown from the toolbar, or go back to any step from the map above.</p></article>`
+      : `<article class="jr-card" aria-labelledby="jr-title"><p class="jr-kicker">Step ${cur.n} of ${view.steps.length}${isDone ? ' · done' : ''}</p><h3 id="jr-title">${esc(cur.title)}</h3>`
+        + (cur.ask ? `<p class="jr-ask">${esc(cur.ask)}</p>` : '')
+        + (cur.why ? `<p class="jr-why"><strong>Why it matters.</strong> ${esc(cur.why)}</p>` : '')
+        + (cur.lead ? `<p class="jr-lead">${esc(cur.lead)}</p>` : '')
+        + (cur.do.length ? `<h4 class="jr-label">Do</h4>${list(cur.do)}` : '')
+        + (cur.words ? `<p class="jr-words"><strong>New words.</strong> ${esc(cur.words)}</p>` : '')
+        + (cur.output ? `<div class="jr-box jr-output"><h4 class="jr-label">Output</h4><p>${esc(cur.output)}</p></div>` : '')
+        + (cur.guard ? `<label class="jr-box jr-guard${isDone ? ' is-passed' : ''}"><input type="checkbox" data-jr="guard"${isDone ? ' checked' : ''}><span><strong>Guard.</strong> ${esc(cur.guard)}<em>${isDone ? 'Passed.' : 'Tick when this is true. You cannot move on before.'}</em></span></label>` : `<label class="jr-box jr-guard${isDone ? ' is-passed' : ''}"><input type="checkbox" data-jr="guard"${isDone ? ' checked' : ''}><span><strong>Done?</strong> Tick when this step is finished.</span></label>`)
+        + `<label class="jr-notes"><span>Your notes for this step <em>(kept in this browser only)</em></span><textarea data-note data-note-key="${esc(`${view.key}:${cur.n}`)}" rows="3" placeholder="What you decided, found or still need to check."></textarea></label>`
+        + `<div class="jr-nav"><button type="button" class="article-action" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><button type="button" class="article-action jr-next" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step →'}</button></div></article>`;
+    return `<div class="tool-view jr"><div class="jr-top"><div class="jr-route" role="group" aria-label="Steps">${chips}</div><div class="tool-progress" role="img" aria-label="${view.percent}% done"><span style="width:${view.percent}%"></span></div></div>${card}</div>`;
+  }
   if (view.type === 'flow') {
-    const nodes = view.steps.map((label, i) => `<li class="tool-step"><span class="tool-step-n">${i + 1}</span>${esc(label)}${view.loops.filter(l => l.from === i + 1).map(l => `<span class="tool-loop-tag">back to ${l.to}</span>`).join('')}</li>`).join('<li class="tool-arrow" aria-hidden="true">→</li>');
-    return `<div class="tool-view"><ol class="tool-flow">${nodes}</ol></div>`;
+    const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
+    return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
   }
   return '';
+}
+
+// Flow connectors, drawn from the real positions of the boxes (and again when the width changes).
+// One row: straight arrows between neighbours, loops as arcs over the top, each at its own height with its label at the top.
+// If the row would wrap, the flow becomes one column: straight arrows down, loops routed down the right side.
+function drawFlowLines(map) {
+  const svg = map.querySelector('.tool-flow-lines'), nodes = [...map.querySelectorAll('.tool-step')];
+  if (!svg || !nodes.length) return;
+  const loops = JSON.parse(map.dataset.loops || '[]'), maxSpan = Math.max(0, ...loops.map(l => l.from - l.to));
+  const place = () => {
+    map.style.paddingTop = map.classList.contains('is-vertical') ? '6px' : `${loops.length ? 34 + maxSpan * 12 + loops.length * 4 : 6}px`;
+    map.style.paddingRight = map.classList.contains('is-vertical') && loops.length ? `${48 + loops.length * 22}px` : '0px';
+    const base = map.getBoundingClientRect();
+    return { base, box: nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; }) };
+  };
+  map.classList.remove('is-vertical');
+  let { base, box } = place();
+  if (box.some(b => Math.abs(b.y - box[0].y) > box[0].h / 2)) { map.classList.add('is-vertical'); ({ base, box } = place()); }
+  const vertical = map.classList.contains('is-vertical');
+  svg.setAttribute('width', base.width); svg.setAttribute('height', base.height); svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
+  const head = (x, y, dx, dy) => { const a = Math.atan2(dy, dx), l = 9; return `<path d="M${x - l * Math.cos(a - .5)} ${y - l * Math.sin(a - .5)} L${x} ${y} L${x - l * Math.cos(a + .5)} ${y - l * Math.sin(a + .5)}" class="tool-line"/>`; };
+  const label = (x, y, text, anchor, extra = '') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="tool-loop-label${extra}">${text}</text>`;
+  let out = '';
+  for (let i = 0; i < box.length - 1; i++) {
+    const a = box[i], b = box[i + 1];
+    if (!vertical) { const y = a.y + a.h / 2; out += `<path d="M${a.x + a.w + 3} ${y} H${b.x - 4}" class="tool-line"/>${head(b.x - 3, y, 1, 0)}`; }
+    else { const x = a.x + a.w / 2; out += `<path d="M${x} ${a.y + a.h + 3} V${b.y - 4}" class="tool-line"/>${head(x, b.y - 3, 0, 1)}`; }
+  }
+  loops.forEach((l, k) => {
+    const a = box[l.from - 1], b = box[l.to - 1]; if (!a || !b) return;
+    if (!vertical) {
+      const x1 = a.x + a.w / 2, x2 = b.x + b.w / 2, lift = 18 + (l.from - l.to) * 12 + k * 4, top = b.y - lift;
+      out += `<path d="M${x1} ${a.y - 3} C${x1} ${top} ${x2} ${top} ${x2} ${b.y - 5}" class="tool-line tool-loopline"/>${head(x2, b.y - 4, 0, 1)}`;
+      out += label((x1 + x2) / 2, 0.75 * top + 0.25 * (b.y - 5) - 6, `back to ${l.to}`, 'middle');
+    } else {
+      const right = Math.max(a.x + a.w, b.x + b.w), off = 34 + k * 22, ay = a.y + a.h / 2, by = b.y + b.h / 2;
+      out += `<path d="M${a.x + a.w + 3} ${ay} C${right + off} ${ay} ${right + off} ${by} ${b.x + b.w + 5} ${by}" class="tool-line tool-loopline"/>${head(b.x + b.w + 4, by, -1, 0)}`;
+      out += label(a.x + a.w - 12, a.y + a.h - 9, `back to ${l.to}`, 'end', ' in-node');
+    }
+  });
+  svg.innerHTML = out;
+}
+const flowObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => entries.forEach(e => drawFlowLines(e.target))) : null;
+function wireFlows(scope) {
+  scope.querySelectorAll('.tool-flowmap').forEach(map => { drawFlowLines(map); flowObserver?.observe(map); });
 }
 
 // The same result as plain Markdown, to paste into a chat or a document.
@@ -88,6 +152,7 @@ function toMarkdown(result) {
   lines.push(`**${slot.summary ?? result.summary}**`, '');
   if (view?.type === 'checklist') view.items.forEach(i => lines.push(`- [${{ done: 'x', doing: '~', blocked: '!', pending: ' ' }[i.status]}] ${i.label}`));
   else if (view?.type === 'pie') { lines.push('| Name | Value | Share |', '|---|---|---|'); view.slices.forEach(x => lines.push(`| ${x.label} | ${x.value} | ${x.percent}% |`)); }
+  else if (view?.type === 'journey') view.steps.forEach(st => { const note = (() => { try { return localStorage.getItem(`ek-tools:journey:${view.key}:${st.n}`) ?? ''; } catch { return ''; } })(); lines.push(`### ${st.n}. ${st.title} ${st.status === 'done' ? '(done)' : st.status === 'current' ? '(now)' : ''}`.trim(), ''); if (st.output) lines.push(`**Output:** ${st.output}`); if (st.guard) lines.push(`**Guard:** ${st.guard}`); if (note.trim()) lines.push('', `Notes: ${note.trim()}`); lines.push(''); });
   else if (view?.type === 'flow') view.steps.forEach((t, i) => lines.push(`${i + 1}. ${t}${view.loops.filter(l => l.from === i + 1).map(l => ` (back to step ${l.to})`).join('')}`));
   else result.matches.forEach((m, i) => lines.push(`${i + 1}. **${m.label}**: ${m.detail}`));
   if (slot.legend) lines.push('', `_${slot.legend}_`);
@@ -127,14 +192,19 @@ const SLOTS = [
 
 async function start(form) {
   const [{ run }, data] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json())]);
-  const id = `tool-${++uid}`, query = readAddress(), present = query.get('mode') === 'present';
-  document.documentElement.classList.toggle('sim-present', present);
+  const id = `tool-${++uid}`; let query = readAddress(), present = query.get('mode') === 'present';
+  const setPresent = on => { present = on; document.documentElement.classList.toggle('sim-present', on); };
+  setPresent(present);
   const field = input => {
     const preset = query.get(input.name) ?? '', fid = `${id}-${esc(input.name)}`;
     if (input.type === 'choices') {
       const picked = new Set(preset.split(',').filter(Boolean));
       const boxes = data[input.from].map(o => `<label class="tool-choice"><input type="checkbox" name="${esc(input.name)}" value="${esc(o.id)}"${picked.has(o.id) ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('');
       return `<fieldset class="tool-field"><legend>${esc(input.label)}</legend>${boxes}</fieldset>`;
+    }
+    if (input.type === 'select') {
+      const opts = Object.entries(data[input.from]).map(([key, v]) => `<option value="${esc(key)}"${preset === key ? ' selected' : ''}>${esc(v.title)}</option>`).join('');
+      return `<div class="tool-field"><label for="${fid}">${esc(input.label)}</label><select id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>(my own steps)</option>${opts}</select>${input.hint ? `<p class="tool-hint">${esc(input.hint)}</p>` : ''}</div>`;
     }
     const control = input.type === 'textarea'
       ? `<textarea id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 6}" aria-describedby="${fid}-hint">${esc(preset)}</textarea>`
@@ -148,7 +218,7 @@ async function start(form) {
   const btn = (attr, text, title) => `<button type="button" class="article-action" ${attr} title="${esc(title)}">${text}</button>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   form.innerHTML = `<div class="sim-controls">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons">${example}<button type="button" class="article-action" data-clear>Clear</button></p></div>`
-    + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-copy-present', 'Present', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><a class="sim-open" href="#" data-open-full hidden>Open the full tool ↗</a></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+    + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${btn('data-copy-present', 'Present link', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="article-action sim-edit-btn" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null;
   const read = () => Object.fromEntries(names.map(name => {
@@ -187,22 +257,56 @@ async function start(form) {
   };
   const update = () => {
     const input = read(); last = run(data, input);
+    flowObserver?.disconnect();
     out.innerHTML = draw(last);
+    wireFlows(out); restoreNotes();
     pre.textContent = JSON.stringify(last, null, 2);
     history.replaceState(null, '', link(input, present ? 'present' : ''));
-    form.querySelector('[data-open-full]').href = link(input);
+    form.querySelector('[data-edit]').hidden = !present;
+    form.querySelector('[data-present]').setAttribute('aria-pressed', String(present));
     copied.textContent = link(input).length > 1800 ? 'This link is very long; some apps may cut it off.' : '';
   };
   const say = (text) => { copied.textContent = text; setTimeout(update, 2500); };
   const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); say(done); } catch { say('Copy failed: your browser blocked the clipboard.'); } };
-  form.addEventListener('input', update); form.addEventListener('change', update); form.addEventListener('submit', e => e.preventDefault());
+  // Notes and the journey's own buttons handle themselves; every other input redraws the result.
+  const own = event => event.target.matches?.('[data-note], [data-jr]');
+  form.addEventListener('input', event => { if (!own(event)) update(); }); form.addEventListener('change', event => { if (!own(event)) update(); }); form.addEventListener('submit', e => e.preventDefault());
   form.querySelector('[data-copy-view]').addEventListener('click', () => copy(link(read()), 'Link copied.'));
   form.querySelector('[data-copy-present]').addEventListener('click', () => copy(link(read(), 'present'), 'Present link copied.'));
+  form.querySelector('[data-present]').addEventListener('click', () => { setPresent(true); update(); window.scrollTo(0, 0); });
+  form.querySelector('[data-edit]').addEventListener('click', () => { setPresent(false); update(); });
+  // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
+  window.addEventListener('hashchange', () => {
+    query = readAddress();
+    write(query); setPresent(query.get('mode') === 'present'); update();
+  });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
   form.querySelector('[data-png]').addEventListener('click', async () => { const figure = out.querySelector('.tool-figure'); if (!figure) return say('Nothing to save yet.'); const file = await figureImage(figure, form.querySelector('.sim-stage')); save(file); say(file.name === 'tool.png' ? 'Image saved.' : 'Saved as SVG (your browser blocked PNG).'); });
   form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); });
   form.querySelector('[data-example]')?.addEventListener('click', () => { write(new URLSearchParams(data.example_link)); update(); });
   form.querySelector('[data-clear]').addEventListener('click', () => { write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
+  // Guided journey: the buttons only change the "at" and "done" inputs, so the address always says where you are.
+  const numberList = text => String(text ?? '').split(/[,\s]+/).map(Number).filter(Number.isInteger);
+  const field2 = name => form.elements[name];
+  const setStep = n => { field2('at').value = String(n); };
+  out.addEventListener('click', event => {
+    const b = event.target.closest?.('[data-jr]'); if (!b || b.tagName === 'INPUT' || b.disabled || !last?.view || last.view.type !== 'journey') return;
+    const v = last.view, action = b.dataset.jr;
+    if (action === 'goto') setStep(Number(b.dataset.n));
+    else if (action === 'back') setStep(Math.max(1, v.at - 1));
+    else if (action === 'next') { setStep(Math.min(v.steps.length, v.at + 1)); if (v.at === v.steps.length) setStep(v.at); }
+    update(); out.querySelector('.jr-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  out.addEventListener('change', event => {
+    if (!event.target.matches?.('[data-jr="guard"]') || !last?.view) return;
+    const v = last.view, done = new Set(numberList(field2('done').value));
+    event.target.checked ? done.add(v.at) : done.delete(v.at);
+    field2('done').value = [...done].sort((a, b) => a - b).join(','); field2('at').value = String(v.at);
+    update();
+  });
+  // Notes are typed into the result: keep them per step in this browser, and do not redraw while typing.
+  out.addEventListener('input', event => { const t = event.target; if (t.matches?.('[data-note]')) { try { localStorage.setItem(`ek-tools:journey:${t.dataset.noteKey}`, t.value); } catch { /* storage blocked */ } } });
+  const restoreNotes = () => out.querySelectorAll('[data-note]').forEach(t => { try { t.value = localStorage.getItem(`ek-tools:journey:${t.dataset.noteKey}`) ?? ''; } catch { /* storage blocked */ } });
   // Pie: hovering or focusing a slice or a legend row lights up both and shows the detail.
   const lightUp = index => {
     const art = out.querySelector('.tool-pie'); if (!art) return;
@@ -221,7 +325,6 @@ async function start(form) {
   // With nothing in the address, start from the example so the stage is never empty on first open.
   if (data.example_link && !names.some(name => query.get(name))) write(new URLSearchParams(data.example_link));
   update(); form.hidden = false;
-  form.querySelector('[data-open-full]').hidden = !present;
 }
 for (const form of document.querySelectorAll('form[data-tool]')) start(form).catch(() => { form.innerHTML = '<p>The tool could not load. The text beside it has the same information.</p>'; form.hidden = false; });
 

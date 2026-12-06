@@ -1,0 +1,710 @@
+{
+ "tool": "journey",
+ "title": "Guided journey: one step at a time",
+ "inputs": [
+  {
+   "name": "preset",
+   "type": "select",
+   "from": "presets",
+   "label": "Journey",
+   "hint": "Pick a ready journey, or leave it empty and write your own steps below."
+  },
+  {
+   "name": "steps",
+   "type": "textarea",
+   "rows": 5,
+   "label": "Your own steps (optional)",
+   "hint": "One step per line: Title | Do | Output | Guard. Separate several things to do with ;"
+  },
+  {
+   "name": "at",
+   "type": "text",
+   "label": "Current step (number)",
+   "hint": "Which step you are on. Left empty, it is the first step not done."
+  },
+  {
+   "name": "done",
+   "type": "text",
+   "label": "Steps done (numbers, separated by commas)",
+   "hint": "For example: 1,2,3"
+  }
+ ],
+ "presets": {
+  "hld": {
+   "title": "High-Level Design",
+   "source": "https://qref.eknath.dev/skills/high-level-design/",
+   "steps": [
+    {
+     "title": "Frame",
+     "ask": "What exactly am I building, and for whom?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Write the goal as one sentence: when <trigger>, do <outcome>, for <whom>.",
+      "Say how you will know it works (the success measure) and what it will not do (non-goals)."
+     ],
+     "words": "",
+     "output": "the sentence, a success measure, three non-goals.",
+     "guard": "no trigger or no outcome means you do not have a design yet: ask."
+    },
+    {
+     "title": "Requirements",
+     "ask": "What must it do, and how fast, how big, how reliable?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Functional: what must happen, in what order.",
+      "Non-functional, each with a number or a marked assumption: volume, latency, freshness, reliability (may it miss an event? duplicate one?), cost, who operates it."
+     ],
+     "words": "",
+     "output": "a table of requirements with numbers, or \"unknown, assumed X\".",
+     "guard": "every non-functional line has a number or a written assumption. \"Fast\" and \"reliable\" are not requirements."
+    },
+    {
+     "title": "Constraints and reach",
+     "ask": "Can the parts really talk to each other?",
+     "why": "Many designs fail here. Two parts that look connected on a diagram cannot actually talk to each other, because of a firewall, a login rule or a limit. Finding that out late is expensive.",
+     "lead": "Probe the environment before you design on it.",
+     "do": [
+      "Who can call whom? Inbound and outbound, firewalls, a machine behind NAT.",
+      "Which authentication is allowed? Tokens, OAuth, org policy that may block an app or an API.",
+      "Limits: rate, quota, payload size, retention, platform restrictions.",
+      "What already exists that you must reuse, and where data is allowed to live."
+     ],
+     "words": "reach matrix: a table of who can call whom, and how.",
+     "output": "a reach matrix: caller, callee, possible (yes, no, unproven), how.",
+     "guard": "a design that needs a connection you have not proven is a guess. Prove it with the smallest real call, then continue. If it is impossible, redesign now."
+    },
+    {
+     "title": "Actors, triggers and data",
+     "ask": "Who and what is involved, and where does each piece of data live?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "List the actors and systems, and the trigger types: event pushed to you, a schedule, a person's click, polling.",
+      "For each piece of data: shape, size, sensitivity, and its source of truth."
+     ],
+     "words": "source of truth: the one place a piece of data is kept as the real copy.",
+     "output": "an actor list and a data table.",
+     "guard": "one source of truth per piece of data. Two copies mean a sync problem you must design for."
+    },
+    {
+     "title": "Capacity",
+     "ask": "How much will it have to handle?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Estimate events per day, the peak rate, payload size and retention.",
+      "Derive: sustained and peak per second, storage over the retention period.",
+      "Compare to the limits from step 2."
+     ],
+     "words": "",
+     "output": "the numbers and the comparison.",
+     "guard": "peak above a quota means you need a queue, batching or a different path: back to step 5."
+    },
+    {
+     "title": "Options and shape",
+     "ask": "What are the different ways to build it?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Draw the flow: trigger, intake, (queue), processing, storage, notification.",
+      "Choose an integration style for each edge (see Integration Styles).",
+      "List two or three candidate designs. The simplest option always counts: reuse an existing feature, or no new service at all."
+     ],
+     "words": "backpressure: telling a fast sender to slow down when the receiver cannot keep up. dead-letter queue: a holding place for messages that keep failing, so they do not block the rest.",
+     "output": "a diagram and the candidates.",
+     "guard": "if the simplest option is missing, add it. If an existing tool already does this, say why you would still build."
+    },
+    {
+     "title": "State and contracts",
+     "ask": "What does each message look like, and what happens if it is sent twice?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Define the states and the transitions (a small state machine).",
+      "Define identifiers and the idempotency key for every message.",
+      "Write each interface: request and response shape, where authentication goes, versioning."
+     ],
+     "words": "idempotent: doing it twice has the same effect as doing it once, so a retry is safe. idempotency key: an id sent with each message, so the receiver can recognise a repeat.",
+     "output": "a state table and the contracts.",
+     "guard": "every message has an id that makes a retry safe. If a retry could do harm, the design is not finished."
+    },
+    {
+     "title": "Failure modes",
+     "ask": "What can go wrong, and what happens then?",
+     "why": "The other common failure: nobody planned for what happens when a part is down, slow, or sends the same message twice. These are normal events, not rare ones.",
+     "lead": "Walk every edge of the diagram and ask: down, slow, duplicate, out of order, partial, poisoned input, quota hit.",
+     "do": [
+      "Decide: timeout, retry with backoff, dedupe, dead-letter, manual recovery.",
+      "Decide how you would know."
+     ],
+     "words": "",
+     "output": "a failure table: what breaks, what happens, how you see it, who acts.",
+     "guard": "no edge without a timeout and an owner for its failure."
+    },
+    {
+     "title": "Security and privacy",
+     "ask": "Who can get in, and where do the secrets live?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Least privilege for every credential. Where each secret lives, and how to rotate it.",
+      "Input from outside is data, never instructions. Validate it, and never let it choose what code or command runs.",
+      "Audit trail, and retention or deletion for sensitive data."
+     ],
+     "words": "",
+     "output": "a secret inventory (secret, where it lives, who can read it) and a short checklist.",
+     "guard": "a secret in more places than you can list is a rotation incident waiting to happen."
+    },
+    {
+     "title": "Operate",
+     "ask": "How will I know it works, and how do I fix it?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Logs carrying the message id, a metric that shows it is working, an alert that shows it is not.",
+      "Test path: dry run or sandbox. Rollout and rollback. Cost. Who gets the alert, and a runbook line."
+     ],
+     "words": "",
+     "output": "an operations table.",
+     "guard": "if you cannot tell it is broken, it is broken."
+    },
+    {
+     "title": "Decide and record",
+     "ask": "Which option do I pick, and why?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Compare the candidates: fit to the requirements, complexity, cost, risk, how reversible.",
+      "Pick one. Write what you decided, the assumptions it rests on, what you deferred, and what would make you change your mind.",
+      "Build a walking skeleton first: the thinnest end-to-end slice, then inject failures from step 7."
+     ],
+     "words": "walking skeleton: the thinnest version that works from end to end, built first.",
+     "output": "a decision record and the first slice.",
+     "guard": "no decision without stating what would reverse it."
+    }
+   ]
+  },
+  "problem-solving": {
+   "title": "Problem Solving",
+   "source": "https://qref.eknath.dev/skills/problem-solving/",
+   "steps": [
+    {
+     "title": "Frame",
+     "ask": "What am I really being asked?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Restate the problem in one sentence: what is asked, for whom, why.",
+      "Separate the ask from the real goal. Define what \"done\" means."
+     ],
+     "words": "",
+     "output": "one-sentence restatement and the success criteria.",
+     "guard": "cannot restate it in one sentence, so ask or clarify. Do not continue."
+    },
+    {
+     "title": "Understand: promises and limits",
+     "ask": "What goes in, what comes out, and what are the limits?",
+     "why": "Most wrong answers come from solving a slightly different problem than the one that was asked.",
+     "lead": "",
+     "do": [
+      "Write the contract: inputs and outputs with types.",
+      "List the limits: size of n, value ranges, time and memory budget.",
+      "List the promises: sorted? unique? non-empty? valid? non-negative?",
+      "Work two or three examples by hand, including the smallest and a tricky one.",
+      "Anything ambiguous that could change the answer becomes a question or a written assumption."
+     ],
+     "words": "",
+     "output": "contract, limits and promises, assumptions.",
+     "guard": "never pick an interpretation silently. Ask, or state the assumption in the answer."
+    },
+    {
+     "title": "Classify and set the target",
+     "ask": "What kind of problem is it, and how fast must the answer be?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Name the type: search, count, optimise, construct, decide, order, schedule, path, string, tree or graph.",
+      "Derive the complexity you need from the limits (use the table below)."
+     ],
+     "words": "",
+     "output": "type and a target such as O(n log n).",
+     "guard": "no target means no way to know when you are done."
+    },
+    {
+     "title": "Brute force first",
+     "ask": "What is the simplest answer, even if it is slow?",
+     "why": "If you cannot write the slow version, you do not understand the problem yet. It also gives you something to test the fast version against.",
+     "lead": "",
+     "do": [
+      "Write the simplest correct approach, even if exponential.",
+      "State its complexity and find the bottleneck: which work is repeated or wasted?"
+     ],
+     "words": "bottleneck: the part of the work that takes most of the time.",
+     "output": "brute force in three lines, its complexity, the bottleneck.",
+     "guard": "cannot write a correct brute force means you do not understand the problem yet: back to step 1."
+    },
+    {
+     "title": "Find the lever",
+     "ask": "What would make it faster?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Ask what removes the bottleneck (use the table below).",
+      "Prefer the lever that matches a property of the input: order, repetition, monotonicity, structure."
+     ],
+     "words": "lever: the idea that removes the bottleneck, such as a hash map, sorting, or a smarter order. monotone: once true, it stays true as the value grows, so you can binary search it.",
+     "output": "two or three candidate levers, with the reason each could work.",
+     "guard": "stuck for ten minutes: use a recovery move (see When Stuck), not more staring."
+    },
+    {
+     "title": "Design",
+     "ask": "What is the exact plan?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Pick one lever. Write the state, the invariant, the transitions or steps, and the base cases.",
+      "Write pseudocode and its complexity."
+     ],
+     "words": "invariant: a fact that stays true at every step of a loop. Your proof leans on it.",
+     "output": "pseudocode, invariant, complexity compared with the target.",
+     "guard": "complexity above the target: back to step 4."
+    },
+    {
+     "title": "Prove",
+     "ask": "Why is it correct?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Say why it is correct: the invariant holds, it terminates, the exchange argument or induction works.",
+      "Try to break it with adversarial inputs: duplicates, extremes, the worst case for your lever."
+     ],
+     "words": "exchange argument: showing that a greedy choice can replace any other choice without making the answer worse.",
+     "output": "a three-line argument and the cases you tried to break it with.",
+     "guard": "\"looks right\" is not a proof. Mark any gap in the argument as a gap."
+    },
+    {
+     "title": "Implement",
+     "ask": "How do I write it?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Smallest steps, one function per idea, names taken from the design.",
+      "No optimisation the target does not need."
+     ],
+     "words": "",
+     "output": "the code.",
+     "guard": "code and pseudocode diverge: fix the design first, then the code."
+    },
+    {
+     "title": "Verify",
+     "ask": "Does it hold up when I try to break it?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Run the examples, then the edge cases (see the checklist).",
+      "Cross-check against the brute force on many small random inputs.",
+      "Measure at maximum size when the target is tight."
+     ],
+     "words": "",
+     "output": "the list of tests, with results.",
+     "guard": "an untested edge is an unknown. Never say \"it works\" without running it; say what ran and what did not."
+    },
+    {
+     "title": "Compare and reflect",
+     "ask": "How does it compare with the other options?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Compare at least two approaches (the brute force counts): time, space, simplicity, risk.",
+      "State when the chosen one breaks and what changes if the limits change.",
+      "Note follow-up questions the interviewer, reviewer or future you will ask."
+     ],
+     "words": "",
+     "output": "a pros and cons table and a \"breaks when\" line.",
+     "guard": "a single approach with no comparison is a guess, not a decision."
+    }
+   ]
+  },
+  "technical-writing": {
+   "title": "Writing a Technical Article",
+   "source": "https://qref.eknath.dev/skills/technical-writing/",
+   "steps": [
+    {
+     "title": "Reader and goal",
+     "ask": "Who is this for, and what can they do afterwards?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Name the reader: what they already know, what they want to do, and how they arrive (a search, a link, a colleague).",
+      "Write one sentence: \"After reading, the reader can ___.\"",
+      "Write what they will not need."
+     ],
+     "words": "",
+     "output": "a three-line reader profile and the \"after reading\" sentence.",
+     "guard": "the blank must hold something the reader can do, such as \"post a message from a script\". \"Understand\" is not something you can check. If you cannot fill the blank, ask who it is for or narrow the topic."
+    },
+    {
+     "title": "Page type",
+     "ask": "Is this page for learning, doing, looking up or understanding?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Pick one main type: tutorial, how-to, reference or explanation.",
+      "Other types can appear as short supporting parts, but the page has one job."
+     ],
+     "words": "Diátaxis: a widely used way to sort documentation into four types (see Page Types).",
+     "output": "the type, and one line saying why.",
+     "guard": "if you cannot choose one main type, split the article into two, or give each type its own clearly named section."
+    },
+    {
+     "title": "Gather and verify",
+     "ask": "What do I know is true, and how do I know?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Do the task yourself and keep notes: the steps that worked, the mistakes, what you had to look up.",
+      "Find a primary source for each fact.",
+      "Run every command and example you plan to show.",
+      "Write down what you could not verify."
+     ],
+     "words": "primary source: the original place a fact comes from, such as the official documentation or the code, not a post about it.",
+     "output": "a source list, and two short lists: verified and not verified.",
+     "guard": "no claim goes in without a source or a run. If you cannot verify it, say so in the text. Facts that conflict: trust the primary source, and note the date."
+    },
+    {
+     "title": "Order",
+     "ask": "In what order will the reader meet each idea?",
+     "why": "Readers read in order. Anything used before it is explained makes them stop, scroll back or give up. You know the topic, so you will not feel this yourself.",
+     "lead": "",
+     "do": [
+      "List every idea, term and step the article will use.",
+      "For each one, find the place where the reader first meets it.",
+      "Reorder until nothing is used before it is introduced.",
+      "Name each heading by what the reader does (\"Install the tool\"), not by what the page contains (\"Components overview\")."
+     ],
+     "words": "forward reference: mentioning something before the reader has been told what it is.",
+     "output": "an outline where each section lists what it needs and what it introduces.",
+     "guard": "no section names a term, a step number or another section the reader has not met yet. If one does, move it or define it there."
+    },
+    {
+     "title": "Opening",
+     "ask": "Can a stranger say what this is for after one screen?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "In the first paragraph, say what the article is and what the reader ends up with.",
+      "Say when to use it, and when to use a different article instead.",
+      "List what the reader needs before they begin.",
+      "If steps follow, say what a step looks like before you show the steps."
+     ],
+     "words": "",
+     "output": "an opening of about 100 words, and a short \"Before you begin\" list.",
+     "guard": "a stranger can say what the article is for after the first screen. If not, rewrite the first paragraph before anything else."
+    },
+    {
+     "title": "Body",
+     "ask": "Is every list, table and word introduced before it is used?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Put one sentence before every list, table, diagram and code block, saying what it is and why it is there.",
+      "Define a word where it first appears. Use the same word for the same thing from then on.",
+      "Start each instruction with a verb. One action per step. Say what the reader should see afterwards.",
+      "Put a warning or a reason next to the thing it is about, not far away."
+     ],
+     "words": "lead-in sentence: the sentence before a list, table or code block that says what it is.",
+     "output": "the draft.",
+     "guard": "every list, table, diagram and code block has its lead-in sentence, and no term is unexplained. If one is, go back to step 3 to find where it should first appear."
+    },
+    {
+     "title": "Example and checks",
+     "ask": "Can the reader see it work?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Add one complete worked example that follows the article's own steps.",
+      "Show the result the reader should see after each important step.",
+      "Add the most likely errors and how to fix each one."
+     ],
+     "words": "",
+     "output": "the example, the expected results, and a short troubleshooting list.",
+     "guard": "a newcomer could repeat the example without help. If a step in it is missing, add it."
+    },
+    {
+     "title": "Ease for agents",
+     "ask": "Could an AI agent read only this file and do the task?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Make the opening say what the article is for and when to use it, in plain words an agent can match to a request.",
+      "Keep headings descriptive and steps in order. Put commands in code blocks, with placeholders instead of real secrets.",
+      "Give the exact names, versions and limits an agent could not guess.",
+      "Keep the Markdown available at a stable address, and keep text versions of diagrams."
+     ],
+     "words": "",
+     "output": "the result of the checklist below, with any fixes.",
+     "guard": "an agent that reads only this file would not have to guess. Test it: ask an agent to follow the article cold, and note every place it guesses."
+    },
+    {
+     "title": "Connections",
+     "ask": "Where does this fit among the other articles?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Link to what the reader should have read first, and what to read next.",
+      "Link to related articles: yours, from the same site, and other people's.",
+      "Link to the primary sources behind your facts.",
+      "Add a link to the new article from the older ones that should point to it."
+     ],
+     "words": "",
+     "output": "a list of links, each with a short reason, and the older articles you updated.",
+     "guard": "every link says why you would follow it. A list of links with no reasons is clutter: add a reason or remove it."
+    },
+    {
+     "title": "Verify",
+     "ask": "Did I run it, open it and check it?",
+     "why": "",
+     "lead": "",
+     "do": [
+      "Run every command and snippet.",
+      "Open every link.",
+      "View the article the way a reader will, in the real site or tool.",
+      "Write down what you could not check."
+     ],
+     "words": "",
+     "output": "a checklist of what was run and what was not.",
+     "guard": "anything not run is marked as not run, in the article or in your hand-over. Never say \"it works\" about something you did not run."
+    },
+    {
+     "title": "Stranger pass",
+     "ask": "Where would a newcomer get lost?",
+     "why": "You know the topic, so you cannot feel where a newcomer gets lost. A deliberate pass is the only reliable way to find it.",
+     "lead": "",
+     "do": [
+      "Read the article from the top, in the order a reader meets it.",
+      "At every junction, ask what you must know here that you have not been told.",
+      "Write each junction down and fix it. Then read again from the start.",
+      "Show it to one real reader, and note where they slow down or ask a question."
+     ],
+     "words": "junction: a place where the reader moves to something new: a new section, list, table, diagram or step.",
+     "output": "a junction list with a fix for each, and the notes from one real reader.",
+     "guard": "a junction that needs something not yet introduced goes back to step 3. A missing lead-in or definition goes back to step 5."
+    }
+   ]
+  }
+ },
+ "example_link": "?preset=hld&at=3&done=1,2",
+ "examples": [
+  {
+   "input": {
+    "preset": "hld"
+   },
+   "ids": [
+    "Frame",
+    "Requirements",
+    "Constraints and reach",
+    "Actors, triggers and data",
+    "Capacity",
+    "Options and shape",
+    "State and contracts",
+    "Failure modes",
+    "Security and privacy",
+    "Operate",
+    "Decide and record"
+   ]
+  },
+  {
+   "input": {
+    "preset": "hld",
+    "at": "3",
+    "done": "1,2"
+   },
+   "ids": [
+    "Frame",
+    "Requirements",
+    "Constraints and reach",
+    "Actors, triggers and data",
+    "Capacity",
+    "Options and shape",
+    "State and contracts",
+    "Failure modes",
+    "Security and privacy",
+    "Operate",
+    "Decide and record"
+   ],
+   "summary": "Step 3 of 11: Constraints and reach (2 done, 18%)"
+  },
+  {
+   "input": {
+    "preset": "problem-solving"
+   },
+   "ids": [
+    "Frame",
+    "Understand: promises and limits",
+    "Classify and set the target",
+    "Brute force first",
+    "Find the lever",
+    "Design",
+    "Prove",
+    "Implement",
+    "Verify",
+    "Compare and reflect"
+   ]
+  },
+  {
+   "input": {
+    "preset": "technical-writing",
+    "done": "1,2,3,4"
+   },
+   "ids": [
+    "Reader and goal",
+    "Page type",
+    "Gather and verify",
+    "Order",
+    "Opening",
+    "Body",
+    "Example and checks",
+    "Ease for agents",
+    "Connections",
+    "Verify",
+    "Stranger pass"
+   ],
+   "summary": "Step 5 of 11: Opening (4 done, 36%)"
+  },
+  {
+   "input": {
+    "steps": "Plan | Write the goal; List the risks | A one-page plan | The goal fits one sentence\nBuild | Make it work | Working code | Tests pass\nShip"
+   },
+   "ids": [
+    "Plan",
+    "Build",
+    "Ship"
+   ],
+   "details": [
+    "current",
+    "todo",
+    "todo"
+   ]
+  },
+  {
+   "input": {
+    "steps": "A | x\nB | y",
+    "at": "2",
+    "done": "1"
+   },
+   "ids": [
+    "A",
+    "B"
+   ],
+   "details": [
+    "done",
+    "current"
+   ]
+  },
+  {
+   "input": {
+    "preset": "hld",
+    "at": "99"
+   },
+   "ids": [
+    "Frame",
+    "Requirements",
+    "Constraints and reach",
+    "Actors, triggers and data",
+    "Capacity",
+    "Options and shape",
+    "State and contracts",
+    "Failure modes",
+    "Security and privacy",
+    "Operate",
+    "Decide and record"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "preset": "hld",
+    "done": "1,1,x,99"
+   },
+   "ids": [
+    "Frame",
+    "Requirements",
+    "Constraints and reach",
+    "Actors, triggers and data",
+    "Capacity",
+    "Options and shape",
+    "State and contracts",
+    "Failure modes",
+    "Security and privacy",
+    "Operate",
+    "Decide and record"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "preset": "hld",
+    "done": "1,2,3,4,5,6,7,8,9,10,11"
+   },
+   "ids": [
+    "Frame",
+    "Requirements",
+    "Constraints and reach",
+    "Actors, triggers and data",
+    "Capacity",
+    "Options and shape",
+    "State and contracts",
+    "Failure modes",
+    "Security and privacy",
+    "Operate",
+    "Decide and record"
+   ],
+   "summary": "All 11 steps done (100%)"
+  },
+  {
+   "input": {
+    "preset": "nope"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "steps": "|||"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "preset": "hld",
+    "title": "My HLD",
+    "legend": "Orange is the current step."
+   },
+   "ids": [
+    "Frame",
+    "Requirements",
+    "Constraints and reach",
+    "Actors, triggers and data",
+    "Capacity",
+    "Options and shape",
+    "State and contracts",
+    "Failure modes",
+    "Security and privacy",
+    "Operate",
+    "Decide and record"
+   ],
+   "slots": {
+    "title": "My HLD",
+    "legend": "Orange is the current step."
+   }
+  }
+ ]
+}
