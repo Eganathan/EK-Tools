@@ -37,7 +37,7 @@ Node:
 
 Limits enforced by the page: max 120,000 chars in `#z=`, max 200 KB inflated, max 30,000 chars per parameter.
 
-## Combine several tools into one page (the report)
+## Combine several tools into one page (Report Canvas, tool id `report`)
 
 To build something unique for a user, write one Markdown message and put tools inside it. The result is one page and one link: a status update with a checklist, a chart and a diagram, in the order you choose. Use a single tool when you only need one thing; use the report when the whole message is the point.
 

@@ -1,5 +1,5 @@
 ---
-title: "Report"
+title: "Report Canvas"
 description: "A message as a page: Markdown with checklists, charts, tables and the other tools inside it."
 tool: report
 category: Guides and reports
@@ -17,7 +17,7 @@ The page is filled in from its address, so a person or an AI model can build the
 
 ## Combine several tools into one page
 
-The report is the one place where the tools work together. A person, or an AI model, writes one Markdown message and puts any of the tools inside it. The result is a single page and a single link, so a status update can hold a checklist, a chart and a diagram together, in an order you choose. Nothing is installed and no account is needed.
+Report Canvas is the one place where the tools work together. A person, or an AI model, writes one Markdown message and puts any of the tools inside it. The result is a single page and a single link, so a status update can hold a checklist, a chart and a diagram together, in an order you choose. Nothing is installed and no account is needed.
 
 **The steps for a model:**
 
@@ -59,7 +59,7 @@ API -> DB: SQL
 > Blocked item: the load-test environment. Owner: Sam.
 `````
 
-Use a tool by itself when you only need one thing: its own page has an editor. Use the report when the point is the whole message.
+Use a tool by itself when you only need one thing: its own page has an editor. Use Report Canvas when the point is the whole message.
 
 ## Writing a report
 

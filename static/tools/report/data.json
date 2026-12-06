@@ -1,6 +1,6 @@
 {
  "tool": "report",
- "title": "Report",
+ "title": "Report Canvas",
  "primary": "report",
  "embeds": {
   "checklist": "items",
