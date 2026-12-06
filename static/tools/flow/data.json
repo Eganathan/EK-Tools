@@ -1,0 +1,180 @@
+{
+  "tool": "flow",
+  "title": "Flow: steps in order",
+  "inputs": [
+    {
+      "name": "steps",
+      "type": "textarea",
+      "label": "Steps in order: one per line, or separated by commas or arrows",
+      "hint": "For example: Plan -> Build -> Test -> Ship"
+    },
+    {
+      "name": "loop",
+      "type": "text",
+      "label": "Loops back (optional): from step number to step number",
+      "hint": "For example: 3>2 sends step 3 back to step 2. Separate several with commas: 3>2, 5>1."
+    }
+  ],
+  "example_link": "?title=Release+flow&steps=Plan+-%3E+Build+-%3E+Test+-%3E+Ship&loop=3%3E2",
+  "examples": [
+    {
+      "input": {
+        "steps": "Plan -> Build -> Test"
+      },
+      "ids": [
+        "Plan",
+        "Build",
+        "Test"
+      ]
+    },
+    {
+      "input": {
+        "steps": "Plan → Build"
+      },
+      "ids": [
+        "Plan",
+        "Build"
+      ]
+    },
+    {
+      "input": {
+        "steps": "1. Plan\n2. Build, then test\n3. Ship"
+      },
+      "ids": [
+        "Plan",
+        "Build, then test",
+        "Ship"
+      ]
+    },
+    {
+      "input": {
+        "steps": "A, B, C, D, E",
+        "loop": "3>2, 5>1"
+      },
+      "ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    {
+      "input": {
+        "steps": "A, B, C",
+        "loop": "3>2, 3>1"
+      },
+      "ids": [
+        "A",
+        "B",
+        "C"
+      ],
+      "notes": 1
+    },
+    {
+      "input": {
+        "steps": "A, B",
+        "loop": "5>1"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "A, B",
+        "loop": "1>2"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "A, B",
+        "loop": "x"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "A"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29,s30"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "Plan, Build, Test, Ship"
+      },
+      "ids": [
+        "Plan",
+        "Build",
+        "Test",
+        "Ship"
+      ]
+    },
+    {
+      "input": {
+        "steps": "A, B, C",
+        "loop": "3>2"
+      },
+      "ids": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "input": {
+        "steps": "A, B",
+        "loop": "5>1"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "A"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {},
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "steps": "A, B",
+        "title": "Release",
+        "description": "How a change ships"
+      },
+      "ids": [
+        "A",
+        "B"
+      ],
+      "slots": {
+        "title": "Release",
+        "description": "How a change ships"
+      }
+    },
+    {
+      "input": {
+        "steps": "A, B"
+      },
+      "ids": [
+        "A",
+        "B"
+      ],
+      "slots": {}
+    }
+  ]
+}

@@ -3,7 +3,9 @@
 {{- range where .Site.RegularPages "Section" "tools" -}}
   {{- $page := . -}}
   {{- with .Params.tool -}}
-    {{- $tools = $tools | append (dict "id" . "title" $page.Title "page" $page.Permalink "logic" (printf "/tools/%s/logic.mjs" . | absURL) "data" (printf "/tools/%s/data.json" . | absURL) "run" (printf "node cli.mjs %s '<input JSON>'" .)) -}}
+    {{- $d := readFile (printf "static/tools/%s/data.json" .) | transform.Unmarshal -}}
+    {{- $names := slice -}}{{- range $d.inputs -}}{{- $names = $names | append .name -}}{{- end -}}
+    {{- $tools = $tools | append (dict "id" . "params" $names "optional_text" (slice "title" "description" "summary" "legend" "note") "example_link" (printf "/tools/%s/%s" . ($d.example_link | default "") | absURL) "title" $page.Title "page" $page.Permalink "logic" (printf "/tools/%s/logic.mjs" . | absURL) "data" (printf "/tools/%s/data.json" . | absURL) "run" (printf "node cli.mjs %s '<input JSON>'" .)) -}}
   {{- end -}}
 {{- end -}}
 {{- dict "contract" "run(data, input) returns { ok, input, summary, matches: [{ id, label, detail }] }" "tools" $tools | jsonify (dict "indent" "  ") -}}

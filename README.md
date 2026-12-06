@@ -5,12 +5,25 @@ Small tools that go with the articles on the other Eknath sites. A Hugo site tha
 ## A tool is three files
 
 ```
-static/tools/<id>/data.json    the data, the form inputs, and examples with their expected matches
-static/tools/<id>/logic.mjs    export function run(data, input) -> { ok, input, summary, matches: [{ id, label, detail }] }
-content/tools/<id>.md          the article: what it is for, the form ({{< tool "<id>" >}}), the same data as a plain table, and a section for agents
+static/tools/<id>/data.json    the data, the inputs, an example link, and examples with their expected results
+static/tools/<id>/logic.mjs    export function run(data, input) -> the result below; one file, no imports
+content/tools/<id>.md          the article: what it is for, the form ({{< tool "<id>" >}}), how to link, a section for agents
 ```
 
-The logic is a pure function, so a browser, Node and an agent get the same answer. The form is built by `themes/tools/static/js/app.js` from `data.inputs` (types: `number` or `text` as one box, `choices` as checkboxes read from a list in the data).
+The logic is a pure function, so a browser, Node and an agent get the same answer.
+
+```
+{ ok, input, summary, matches: [{ id, label, detail }],
+  notes: [ ... ],            // what the tool adjusted: duplicates merged, long items shortened, zero values dropped
+  slots: { title, description, summary, legend, note },   // only the filled ones
+  view:  { type: 'checklist' | 'pie' | 'flow', ... } }     // what the page draws; omitted for plain lists
+```
+
+- **Optional text slots** (`title`, `description`, `summary`, `legend`, `note`) work on every tool. An empty slot is left out of the result and draws nothing on the page: no blank heading, no gap.
+- **Input is forgiving**: pasted Markdown task lists, one item per line or comma separated, quotes around items with commas, arrows between steps, `1,000` and `40%` in numbers, same name in a different case, long and repeated items. Unusable input gives `ok: false` and a `summary` that says what to fix, never an exception.
+- **Link-driven**: every input and slot can be set from the address (`?name=value`), and the page keeps the address in step with what you type. A model builds the link and the person opens it.
+- Input types in `data.json`: `number` and `text` (one line), `textarea` (many lines), `choices` (checkboxes read from a list in the data).
+- Text from a link is always shown as plain text; markup in it is never run.
 
 ## Run and check
 

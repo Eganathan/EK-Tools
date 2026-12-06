@@ -34,6 +34,24 @@ This is the same data the tool uses. If the tool does not load, read your answer
 | up to 10^8 | `O(n)`: one simple pass, nothing heavier |
 | more than 10^8 | `O(log n)` or `O(1)`, usually a formula or a binary search |
 
+## Link to a filled-in view
+
+The page is filled in from its address, so a model can build the link and you only have to open it: [`/tools/running-time/?n=100000`](/tools/running-time/?n=100000). `n` is the largest value n can have.
+
+### Optional text
+
+Every tool also accepts five optional text parameters. Leave any of them out and nothing is drawn for it, so there is no empty heading or gap.
+
+| Parameter | What it is |
+|---|---|
+| `title` | A heading above the result. |
+| `description` | One or two sentences on what the result shows. |
+| `summary` | A headline for people. Left out, the tool writes its own. |
+| `legend` | How to read it, for example "Blue is done". |
+| `note` | A footnote: a source, a date or a caveat. |
+
+Text is cut to a sensible length (100 to 300 characters) and shown as plain text, so markup in it is never run.
+
 ## For agents
 
 Run it from the repository, with no browser:

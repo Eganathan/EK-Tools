@@ -6,7 +6,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 const base = path.join(path.dirname(fileURLToPath(import.meta.url)), '../static/tools');
-const names = (await readdir(base, { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
+const names = (await readdir(base, { withFileTypes: true })).filter(d => d.isDirectory() && !d.name.startsWith('_')).map(d => d.name);
 test('there is at least one tool', () => assert.ok(names.length > 0));
 for (const name of names) {
   const data = JSON.parse(await readFile(path.join(base, name, 'data.json'), 'utf8'));
@@ -21,6 +21,9 @@ for (const name of names) {
       assert.equal(r.ok, ex.ok ?? true);
       assert.deepEqual(r.matches.map(m => m.id), ex.ids);
       assert.equal(typeof r.summary, 'string');
+      if (r.ok) assert.equal(typeof r.slots, 'object', 'an ok result has a slots object');
+      if (ex.slots !== undefined) assert.deepEqual(r.slots, ex.slots);
+      if (ex.notes !== undefined) assert.ok((r.notes ?? []).length >= ex.notes, `expected at least ${ex.notes} note(s), got ${JSON.stringify(r.notes)}`);
       for (const m of r.matches) assert.ok(m.id && m.label && m.detail);
     });
   }

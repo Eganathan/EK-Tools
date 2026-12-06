@@ -1,0 +1,180 @@
+{
+  "tool": "pie-chart",
+  "title": "Pie chart from a few numbers",
+  "inputs": [
+    {
+      "name": "data",
+      "type": "textarea",
+      "label": "Values: one name=number per line, or separated by commas",
+      "hint": "For example: Done=5, Pending=3, Blocked=1. Percent signs and spaces are fine. Write 1000, or use one value per line, for thousands."
+    }
+  ],
+  "example_link": "?title=Todos+by+state&data=Done%3D5%0APending%3D3%0ABlocked%3D1",
+  "examples": [
+    {
+      "input": {
+        "data": "Open=2, open=3, OPEN=1"
+      },
+      "ids": [
+        "Open"
+      ],
+      "notes": 1
+    },
+    {
+      "input": {
+        "data": "Done: 5\nPending: 3"
+      },
+      "ids": [
+        "Done",
+        "Pending"
+      ]
+    },
+    {
+      "input": {
+        "data": "Q1: sales=40%, Q2: sales=60%"
+      },
+      "ids": [
+        "Q1: sales",
+        "Q2: sales"
+      ]
+    },
+    {
+      "input": {
+        "data": "A=1,000, B=500"
+      },
+      "ids": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "input": {
+        "data": "A=1,B=2,A=3"
+      },
+      "ids": [
+        "A",
+        "B"
+      ],
+      "notes": 1
+    },
+    {
+      "input": {
+        "data": "A=0,B=2"
+      },
+      "ids": [
+        "B"
+      ],
+      "notes": 1
+    },
+    {
+      "input": {
+        "data": "A=-1,B=2"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "data": "A"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "data": "A=1e30"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "data": "A=0"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "data": "A=1,B=1,C=1,D=1,E=1,F=1,G=1,H=1,I=1,J=1,K=1,L=1,M=1,N=1"
+      },
+      "ids": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "Other (3)"
+      ],
+      "notes": 1
+    },
+    {
+      "input": {
+        "data": "Done=5, Pending=3, Blocked=1"
+      },
+      "ids": [
+        "Done",
+        "Pending",
+        "Blocked"
+      ]
+    },
+    {
+      "input": {
+        "data": "A=1,B=1"
+      },
+      "ids": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "input": {
+        "data": "A=0,B=2"
+      },
+      "ids": [
+        "B"
+      ]
+    },
+    {
+      "input": {
+        "data": "A=x"
+      },
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {},
+      "ids": [],
+      "ok": false
+    },
+    {
+      "input": {
+        "data": "A=1",
+        "title": "Todos",
+        "legend": "Share of all todos"
+      },
+      "ids": [
+        "A"
+      ],
+      "slots": {
+        "title": "Todos",
+        "legend": "Share of all todos"
+      }
+    },
+    {
+      "input": {
+        "data": "A=1"
+      },
+      "ids": [
+        "A"
+      ],
+      "slots": {}
+    }
+  ]
+}
