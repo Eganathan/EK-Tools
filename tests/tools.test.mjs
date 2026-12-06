@@ -22,6 +22,8 @@ for (const name of names) {
       assert.deepEqual(r.matches.map(m => m.id), ex.ids);
       assert.equal(typeof r.summary, 'string');
       if (r.ok) assert.equal(typeof r.slots, 'object', 'an ok result has a slots object');
+      if (ex.details !== undefined) assert.deepEqual(r.matches.map(m => m.detail), ex.details);
+      if (ex.summary !== undefined) assert.equal(r.summary, ex.summary);
       if (ex.slots !== undefined) assert.deepEqual(r.slots, ex.slots);
       if (ex.notes !== undefined) assert.ok((r.notes ?? []).length >= ex.notes, `expected at least ${ex.notes} note(s), got ${JSON.stringify(r.notes)}`);
       for (const m of r.matches) assert.ok(m.id && m.label && m.detail);

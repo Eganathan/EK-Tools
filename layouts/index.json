@@ -1,11 +1,19 @@
 {{- /* Registry for agents: every tool, where its page, logic and data live, and how to run it. */ -}}
 {{- $tools := slice -}}
+{{- $slots := dict "title" 100 "description" 300 "summary" 200 "legend" 200 "note" 300 -}}
 {{- range where .Site.RegularPages "Section" "tools" -}}
   {{- $page := . -}}
   {{- with .Params.tool -}}
     {{- $d := readFile (printf "static/tools/%s/data.json" .) | transform.Unmarshal -}}
-    {{- $names := slice -}}{{- range $d.inputs -}}{{- $names = $names | append .name -}}{{- end -}}
-    {{- $tools = $tools | append (dict "id" . "params" $names "optional_text" (slice "title" "description" "summary" "legend" "note") "example_link" (printf "/tools/%s/%s" . ($d.example_link | default "") | absURL) "title" $page.Title "page" $page.Permalink "logic" (printf "/tools/%s/logic.mjs" . | absURL) "data" (printf "/tools/%s/data.json" . | absURL) "run" (printf "node cli.mjs %s '<input JSON>'" .)) -}}
+    {{- $names := slice -}}{{- $props := dict -}}
+    {{- range $d.inputs -}}
+      {{- $names = $names | append .name -}}
+      {{- $props = merge $props (dict .name (dict "type" (cond (eq .type "choices") "array" "string") "description" .label)) -}}
+    {{- end -}}
+    {{- range $k, $max := $slots -}}{{- $props = merge $props (dict $k (dict "type" "string" "maxLength" $max "description" "Optional text. Left out, nothing is drawn.")) -}}{{- end -}}
+    {{- $q := strings.TrimPrefix "?" ($d.example_link | default "") -}}
+    {{- $url := printf "/tools/%s/" . | absURL -}}
+    {{- $tools = $tools | append (dict "id" . "title" $page.Title "page" $page.Permalink "logic" (printf "/tools/%s/logic.mjs" . | absURL) "data" (printf "/tools/%s/data.json" . | absURL) "run" (printf "node cli.mjs %s '<input JSON>'" .) "params" $names "optional_text" (slice "title" "description" "summary" "legend" "note") "link" (printf "%s#<name>=<value>&<name>=<value>" $url) "example_link" (printf "%s#%s" $url $q) "example_present_link" (printf "%s#%s&mode=present" $url $q) "input_schema" (dict "type" "object" "properties" $props "additionalProperties" false)) -}}
   {{- end -}}
 {{- end -}}
-{{- dict "contract" "run(data, input) returns { ok, input, summary, matches: [{ id, label, detail }] }" "tools" $tools | jsonify (dict "indent" "  ") -}}
+{{- dict "contract" "run(data, input) returns { ok, input, summary, matches: [{ id, label, detail }], notes, slots, view }. Put the data in a link after #; add mode=present to show only the result." "tools" $tools | jsonify (dict "indent" "  ") -}}

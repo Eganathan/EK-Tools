@@ -21,7 +21,11 @@ The logic is a pure function, so a browser, Node and an agent get the same answe
 
 - **Optional text slots** (`title`, `description`, `summary`, `legend`, `note`) work on every tool. An empty slot is left out of the result and draws nothing on the page: no blank heading, no gap.
 - **Input is forgiving**: pasted Markdown task lists, one item per line or comma separated, quotes around items with commas, arrows between steps, `1,000` and `40%` in numbers, same name in a different case, long and repeated items. Unusable input gives `ok: false` and a `summary` that says what to fix, never an exception.
-- **Link-driven**: every input and slot can be set from the address (`?name=value`), and the page keeps the address in step with what you type. A model builds the link and the person opens it.
+- **Link-driven**: every input and slot can be set from the address, and the page keeps the address in step with what you type. A model builds the link and the person opens it. The data goes after `#` (`/tools/pie-chart/#data=Done%3D5`), which stays in the browser and is never sent to a server; `?name=value` also works.
+- **Present mode**: add `mode=present` to a link to show only the result, large, with no header, article or controls. For reports and screenshots.
+- **Export**: Copy link, Present link, Markdown and Image (PNG; SVG if the browser blocks it) in the toolbar over the result.
+- **Layout**: the article is on the left. The tool is on the right: the result is pinned, only the controls under it scroll.
+- **Registry**: `/index.json` lists each tool's parameters, an input schema, and an example link in both forms.
 - Input types in `data.json`: `number` and `text` (one line), `textarea` (many lines), `choices` (checkboxes read from a list in the data).
 - Text from a link is always shown as plain text; markup in it is never run.
 

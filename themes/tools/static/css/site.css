@@ -301,20 +301,79 @@
 .sim-head h1 { margin:0;font-size:clamp(1.6rem,3.2vw,2.2rem);letter-spacing:-.03em; }
 .sim-desc { margin:6px 0 0;color:var(--ek-muted);max-width:60ch; }
 .sim-article .prose h2 { margin-top:28px; }
-.sim-side { position:sticky;top:96px;max-height:calc(100vh - 112px);overflow:auto; }
-.sim .tool { display:flex;flex-direction:column;gap:16px;margin:0;padding:0;border:0;background:none; }
+/* The right column is one fixed panel: the result stays pinned at the top, only the controls under it scroll. */
+.sim-side { position:sticky;top:96px;height:calc(100vh - 112px);min-height:420px;display:flex;flex-direction:column; }
+.sim .tool { display:flex;flex-direction:column;gap:14px;margin:0;padding:0;border:0;background:none;flex:1 1 auto;min-height:0; }
 .sim .tool[hidden] { display:none; }
 .sim-controls,.sim-stage { padding:18px;border:1px solid var(--ek-border);border-radius:16px;background:var(--ek-surface); }
-.sim-stage { order:-1;min-height:220px; }
+.sim-stage { order:-1;flex:0 1 auto;max-height:62%;overflow:auto;min-height:180px; }
+.sim-controls { flex:1 1 0;min-height:0;overflow:auto; }
 .sim-controls .tool-field { margin-bottom:14px; }
 .sim-controls .tool-field input[type=text],.sim-controls .tool-field textarea { max-width:none; }
 .sim-buttons { display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0; }
-.sim-bar { display:flex;gap:8px;align-items:center;justify-content:flex-end;margin:0 0 12px; }
-.sim-bar .tool-copied { margin-right:auto;font-size:12px;color:var(--ek-muted); }
+.sim-bar { display:flex;gap:8px;align-items:center;justify-content:flex-start;margin:0 0 12px; }
+.sim-bar .tool-copied { flex:1 1 100%;order:9;font-size:12px;color:var(--ek-muted);min-height:0; }
+.sim-bar .tool-copied:empty { display:none; }
 .sim-bar [aria-pressed=true] { border-color:var(--ek-accent);color:var(--ek-accent); }
 .sim-json { margin:14px 0 0;padding:12px;border:1px solid var(--ek-border);border-radius:10px;overflow:auto;font-size:12px;max-height:260px; }
 .tool-pie svg { width:200px;height:200px; }
 .sim-edit { margin:24px 0 0;font-size:13px;display:flex;gap:16px; }
 .sim-noscript { color:var(--ek-muted); }
-@media (max-width:980px) { .sim { grid-template-columns:1fr; gap:20px; } .sim-side { position:static;max-height:none;overflow:visible;order:-1; } }
+@media (max-width:980px) { .sim { grid-template-columns:1fr; gap:20px; } .sim-side { position:static;height:auto;min-height:0;order:-1; } .sim-stage { max-height:none; } .sim-controls { overflow:visible; } }
 .prose th:first-child,.prose td:first-child { white-space:nowrap; }
+
+/* Statuses, legends, pie hover */
+.tool-checklist .is-doing .tool-box { border-color:#f5b84d;color:#f5b84d; }
+.tool-checklist .is-blocked .tool-box { border-color:#f0716f;background:#f0716f;color:var(--ek-bg); }
+.tool-checklist .is-blocked .tool-item { color:#f0716f;font-weight:600; }
+.tool-checklist .is-doing .tool-item { font-weight:600; }
+.tool-checklist .is-done .tool-item { color:var(--ek-muted);text-decoration:line-through; }
+.tool-key { list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;padding:0;font-size:13px;color:var(--ek-muted); }
+.tool-key li { display:flex;align-items:center;gap:6px; }
+.tool-key .tool-box { width:16px;height:16px;font-size:11px;border-radius:5px; }
+.tool-key em { font-style:normal;color:var(--ek-text);font-weight:600; }
+.tool-key .is-done .tool-box { background:var(--ek-accent);border-color:var(--ek-accent);color:var(--ek-bg); }
+.tool-key .is-doing .tool-box { border-color:#f5b84d;color:#f5b84d; }
+.tool-key .is-blocked .tool-box { border-color:#f0716f;background:#f0716f;color:var(--ek-bg); }
+.tool-pie-art { position:relative;flex:none; }
+.tool-slice { cursor:pointer;transition:opacity .15s,transform .15s;transform-origin:100px 100px;outline:none; }
+.tool-pie.is-lit .tool-slice { opacity:.35; }
+.tool-pie.is-lit .tool-slice.is-active { opacity:1;transform:scale(1.04); }
+.tool-slice:focus-visible { stroke:var(--ek-text);stroke-width:3; }
+.tool-tip { position:absolute;transform:translate(-50%,-130%);padding:6px 10px;border-radius:8px;background:var(--ek-text);color:var(--ek-bg);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;z-index:2; }
+.tool-legend li { cursor:default;border-radius:8px;padding:6px 8px;transition:background .15s,opacity .15s; }
+.tool-pie.is-lit .tool-legend li { opacity:.45; }
+.tool-pie.is-lit .tool-legend li.is-active,.tool-legend li:hover { opacity:1;background:var(--ek-bg); }
+.tool-legend-name { min-width:0;overflow-wrap:anywhere; }
+.tool-legend-bar { flex:1 1 60px;min-width:40px;height:6px;border-radius:6px;background:var(--ek-border);overflow:hidden; }
+.tool-legend-bar span { display:block;height:100%; }
+.tool-legend li em { white-space:nowrap; }
+.sim-open { margin-left:auto;font-size:13px;font-weight:600; }
+.sim-bar { flex-wrap:wrap; }
+
+/* Present mode (mode=present): only the result, as large as the page allows. Everything else is optional. */
+.sim-present .ek-site-header,.sim-present .ek-skip-link,.sim-present .ek-subnav,.sim-present .ek-areabar,.sim-present .sim-article,.sim-present .sim-controls,.sim-present .site-footer,.sim-present .sim-bar > button { display:none !important; }
+.sim-present main { padding-top:24px; }
+.sim-present .sim { display:block;margin:0 auto;max-width:1040px; }
+.sim-present .sim-side { position:static;height:auto;min-height:0;max-height:none;overflow:visible; }
+.sim-present .sim-stage { border:0;background:none;padding:8px 0;min-height:0;max-height:none;overflow:visible; }
+.sim-present .sim-bar { justify-content:flex-end;margin-bottom:8px; }
+.sim-present .tool-copied { display:none; }
+.sim-present .tool-fig-title { font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:6px; }
+.sim-present .tool-summary { font-size:clamp(1.1rem,2.2vw,1.4rem); }
+.sim-present .tool-pie svg { width:min(380px,80vw);height:min(380px,80vw); }
+.sim-present .tool-checklist li { padding:12px 0;font-size:1.05rem; }
+.sim-present .tool-step { padding:16px 22px;font-size:1.1rem; }
+
+/* Example links in the article: short labelled rows with an Open link and a copy icon */
+.ex-links { list-style:none;margin:12px 0;padding:0;display:grid;gap:10px; }
+.ex-links li { display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--ek-border);border-radius:12px;background:var(--ek-surface); }
+.ex-text { display:flex;flex-direction:column;margin-right:auto;min-width:0; }
+.ex-text span { color:var(--ek-muted);font-size:13px; }
+.ex-copy { display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--ek-border);border-radius:50%;background:transparent;color:var(--ek-muted);cursor:pointer; }
+.ex-copy:hover { color:var(--ek-text);border-color:var(--ek-accent); }
+.ex-copy svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+.ex-copy .ex-copy-done { display:none; }
+.ex-copy.is-copied { color:var(--ek-accent);border-color:var(--ek-accent); }
+.ex-copy.is-copied .ex-copy-icon { display:none; }
+.ex-copy.is-copied .ex-copy-done { display:block; }

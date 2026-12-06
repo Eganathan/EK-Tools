@@ -21,17 +21,20 @@ const clean = (text, notes) => {
   if (t.length > MAX_LEN) { notes.add(`Shortened an item to ${MAX_LEN} characters.`); t = t.slice(0, MAX_LEN - 1) + '…'; }
   return t;
 };
-// Leading bullets and numbers are dropped; a [x] or [ ] marker decides done or pending.
+// Leading bullets and numbers are dropped. A marker sets the status: [x] done, [~] in progress, [!] blocked, [ ] pending.
+const STATUS = { x: 'done', X: 'done', '\u2713': 'done', '\u2714': 'done', '~': 'doing', '!': 'blocked', '': 'pending' };
+const LABELS = { done: 'Done', doing: 'In progress', blocked: 'Blocked', pending: 'Pending' };
 function parse(text, forced, notes) {
   return split(text).map(raw => {
-    let t = raw.replace(/^\s*(?:[-*+•]|\d+[.)])\s+/, '');
-    let done = forced;
-    const box = /^\[\s*([xX✓✔]?)\s*\]\s*/.exec(t);
-    if (box) { t = t.slice(box[0].length); if (forced === undefined) done = box[1] !== ''; }
+    let t = raw.replace(/^\s*(?:[-*+\u2022]|\d+[.)])\s+/, '');
+    let status = forced ?? 'pending';
+    const box = /^\[\s*([xX\u2713\u2714~!]?)\s*\]\s*/.exec(t);
+    if (box) { t = t.slice(box[0].length); if (!forced) status = STATUS[box[1]]; }
     t = clean(t, notes);
-    return t ? { label: t, done: done === true } : null;
+    return t ? { label: t, status } : null;
   }).filter(Boolean);
 }
+
 // Optional text slots a model or person can fill: title, description, summary (a headline for people), legend (how to read it), note.
 // Empty ones are left out, so the page shows no blank heading or gap.
 const SLOT_MAX = { title: 100, description: 300, summary: 200, legend: 200, note: 300 };
@@ -46,21 +49,23 @@ function slots(input) {
 
 export function run(data, input) {
   const notes = new Set();
-  const all = [...parse(input?.done, true, notes), ...parse(input?.pending, false, notes), ...parse(input?.items, undefined, notes)];
+  const all = [...parse(input?.done, 'done', notes), ...parse(input?.pending, 'pending', notes), ...parse(input?.items, undefined, notes)];
   const seen = new Map(), items = [];
   for (const item of all) {
     const key = item.label.toLowerCase();
-    if (seen.has(key)) { notes.add(seen.get(key) === item.done ? `"${item.label}" was listed twice; counted once.` : `"${item.label}" was in both done and pending; the first one was kept.`); continue; }
-    seen.set(key, item.done); items.push(item);
+    if (seen.has(key)) { notes.add(seen.get(key) === item.status ? `"${item.label}" was listed twice; counted once.` : `"${item.label}" was listed with two statuses; the first one was kept.`); continue; }
+    seen.set(key, item.status); items.push(item);
   }
   if (!items.length) return { ok: false, input, summary: 'Add at least one item: paste a list into Items, or fill Done and Pending.', matches: [], notes: [...notes] };
   if (items.length > MAX_ITEMS) { notes.add(`Only the first ${MAX_ITEMS} items are shown.`); items.length = MAX_ITEMS; }
-  const done = items.filter(i => i.done).length, percent = Math.round(100 * done / items.length);
+  const count = Object.fromEntries(Object.keys(LABELS).map(k => [k, items.filter(i => i.status === k).length]));
+  const percent = Math.round(100 * count.done / items.length);
+  const extra = [count.doing && `${count.doing} in progress`, count.blocked && `${count.blocked} blocked`].filter(Boolean).join(', ');
   return {
     ok: true, input,
-    summary: `${done} of ${items.length} done (${percent}%)`,
-    matches: items.map(i => ({ id: i.label, label: i.label, detail: i.done ? 'done' : 'pending' })),
+    summary: `${count.done} of ${items.length} done (${percent}%)${extra ? `, ${extra}` : ''}`,
+    matches: items.map(i => ({ id: i.label, label: i.label, detail: i.status === 'doing' ? 'in progress' : i.status })),
     notes: [...notes], slots: slots(input),
-    view: { type: 'checklist', percent, items }
+    view: { type: 'checklist', percent, items, legend: Object.keys(LABELS).filter(k => count[k]).map(k => ({ status: k, label: LABELS[k], count: count[k] })) }
   };
 }

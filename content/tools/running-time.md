@@ -30,11 +30,11 @@ This is the same data the tool uses. If the tool does not load, read your answer
 
 ## Link to a filled-in view
 
-The page is filled in from its address, so a model can build the link and you only have to open it: [`/tools/running-time/?n=100000`](/tools/running-time/?n=100000). `n` is the largest value n can have.
+Put the values in the address after `#`. The part after `#` stays in your browser and is never sent to a server, so it is the right place for private data. `?` works too. Two links to the same example:
 
-### Optional text
+{{< example-links "running-time" >}}
 
-Every tool also accepts five optional text parameters. Leave any of them out and nothing is drawn for it, so there is no empty heading or gap.
+Add `mode=present` to any link to show only the result.
 
 | Parameter | What it is |
 |---|---|

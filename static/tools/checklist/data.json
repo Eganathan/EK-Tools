@@ -6,7 +6,7 @@
       "name": "items",
       "type": "textarea",
       "label": "Items: paste a task list",
-      "hint": "One item per line. Mark done with [x] and pending with [ ], like a Markdown task list. Or separate items with commas."
+      "hint": "One item per line. Mark with [x] done, [~] in progress, [!] blocked or [ ] pending, like a Markdown task list. Or separate items with commas."
     },
     {
       "name": "done",
@@ -21,8 +21,26 @@
       "hint": "Items listed here are always pending."
     }
   ],
-  "example_link": "?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B+%5D+Deploy%0A%5B+%5D+Announce",
+  "example_link": "?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B%7E%5D+Review%0A%5B%21%5D+Deploy%0A%5B+%5D+Announce",
   "examples": [
+    {
+      "input": {
+        "items": "[x] Docs\n[~] Review\n[!] Deploy\n[ ] Announce"
+      },
+      "ids": [
+        "Docs",
+        "Review",
+        "Deploy",
+        "Announce"
+      ],
+      "details": [
+        "done",
+        "in progress",
+        "blocked",
+        "pending"
+      ],
+      "summary": "1 of 4 done (25%), 1 in progress, 1 blocked"
+    },
     {
       "input": {
         "items": "- [x] Write docs\n- [x] Add tests\n- [ ] Deploy\n- [ ] Announce"

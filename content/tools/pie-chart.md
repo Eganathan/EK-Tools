@@ -16,9 +16,11 @@ The page is filled in from its address, so a person or an AI model can build the
 
 ## Link to a filled-in view
 
-Put the values in the address after `?`. The link below shows 5 done, 3 pending and 1 blocked as a pie with the share of each.
+Put the values in the address after `#`. The part after `#` stays in your browser and is never sent to a server, so it is the right place for private data. `?` works too. Two links to the same example:
 
-[`/tools/pie-chart/?title=Todos+by+state&data=Done%3D5%0APending%3D3%0ABlocked%3D1`](/tools/pie-chart/?title=Todos+by+state&data=Done%3D5%0APending%3D3%0ABlocked%3D1)
+{{< example-links "pie-chart" >}}
+
+Add `mode=present` to any link to show only the result.
 
 | Parameter | What it is |
 |---|---|

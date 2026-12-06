@@ -16,9 +16,11 @@ The page is filled in from its address, so a person or an AI model can build the
 
 ## Link to a filled-in view
 
-Put the values in the address after `?`. The link below shows four items, two done and two pending, as a progress bar and a ticked list.
+Put the values in the address after `#`. The part after `#` stays in your browser and is never sent to a server, so it is the right place for private data. `?` works too. Two links to the same example:
 
-[`/tools/checklist/?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B+%5D+Deploy%0A%5B+%5D+Announce`](/tools/checklist/?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B+%5D+Deploy%0A%5B+%5D+Announce)
+{{< example-links "checklist" >}}
+
+Add `mode=present` to any link to show only the result.
 
 | Parameter | What it is |
 |---|---|

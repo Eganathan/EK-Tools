@@ -16,9 +16,11 @@ The page is filled in from its address, so a person or an AI model can build the
 
 ## Link to a filled-in view
 
-Put the values in the address after `?`. The link below shows Plan, Build, Test and Ship, with Test going back to Build.
+Put the values in the address after `#`. The part after `#` stays in your browser and is never sent to a server, so it is the right place for private data. `?` works too. Two links to the same example:
 
-[`/tools/flow/?title=Release+flow&steps=Plan+-%3E+Build+-%3E+Test+-%3E+Ship&loop=3%3E2`](/tools/flow/?title=Release+flow&steps=Plan+-%3E+Build+-%3E+Test+-%3E+Ship&loop=3%3E2)
+{{< example-links "flow" >}}
+
+Add `mode=present` to any link to show only the result.
 
 | Parameter | What it is |
 |---|---|
