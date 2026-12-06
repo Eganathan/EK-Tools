@@ -47,7 +47,7 @@ html::-webkit-scrollbar-thumb{background:var(--ek-border);border:3px solid var(-
   .ek-site-header .theme-toggle { transition: background-color .2s ease, border-color .2s ease, transform .15s ease; }
   .ek-site-header .theme-toggle:hover { border-color: var(--ek-accent); }
   .ek-site-header .theme-toggle:active { transform: scale(.92); }
-  button:active, .action-link:active, .filter-button:active { transform: scale(.97); }
+  button:active, .ek-btn:active { transform: scale(.97); }
 
   /* Theme switch: colours cross-fade and the toggle icon turns (class set by ek-theme-preference.js). */
   html.ek-theme-animating *, html.ek-theme-animating *::before, html.ek-theme-animating *::after {

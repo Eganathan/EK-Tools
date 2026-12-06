@@ -28,6 +28,6 @@
       <div class="reference-grid">{{ range $group.pages.ByTitle }}{{ partial "tool-card.html" . }}{{ end }}</div>
     </section>
     {{- end }}
-    <div class="empty-state" data-empty hidden><h2>No {{ .noun }} found.</h2><p>Try a different title, topic, or tag.</p><button class="text-button" data-reset type="button">Clear search →</button></div>
+    <div class="empty-state" data-empty hidden><h2>No {{ .noun }} found.</h2><p>Try a different title, topic, or tag.</p><button class="ek-btn ek-btn-quiet ek-btn-sm" data-reset type="button">Clear search →</button></div>
   </div>
 </div>

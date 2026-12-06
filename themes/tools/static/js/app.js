@@ -94,8 +94,8 @@ function drawView(view) {
         + (cur.output ? `<section class="jr-out"><h4 class="jr-label">You will produce</h4><p>${esc(cur.output)}</p></section>` : '')
         + `<label class="jr-check${isDone ? ' is-passed' : ''}"><input type="checkbox" data-jr="guard"${isDone ? ' checked' : ''}><span class="jr-tick" aria-hidden="true">✓</span><span class="jr-check-text"><span class="jr-label">${cur.guard ? 'Check before moving on' : 'Finished?'}</span><span>${guardText}</span><em>${isDone ? 'Passed. You can continue.' : 'Tick this when it is true.'}</em></span></label>`
         + `</div>`
-        + `<details class="jr-note"><summary>Add a note for this step <em>(kept in this browser only)</em></summary><textarea data-note data-note-key="${esc(`${view.key}:${cur.n}`)}" rows="3" placeholder="What you decided, found or still need to check."></textarea></details>`
-        + `<div class="jr-nav"><button type="button" class="article-action" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><span class="jr-hint">${isDone ? '' : 'Pass the check to continue'}</span><button type="button" class="jr-next" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step'} <span aria-hidden="true">→</span></button></div></article>`;
+        + `<details class="jr-note"><summary>Add a note for this step <em>(kept in this browser only)</em></summary><textarea class="ek-textarea" data-note data-note-key="${esc(`${view.key}:${cur.n}`)}" rows="3" placeholder="What you decided, found or still need to check."></textarea></details>`
+        + `<div class="jr-nav"><button type="button" class="ek-btn" data-jr="back"${view.at === 1 ? ' disabled' : ''}>← Back</button><span class="jr-hint">${isDone ? '' : 'Pass the check to continue'}</span><button type="button" class="ek-btn ek-btn-primary ek-btn-lg" data-jr="next"${isDone ? '' : ' disabled'}>${last ? 'Finish' : 'Next step'} <span aria-hidden="true">→</span></button></div></article>`;
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${view.source ? ` · <a href="${esc(view.source)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
   if (view.type === 'flow') {
@@ -205,26 +205,27 @@ async function start(form) {
     const preset = query.get(input.name) ?? '', fid = `${id}-${esc(input.name)}`;
     if (input.type === 'choices') {
       const picked = new Set(preset.split(',').filter(Boolean));
-      const boxes = data[input.from].map(o => `<label class="tool-choice"><input type="checkbox" name="${esc(input.name)}" value="${esc(o.id)}"${picked.has(o.id) ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('');
-      return `<fieldset class="tool-field"><legend>${esc(input.label)}</legend>${boxes}</fieldset>`;
+      const boxes = data[input.from].map(o => `<label class="ek-choice"><input type="checkbox" name="${esc(input.name)}" value="${esc(o.id)}"${picked.has(o.id) ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('');
+      return `<fieldset class="ek-field"><legend>${esc(input.label)}</legend>${boxes}</fieldset>`;
     }
     if (input.type === 'select') {
       const opts = Object.entries(data[input.from]).map(([key, v]) => `<option value="${esc(key)}"${preset === key ? ' selected' : ''}>${esc(v.title)}</option>`).join('');
-      return `<div class="tool-field"><label for="${fid}">${esc(input.label)}</label><select id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>(my own steps)</option>${opts}</select>${input.hint ? `<p class="tool-hint">${esc(input.hint)}</p>` : ''}</div>`;
+      return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label><select class="ek-select" id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>(my own steps)</option>${opts}</select>${input.hint ? `<p class="ek-hint">${esc(input.hint)}</p>` : ''}</div>`;
     }
     const control = input.type === 'textarea'
-      ? `<textarea id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 6}" aria-describedby="${fid}-hint">${esc(preset)}</textarea>`
-      : `<input id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off" aria-describedby="${fid}-hint">`;
-    return `<div class="tool-field"><label for="${fid}">${esc(input.label)}</label>${control}${input.hint ? `<p class="tool-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
+      ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}" aria-describedby="${fid}-hint">${esc(preset)}</textarea>`
+      : `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off" aria-describedby="${fid}-hint">`;
+    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${control}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
   };
   const optionalOpen = SLOTS.some(slot => query.get(slot.name));
-  const optional = `<details class="tool-optional"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
+  const optional = `<details class="ek-more"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
   const names = [...data.inputs.map(i => i.name), ...SLOTS.map(slot => slot.name)];
-  const example = data.example_link ? `<button type="button" class="article-action" data-example>Load an example</button>` : '';
-  const btn = (attr, text, title) => `<button type="button" class="article-action" ${attr} title="${esc(title)}">${text}</button>`;
+  const example = data.example_link ? `<button type="button" class="ek-btn ek-btn-sm" data-example>Load an example</button>` : '';
+  const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
-  form.innerHTML = `<div class="sim-controls">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons">${example}<button type="button" class="article-action" data-clear>Clear</button></p></div>`
-    + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${btn('data-copy-present', 'Present link', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="article-action sim-edit-btn" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+  const wide = !!form.closest('.sim.is-wide');
+  form.innerHTML = `<details class="sim-controls"${wide ? '' : ' open'}><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
+    + `<div class="sim-stage"><div class="sim-bar">${btn('data-copy-view', 'Link', 'Copy a link to this editable view')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${btn('data-copy-present', 'Present link', 'Copy a link that shows only the result')}${btn('data-copy-md', 'Markdown', 'Copy the result as Markdown')}${btn('data-png', 'Image', 'Save the result as a PNG image')}${btn('data-toggle-json aria-pressed="false"', 'JSON', 'Show what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {

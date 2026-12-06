@@ -253,28 +253,6 @@ kbd {
   flex-wrap:wrap;
   gap:8px
 }
-.filter-button {
-  font-size:12px;
-  padding:9px 15px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:transparent;
-  color:var(--muted)
-}
-.filter-button:hover {
-  background:var(--soft);
-  color:var(--text)
-}
-.filter-button[aria-pressed=true] {
-  background:var(--soft);
-  border-color:var(--accent);
-  color:var(--accent)
-}
-.count {
-  font-size:11px;
-  color:var(--muted);
-  font-variant-numeric:tabular-nums
-}
 .tag-list {
   display:flex;
   flex-wrap:wrap;
@@ -322,19 +300,6 @@ kbd {
 .empty-state p {
   color:var(--muted);
   margin-bottom:18px
-}
-.text-button {
-  border:0;
-  background:none;
-  padding:4px 0;
-  color:var(--accent);
-  font-size:13px
-}
-.back-link {
-  display:inline-block;
-  font-size:12px;
-  color:var(--muted);
-  margin:34px 0 28px
 }
 .back-link:hover {
   color:var(--accent)
@@ -666,9 +631,6 @@ kbd {
     gap:12px;
     margin-top:44px
   }
-  .filter-button {
-    padding:8px 12px
-  }
   .search-box kbd {
     display:none
   }
@@ -748,8 +710,6 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .eyebrow { letter-spacing:.13em;font-size:10px; }
 .panel { backdrop-filter:none;box-shadow:none;border-radius:12px; }
 .search-box { border-radius:8px;background:var(--ek-panel); }
-.filter-button { border-radius:6px; }
-.article-header { border-radius:12px; }
 .article-header h1 { font-weight:800; }
 .hover-card:hover { border-color:var(--ek-accent);box-shadow:none; }
 .prose pre { border-radius:8px; }
@@ -778,3 +738,35 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .ek-subnav a:hover,.ek-subnav a[aria-current] { color:var(--ek-accent); }
 @media (max-width:900px) { .ek-subnav { gap:18px; } }
 @media (max-width:600px) { .ek-subnav { gap:18px;padding:12px 0; } .ek-subnav a { font-size:11px; } }
+
+/* ---- Buttons and form fields: the shared kit. One button with a few variants, one set of fields. Use these on every site. ---- */
+.ek-btn { display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--ek-border);border-radius:999px;background:var(--ek-panel);color:var(--ek-text);font:600 13px/1 var(--ek-font-body,inherit);text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,color .15s ease,transform .15s ease; }
+.ek-btn:hover { border-color:var(--ek-accent);background:var(--ek-soft);text-decoration:none; }
+.ek-btn:focus-visible { outline:2px solid var(--ek-accent);outline-offset:2px; }
+.ek-btn:disabled,.ek-btn[aria-disabled=true] { opacity:.4;cursor:not-allowed; }
+.ek-btn:disabled:hover { border-color:var(--ek-border);background:var(--ek-panel); }
+.ek-btn[aria-pressed=true] { border-color:var(--ek-accent);color:var(--ek-accent);background:var(--ek-soft); }
+.ek-btn-primary { border-color:transparent;background:var(--ek-button-fill);color:var(--ek-button-text); }
+.ek-btn-primary:hover { border-color:transparent;background:var(--ek-button-fill);filter:brightness(1.1); }
+.ek-btn-primary:disabled:hover { background:var(--ek-button-fill);filter:none; }
+.ek-btn-quiet { border-color:transparent;background:none;color:var(--ek-muted); }
+.ek-btn-quiet:hover { border-color:transparent;background:var(--ek-soft);color:var(--ek-text); }
+.ek-btn-sm { height:30px;padding:0 11px;font-size:12px; }
+.ek-btn-lg { height:44px;padding:0 22px;font-size:15px; }
+.ek-btn-icon { width:36px;padding:0; }
+.ek-btn-icon.ek-btn-sm { width:30px; }
+.ek-btn-icon svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
+.ek-btns { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
+.ek-field { min-width:0;margin:0 0 12px;padding:0;border:0; }
+.ek-field > label,.ek-field > legend { display:block;margin:0 0 5px;padding:0;font-size:12px;font-weight:600;color:var(--ek-muted); }
+.ek-input,.ek-select,.ek-textarea { width:100%;padding:8px 11px;border:1px solid var(--ek-border);border-radius:10px;background:var(--ek-bg);color:var(--ek-text);font:inherit;font-size:14px;line-height:1.4; }
+.ek-input:focus,.ek-select:focus,.ek-textarea:focus { border-color:var(--ek-accent);outline:2px solid color-mix(in srgb,var(--ek-accent) 28%,transparent);outline-offset:0; }
+.ek-textarea { min-height:64px;resize:vertical; }
+.ek-hint { display:none;margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--ek-muted); }
+.ek-field:focus-within > .ek-hint { display:block; }
+.ek-choice { display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;cursor:pointer; }
+.ek-choice input { margin-top:3px; }
+.ek-more { margin:0 0 12px;padding-top:10px;border-top:1px solid var(--ek-border); }
+.ek-more > summary { cursor:pointer;font-size:12px;font-weight:600;color:var(--ek-muted); }
+.ek-more > summary:hover { color:var(--ek-text); }
+.ek-more[open] > summary { margin-bottom:10px; }

@@ -9,7 +9,7 @@
 <ul class="ex-links">
 {{- range $rows }}
   <li><span class="ex-text"><strong>{{ .label }}</strong><span>{{ .note }}</span></span>
-  <a class="article-action" href="{{ .path | relURL }}">Open ↗</a>
-  <button type="button" class="ex-copy" data-copy-url="{{ .path }}" aria-label="Copy the link: {{ .label | lower }}" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-icon"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-done"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
+  <a class="ek-btn ek-btn-sm" href="{{ .path | relURL }}">Open ↗</a>
+  <button type="button" class="ek-btn ek-btn-icon ex-copy" data-copy-url="{{ .path }}" aria-label="Copy the link: {{ .label | lower }}" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-icon"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-done"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
 {{- end }}
 </ul>
