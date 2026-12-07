@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'percent'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
     return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
@@ -205,6 +205,10 @@ function drawMore(view) {
   if (view.type === 'lookup') {
     const rows = view.rows.map(r => `<tr class="${r.hit ? 'lk-hit' : ''}"><th scope="row">${esc(r.maxLabel)}${r.hit ? ' <span class="lk-badge">match</span>' : ''}</th><td><strong>${esc(r.answer)}</strong></td><td class="tb-formula">${esc(r.note || '')}</td></tr>`).join('');
     return `<div class="tool-view tb-wrap"><table class="tb lk"><thead><tr><th scope="col">Up to</th><th scope="col">Answer</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  if (view.type === 'percent') {
+    const rows = view.rows.map(r => `<tr${r.main ? ' class="is-main"' : ''}><th scope="row">${esc(r.question)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
+    return `<div class="tool-view pc"><div class="pc-main"><p class="pc-q">${esc(view.main.question)}</p><p class="pc-a">${esc(view.main.value)}</p><p class="pc-f">${esc(view.main.formula)}</p></div><h3 class="pc-h">Every question about ${esc(view.a)} and ${esc(view.b)}</h3><div class="tb-wrap"><table class="tb"><thead><tr><th scope="col">Question</th><th scope="col" class="is-num">Answer</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }
   if (view.type === 'palette') {
     // Text on a swatch: the darker or the lighter of black and white, whichever reads better.
@@ -364,7 +368,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'percent'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -444,7 +448,7 @@ async function start(form) {
     }
     if (input.type === 'select') {
       const opts = Object.entries(data[input.from]).map(([key, v]) => `<option value="${esc(key)}"${preset === key ? ' selected' : ''}>${esc(v.title)}</option>`).join('');
-      return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label><select class="ek-select" id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>(my own steps)</option>${opts}</select>${input.hint ? `<p class="ek-hint">${esc(input.hint)}</p>` : ''}</div>`;
+      return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label><select class="ek-select" id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>${esc(input.empty ?? '(my own steps)')}</option>${opts}</select>${input.hint ? `<p class="ek-hint">${esc(input.hint)}</p>` : ''}</div>`;
     }
     const hintAttr = input.hint ? ` aria-describedby="${fid}-hint"` : '';
     const control = input.type === 'textarea'

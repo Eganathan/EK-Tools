@@ -694,3 +694,11 @@
 .pl-css pre { max-height:300px;overflow:auto;margin:10px 0;padding:12px;border:1px solid var(--ek-border);border-radius:10px;font-size:12px; }
 .is-copied { outline:2px solid var(--ek-ok,#4fd1a5);outline-offset:1px; }
 @media (max-width:640px) { .pl-roles { grid-template-columns:1fr; } .pl-harmony { grid-template-columns:1fr; gap:4px; } }
+
+/* Percentage calculator */
+.pc-main { padding:18px 20px;border:1px solid var(--ek-border);border-left:4px solid var(--ek-accent);border-radius:12px;background:color-mix(in srgb,var(--ek-accent) 7%,var(--ek-panel)); }
+.pc-q { margin:0 0 4px;font-size:15px;color:var(--ek-muted); }
+.pc-a { margin:0;font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+.pc-f { margin:6px 0 0;font-size:13px;color:var(--ek-muted);font-variant-numeric:tabular-nums; }
+.pc-h { margin:24px 0 10px;font-size:15px;font-weight:700;letter-spacing:0; }
+.tb tr.is-main th,.tb tr.is-main td { background:color-mix(in srgb,var(--ek-accent) 10%,transparent); }

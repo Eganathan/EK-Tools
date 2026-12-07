@@ -19,7 +19,8 @@
   "lookup": "ranges",
   "sequence": "messages",
   "diagram": "spec",
-  "palette": "color"
+  "palette": "color",
+  "percentage": "a"
  },
  "inputs": [
   {

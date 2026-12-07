@@ -1,0 +1,295 @@
+{
+ "tool": "percentage",
+ "title": "Percentage calculator",
+ "modes": {
+  "of": {
+   "title": "What is A% of B?"
+  },
+  "whatpercent": {
+   "title": "A is what % of B?"
+  },
+  "ofwhat": {
+   "title": "A is B% of what number?"
+  },
+  "change": {
+   "title": "Percentage change from A to B"
+  },
+  "increase": {
+   "title": "A increased by B%"
+  },
+  "decrease": {
+   "title": "A decreased by B%"
+  },
+  "difference": {
+   "title": "Percentage difference between A and B"
+  }
+ },
+ "inputs": [
+  {
+   "name": "a",
+   "type": "text",
+   "label": "A: the first number",
+   "hint": "In \"What is 20% of 150?\", A is 20. Commas, a % sign and k, m or b (2.5k) are fine."
+  },
+  {
+   "name": "b",
+   "type": "text",
+   "label": "B: the second number",
+   "hint": "In \"What is 20% of 150?\", B is 150."
+  },
+  {
+   "name": "mode",
+   "type": "select",
+   "from": "modes",
+   "empty": "What is A% of B? (default)",
+   "label": "Question to show first",
+   "hint": "Every question is answered below; this one is shown large on top."
+  },
+  {
+   "name": "decimals",
+   "type": "text",
+   "label": "Decimal places",
+   "hint": "A whole number from 0 to 8. Left empty, 2."
+  }
+ ],
+ "example_link": "?title=Discount&a=20&b=150",
+ "examples": [
+  {
+   "input": {
+    "a": "20",
+    "b": "150"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "What is 20% of 150?: 30"
+  },
+  {
+   "input": {
+    "a": "100",
+    "b": "80",
+    "mode": "change"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "Percentage change from 100 to 80: −20%"
+  },
+  {
+   "input": {
+    "a": "1,200",
+    "b": "15%",
+    "mode": "increase"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "1,200 increased by 15%: 1,380"
+  },
+  {
+   "input": {
+    "a": "2.5k",
+    "b": "10"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "What is 2,500% of 10?: 250"
+  },
+  {
+   "input": {
+    "a": "80",
+    "b": "20",
+    "mode": "decrease"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "80 decreased by 20%: 64"
+  },
+  {
+   "input": {
+    "a": "7",
+    "b": "3",
+    "mode": "whatpercent",
+    "decimals": "4"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "7 is what % of 3?: 233.3333%"
+  },
+  {
+   "input": {
+    "a": "20",
+    "b": "150",
+    "mode": "difference"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "Percentage difference between 20 and 150: 152.94%"
+  },
+  {
+   "input": {
+    "a": "50",
+    "b": "0",
+    "mode": "whatpercent"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "50 is what % of 0?: not defined"
+  },
+  {
+   "input": {
+    "a": "0",
+    "b": "5",
+    "mode": "change"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "Percentage change from 0 to 5: not defined"
+  },
+  {
+   "input": {
+    "a": "1",
+    "b": "2",
+    "mode": "nonsense"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "What is 1% of 2?: 0.02",
+   "notes": 1
+  },
+  {
+   "input": {
+    "a": "1",
+    "b": "2",
+    "decimals": "20"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "What is 1% of 2?: 0.02",
+   "notes": 1
+  },
+  {
+   "input": {
+    "a": "20",
+    "b": "150",
+    "title": "Discount"
+   },
+   "ids": [
+    "of",
+    "whatpercent",
+    "ofwhat",
+    "change",
+    "increase",
+    "decrease",
+    "difference"
+   ],
+   "summary": "What is 20% of 150?: 30",
+   "slots": {
+    "title": "Discount"
+   }
+  },
+  {
+   "input": {
+    "a": "x",
+    "b": "3"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "a": "5"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "a": "1e30",
+    "b": "2"
+   },
+   "ids": [],
+   "ok": false
+  }
+ ],
+ "primary": "a"
+}
