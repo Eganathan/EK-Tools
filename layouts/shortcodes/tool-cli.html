@@ -1,13 +1,6 @@
-{{- /* {{< tool-cli >}}: run this page's tool without a browser, with the same example as its example link (from the tool's data file). */ -}}
+{{- /* {{< tool-cli >}}: how to run this page's tool from a terminal, with the example from the tool's own data file (cli_example). One short line. */ -}}
 {{- $tool := .Page.Params.tool -}}
 {{- $d := readFile (printf "static/tools/%s/data.json" $tool) | transform.Unmarshal -}}
-{{- $m := dict -}}
-{{- with $d.example_link }}
-{{- $u := urls.Parse (printf "http://x/?%s" (strings.TrimPrefix "?" .)) -}}
-{{- range $k, $v := $u.Query }}{{ if not (in (slice "title" "description" "summary" "legend" "note") $k) }}{{ $m = merge $m (dict $k (index $v 0)) }}{{ end }}{{ end }}
-{{- end -}}
-{{- $j := $m | jsonify -}}
-{{- $j = replace $j "\\u003e" ">" -}}{{- $j = replace $j "\\u003c" "<" -}}{{- $j = replace $j "\\u0026" "&" -}}
-<div class="tool-cmd"><pre><code class="language-bash">curl -s {{ "cli.mjs" | absURL }} | node - {{ $tool }} \
-  '{{ $j | htmlEscape | safeHTML }}'</code></pre></div>
-<p>Needs Node 18 or newer and nothing else. Run it often, or already have the file? Save it once with <code>curl -sO {{ "cli.mjs" | absURL }}</code> and use <code>node cli.mjs {{ $tool }} '…'</code>. It prints the result as JSON: <code>ok</code>, <code>summary</code>, <code>matches</code> and <code>view</code> (what the page draws). Other ways to run it, and <code>list</code>, <code>link</code> and <code>report</code>, are in <a href="{{ "how-links-work/" | relURL }}#from-a-script">how the links work</a>.</p>
+{{- $example := $d.cli_example | default "" -}}
+<div class="tool-cmd"><pre><code class="language-bash">node cli.mjs {{ $tool }} {{ $example | htmlEscape | safeHTML }}</code></pre></div>
+<p>First save the script once with <code>curl -sO {{ "cli.mjs" | absURL }}</code>. It needs Node 18 or newer and nothing else. It prints the result as JSON (<code>ok</code>, <code>summary</code>, <code>matches</code> and <code>view</code>). The input is <code>name=value</code> words, or one JSON object. Other ways to run it, and <code>list</code>, <code>link</code> and <code>report</code>, are in <a href="{{ "how-links-work/" | relURL }}#from-a-script">how the links work</a>.</p>

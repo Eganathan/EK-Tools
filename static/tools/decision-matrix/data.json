@@ -25,6 +25,7 @@
   }
  ],
  "example_link": "?title=Where+to+post+the+summary&criteria=Setup+speed+3%2C+Reliability+5%2C+-Cost+2&options=Telegram+bot%3A+9%2C+7%2C+1%0AEmail%3A+5%2C+9%2C+3%0AChat+webhook%3A+8%2C+6%2C+2",
+ "cli_example": "criteria='Speed 3, Cost 2' options='A: 9, 5\\nB: 5, 9'",
  "examples": [
   {
    "input": {

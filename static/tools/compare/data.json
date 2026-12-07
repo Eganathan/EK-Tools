@@ -18,6 +18,7 @@
   }
  ],
  "example_link": "?title=How+agents+use+Tools&rows=Aspect+%7C+Local+CLI+%7C+URL+sharing%0ASetup+%7C+Clone+repo%2C+Node+20+%7C+Zero+setup%0AWorks+in+web+chats+%7C+No+%7C+Yes%0AChecks+math+%7C+Yes+%7C+Browser+checks+on+open%0APrivacy+%7C+Stays+local+%7C+Stays+in+%23+fragment&highlight=URL+sharing",
+ "cli_example": "rows='Aspect | A | B\\nCost | low | high'",
  "examples": [
   {
    "input": {

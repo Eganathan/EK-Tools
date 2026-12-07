@@ -22,6 +22,7 @@
   }
  ],
  "example_link": "?title=Launch&items=%5Bx%5D+Write+docs%0A%5Bx%5D+Add+tests%0A%5B%7E%5D+Review%0A%5B%21%5D+Deploy%0A%5B+%5D+Announce",
+ "cli_example": "items='[x] Build\\n[ ] Ship'",
  "examples": [
   {
    "input": {

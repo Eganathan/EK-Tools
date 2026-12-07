@@ -16,6 +16,7 @@
   }
  ],
  "example_link": "?title=Release+flow&steps=Plan+-%3E+Build+-%3E+Test+-%3E+Ship&loop=3%3E2",
+ "cli_example": "steps='Plan, Build, Ship'",
  "examples": [
   {
    "input": {

@@ -23,6 +23,7 @@
   }
  ],
  "example_link": "?title=Todos+per+project&data=Core%3D12%0ADocs%3D5%0ASite%3D8%0ATools%3D15&unit=todos",
+ "cli_example": "data='Core=12, Docs=5, Site=8'",
  "examples": [
   {
    "input": {

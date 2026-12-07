@@ -10,6 +10,7 @@
   }
  ],
  "example_link": "?title=Todos+by+state&data=Done%3D5%0APending%3D3%0ABlocked%3D1",
+ "cli_example": "data='Done=5, Open=3'",
  "examples": [
   {
    "input": {

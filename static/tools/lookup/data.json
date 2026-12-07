@@ -18,6 +18,7 @@
   }
  ],
  "example_link": "?title=Time+complexity+by+input+size&ranges=20+%7C+O%282%5En%29+%7C+backtracking+or+bitmask%0A100+%7C+O%28n%5E3%29+%7C+Floyd-Warshall+or+DP%0A2000+%7C+O%28n%5E2%29+%7C+nested+loops%0A10%5E5+%7C+O%28n+log+n%29+%7C+sorting%2C+heap+or+sweep%0A10%5E7+%7C+O%28n%29+%7C+hash+map+or+two+pointers%0A%3E+%7C+O%28log+n%29+or+O%281%29+%7C+binary+search+or+math&value=50k",
+ "cli_example": "ranges='10 | small\\n100 | large' value=42",
  "examples": [
   {
    "input": {

@@ -496,6 +496,7 @@
   }
  },
  "example_link": "?preset=hld&at=3&done=1,2",
+ "cli_example": "preset=hld",
  "examples": [
   {
    "input": {

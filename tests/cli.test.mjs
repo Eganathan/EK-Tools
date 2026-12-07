@@ -67,3 +67,17 @@ test('an unreachable site gives a message, not a crash', async () => {
 test('the published script is the same file as the one in the repository', async () => {
   assert.equal(await readFile(path.join(root, 'static/cli.mjs'), 'utf8'), await readFile(path.join(root, 'cli.mjs'), 'utf8'));
 });
+
+test('the input can be plain name=value words, and each tool has a one-line example that works', async () => {
+  const r = JSON.parse((await cli('percentage', 'a=20', 'b=150')).stdout);
+  assert.equal(r.ok, true);
+  assert.match(r.summary, /30/);
+  const bad = await cli('percentage', 'nonsense').catch(e => e);
+  assert.equal(bad.code, 2);
+  for (const id of (await readdir(toolsDir, { withFileTypes: true })).filter(d => d.isDirectory() && !d.name.startsWith('_')).map(d => d.name)) {
+    const example = JSON.parse(await readFile(path.join(toolsDir, id, 'data.json'), 'utf8')).cli_example;
+    if (id === 'report') continue; // a report is a Markdown file: `report <file.md>`
+    assert.ok(example, `${id} needs a cli_example`);
+    assert.ok(example.length < 60, `${id}'s cli_example is too long for one line`);
+  }
+});

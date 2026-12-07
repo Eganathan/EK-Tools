@@ -12,6 +12,7 @@
   }
  ],
  "example_link": "?title=Release+check&metrics=Tests+%7C+178%2F178+%7C+ok+%7C+all+suites%0AHugo+build+%7C+45+ms+%7C+ok%0AWarnings+%7C+2+%7C+warn+%7C+stale+docs%0AErrors+%7C+0+%7C+ok",
+ "cli_example": "metrics='Tests | 178 | ok'",
  "examples": [
   {
    "input": {

@@ -12,6 +12,7 @@
   }
  ],
  "example_link": "?title=What+if+it+breaks%3F&rows=Chat+webhook+%7C+times+out+%7C+the+message+is+lost+%7C+retry+three+times%2C+then+log%0ABuild+server+%7C+is+down+%7C+no+summary+is+sent+%7C+%0ACloud+function+%7C+returns+an+error+%7C+the+user+sees+nothing",
+ "cli_example": "rows='API | times out | retry'",
  "examples": [
   {
    "input": {

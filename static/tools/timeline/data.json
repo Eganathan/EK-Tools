@@ -18,6 +18,7 @@
   }
  ],
  "example_link": "?title=Tools+roadmap&events=%5Bx%5D+2026-12-06+%7C+Tools+site+live+%7C+tools.eknath.dev%0A2026-12-20+%7C+Report+tool+%7C+for+the+automation%0A2027-01+%7C+HLD+helpers&today=2026-12-10",
+ "cli_example": "events='2026-12-06 | Launch'",
  "examples": [
   {
    "input": {

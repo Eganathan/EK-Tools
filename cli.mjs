@@ -5,9 +5,10 @@
 //   npx github:Eganathan/EK-Tools <tool> '<input JSON>'                          from the repository
 //   node cli.mjs <tool> '<input JSON>'                                           inside a clone of the repository
 //
-//   <tool> '<input JSON>'                       run a tool and print the result as JSON (exit code 1 when ok is false)
+//   <tool> name=value ...  or  <tool> '<input JSON>'
+//                                               run a tool and print the result as JSON (exit code 1 when ok is false)
 //   list                                        every tool, with its title
-//   link <tool> '<input JSON>' [--present|--edit] [--base URL]
+//   link <tool> name=value ... [--present|--edit] [--base URL]
 //                                               print a link that opens the tool filled in (compressed when it is long)
 //   report <file.md> [--present|--edit] [--base URL] [--check]
 //                                               print a link for a report written in Markdown; --check also runs it and lists problems
@@ -72,17 +73,25 @@ const makeLink = (id, input) => {
   return plain.length < 1500 ? plain : `${siteBase}/tools/${id}/#z=${b64url(deflateRawSync(Buffer.from(params.toString())))}${modeParam}`;
 };
 const [cmd, a] = positional;
-const usage = () => fail("usage: <tool> '<input JSON>'  |  list  |  link <tool> '<JSON>'  |  report <file.md>\n(tools: " + names.join(', ') + ')\nExample: curl -s https://tools.eknath.dev/cli.mjs | node - pie-chart \'{"data":"Done=5\\nPending=3"}\'');
-const parseJson = raw => { try { return raw ? JSON.parse(raw) : {}; } catch (e) { return fail(`invalid JSON input: ${e.message}`); } };
+const usage = () => fail("usage: <tool> name=value ...  |  <tool> '<JSON>'  |  list  |  link <tool> name=value ...  |  report <file.md>\n(tools: " + names.join(', ') + ')\nExample: curl -s https://tools.eknath.dev/cli.mjs | node - percentage a=20 b=150');
+// The input is JSON, or plain name=value words: percentage a=20 b=150. In a value, \n means a new line, as it does in JSON.
+const parseInput = words => {
+  const raw = words.filter(w => w !== undefined);
+  if (!raw.length) return {};
+  if (raw[0].trimStart().startsWith('{')) { try { return JSON.parse(raw[0]); } catch (e) { return fail(`invalid JSON input: ${e.message}`); } }
+  const input = {};
+  for (const word of raw) { const at = word.indexOf('='); if (at < 1) return fail(`could not read "${word}". Write name=value (for example a=20), or one JSON object.`); input[word.slice(0, at)] = word.slice(at + 1).replace(/\\n/g, '\n'); }
+  return input;
+};
 const finish = result => { console.log(JSON.stringify(result, null, 2)); process.exit(result.ok ? 0 : 1); };
 
 if (!cmd || cmd === 'help' || flag('help')) usage();
 else if (cmd === 'list') { await Promise.all(names.map(load)); for (const id of names) console.log(`${id.padEnd(22)}${titles[id] ?? ''}`); }
-else if (cmd === 'link') { if (!a) usage(); known(a); console.log(makeLink(a, parseJson(positional[2]))); }
+else if (cmd === 'link') { if (!a) usage(); known(a); console.log(makeLink(a, parseInput(positional.slice(2)))); }
 else if (cmd === 'report') {
   if (!a) usage();
-  if (a.trimStart().startsWith('{')) finish(await use('report', parseJson(a)));
+  if (a.trimStart().startsWith('{')) finish(await use('report', parseInput([a])));
   const text = await readFile(a, 'utf8'), input = { report: text };
   if (flag('check')) { const r = await use('report', input); console.error(`${r.ok ? 'ok' : 'NOT OK'}: ${r.summary}`); for (const n of r.notes ?? []) console.error(`  - ${n}`); if (!r.ok) process.exit(1); }
   console.log(makeLink('report', input));
-} else finish(await use(cmd, parseJson(a)));
+} else finish(await use(cmd, parseInput(positional.slice(1))));

@@ -23,11 +23,11 @@ Example:
 
 With Node 18 or newer and no install, you can run any tool and read the JSON result, for example to check an input before you send the link:
 
-    curl -s {{ "cli.mjs" | absURL }} | node - pie-chart '{"data":"Done=5\nPending=3"}'
+    curl -s {{ "cli.mjs" | absURL }} | node - percentage a=20 b=150
 
-If you will run it more than once, save the file once (`curl -sO {{ "cli.mjs" | absURL }}`) and then use `node cli.mjs pie-chart '…'`.
+If you will run it more than once, save the file once (`curl -sO {{ "cli.mjs" | absURL }}`) and then use `node cli.mjs pie-chart data='Done=5, Open=3'`.
 
-Other commands: `list`, `link <tool> '<json>' [--present|--edit]`, `report <file.md> [--check]`. The exit code is 1 when `ok` is false.
+The input is `name=value` words, or one JSON object. Other commands: `list`, `link <tool> name=value … [--present|--edit]`, `report <file.md> [--check]`. The exit code is 1 when `ok` is false.
 
 ## Compressed links (`#z=`) for long data or reports
 

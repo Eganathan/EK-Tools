@@ -37,25 +37,27 @@ When the part after `#` is long, compress it with raw deflate and put the result
 
 ## From a script or an AI model {#from-a-script}
 
-You do not need to clone anything. The command-line tool is one file, it needs Node 18 or newer, and it fetches the tools it needs from this site, so it always runs the same code as the page.
+You do not need to clone anything. The command-line tool is one file. It needs Node 18 or newer, and it fetches the tools it needs from this site, so it always runs the same code as the page.
 
 ```bash
 # run it once, with nothing saved
-curl -s https://tools.eknath.dev/cli.mjs | node - pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
+curl -s https://tools.eknath.dev/cli.mjs | node - percentage a=20 b=150
 
 # use it often: save the file once, then the command is short
 curl -sO https://tools.eknath.dev/cli.mjs
-node cli.mjs pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
+node cli.mjs pie-chart data='Done=5, Open=3'
 
 # or straight from the GitHub repository, with npx
-npx github:Eganathan/EK-Tools pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
+npx github:Eganathan/EK-Tools percentage a=20 b=150
 ```
+
+The input is `name=value` words (put a value in quotes when it has spaces; `\n` inside a value is a new line), or one JSON object: `node cli.mjs pie-chart '{"data": "Done=5, Open=3"}'`.
 
 | Command | What it does |
 |---|---|
-| `<tool> '<json>'` | Runs the tool and prints `ok`, `summary`, `matches`, `notes`, `slots` and `view` as JSON. The exit code is 1 when `ok` is false, so a script can check it. |
+| `<tool> name=value …` | Runs the tool and prints `ok`, `summary`, `matches`, `notes`, `slots` and `view` as JSON. The exit code is 1 when `ok` is false, so a script can check it. |
 | `list` | Every tool and its title |
-| `link <tool> '<json>'` | Prints a link that opens the tool filled in. Add `--present` for the view-only link or `--edit` for the editable one. Long data is compressed for you. |
+| `link <tool> name=value …` | Prints a link that opens the tool filled in. Add `--present` for the view-only link or `--edit` for the editable one. Long data is compressed for you. |
 | `report <file.md>` | Prints one link for a report written in Markdown. Add `--check` to run it first and list the problems. |
 
 Inside a clone of the repository the same `node cli.mjs …` works with no network. Anywhere else it fetches the tools from the site, and `--base URL` points it at another copy.

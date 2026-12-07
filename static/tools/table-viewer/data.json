@@ -30,6 +30,7 @@
   }
  ],
  "example_link": "?title=Projects&table=Project%2CState%2CTodos%0ACore%2Copen%2C12%0ADocs%2Cdone%2C5%0ASite%2Copen%2C8&sort=-Todos&total=%2A",
+ "cli_example": "table='Name,Todos\\nCore,12\\nDocs,5'",
  "examples": [
   {
    "input": {

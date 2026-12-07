@@ -24,6 +24,7 @@
   }
  ],
  "example_link": "?title=Request+path&spec=group+Edge%3A+Browser%2C+CDN%0Agroup+Core%3A+API%2C+Auth%2C+DB%2C+Queue%0ABrowser+-%3E+CDN%3A+HTTPS%0ACDN+-%3E+API%3A+miss%0AAPI+-%3E+Auth%3A+verify+token%0AAPI+-%3E+DB%3A+read%2Fwrite%0AAPI+--%3E+Queue%3A+async+job",
+ "cli_example": "spec='Browser -> API -> DB'",
  "examples": [
   {
    "input": {

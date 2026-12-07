@@ -12,6 +12,7 @@
   }
  ],
  "example_link": "?title=Token+refresh+flow&messages=Browser+-%3E+API%3A+GET+%2Fprofile%0AAPI+-%3E+API%3A+verify+token%0AAPI+--%3E+Browser%3A+401+expired%0ABrowser+-%3E+Auth%3A+POST+%2Frefresh%0AAuth+-%3E+DB%3A+check+session%0ADB+--%3E+Auth%3A+valid%0AAuth+--%3E+Browser%3A+new+token",
+ "cli_example": "messages='User -> API: GET\\nAPI --> User: 200'",
  "examples": [
   {
    "input": {

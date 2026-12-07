@@ -41,6 +41,7 @@
   }
  ],
  "example_link": "?title=Notifications&users=50k&per_user_day=20&peak=4&payload_kb=3&retention_days=90&replicas=2",
+ "cli_example": "users=50k per_user_day=20",
  "examples": [
   {
    "input": {
