@@ -15,7 +15,16 @@
      "text": "-",
      "at": "line"
     }
-   ]
+   ],
+   "values": {
+    "intro": "A dash before the name",
+    "list": [
+     {
+      "value": "-Cost 5",
+      "meaning": "Lower is better for this criterion"
+     }
+    ]
+   }
   },
   {
    "name": "options",

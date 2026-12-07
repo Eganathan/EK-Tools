@@ -21,7 +21,16 @@
    "name": "sort",
    "type": "text",
    "label": "Sort by (optional)",
-   "hint": "A column name or number. Start with - for high to low: -Todos."
+   "hint": "A column name or number. Start with - for high to low: -Todos.",
+   "values": {
+    "intro": "A dash before the column",
+    "list": [
+     {
+      "value": "-Todos",
+      "meaning": "High to low"
+     }
+    ]
+   }
   },
   {
    "name": "filter",

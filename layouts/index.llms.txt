@@ -127,13 +127,26 @@ A complete example:
 
 ## Accepted values
 
-- `checklist`: markers at the start of a line are `[x]` done, `[~]` in progress, `[!]` blocked, `[ ]` pending. `done` and `pending` are lists of items that are forced to that state, and they are added to the ones in `items`.
-- `stats`: status is `ok`, `warn` or `danger`, written as `Label | Value | ok | note` or `Label = Value [ok]`. Also accepted: `pass`, `good`, `green` (ok); `warning`, `amber` (warn); `fail`, `error`, `red`, `down` (danger); `info` or none (neutral).
-- `diagram`: `direction` is `lr` (default) or `td` (also `tb`); `style` is `sketch` (default) or `clean`.
-- `journey`: `preset` is `hld`, `problem-solving` or `technical-writing`. Leave `preset` empty to write your own `steps`.
-- `percentage`: `mode` is `of` (A% of B), `whatpercent` (A is what % of B), `ofwhat` (A is B% of what), `change` (from A to B), `increase`, `decrease` or `difference`. Every answer is shown; `mode` picks the large one.
-- `reach-matrix`: link state is `yes`, `no` or `unproven` (also `ok`, `proven`, `blocked`, `?`).
-- `bar-chart`: `sort` is `value` (default), `name` or `none`.
+Generated from each tool's data file, the same source as the values table on its page.
+{{- range where .Site.RegularPages "Section" "tools" }}
+  {{- $page := . }}
+  {{- with .Params.tool }}
+    {{- $tool := . }}
+    {{- $d := readFile (printf "static/tools/%s/data.json" .) | transform.Unmarshal }}
+    {{- range $d.inputs }}
+      {{- $name := .name }}
+      {{- if .options }}
+- `{{ $tool }}` `{{ $name }}`:{{ with .default }} `{{ . }}` (default){{ end }}{{ range .options }}, `{{ .value }}` ({{ .label }}){{ end }}
+      {{- else if and .from (index $d .from) }}
+- `{{ $tool }}` `{{ $name }}`: {{ range $key, $v := index $d .from }}`{{ $key }}` ({{ $v.title }}); {{ end }}
+      {{- else if .values }}
+- `{{ $tool }}` `{{ $name }}`: {{ .values.intro }}: {{ range .values.list }}`{{ .value }}` = {{ .meaning }}{{ with .also }} (also {{ delimit . ", " }}){{ end }}; {{ end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+Other limits: `checklist` `done` and `pending` are lists of items forced to that state, added to the ones in `items`. `percentage` shows every answer and `mode` picks the large one. A `journey` with no `preset` uses your own `steps`.
 
 ## Tools
 

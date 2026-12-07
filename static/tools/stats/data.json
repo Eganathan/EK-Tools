@@ -103,7 +103,51 @@
      "use": "ok, warn or danger"
     }
    ],
-   "editor": "stats"
+   "editor": "stats",
+   "values": {
+    "intro": "The status, as the third cell (Label | Value | ok) or in brackets at the end (Label = Value [ok])",
+    "list": [
+     {
+      "value": "ok",
+      "meaning": "Good",
+      "also": [
+       "pass",
+       "good",
+       "green",
+       "up"
+      ]
+     },
+     {
+      "value": "warn",
+      "meaning": "Needs a look",
+      "also": [
+       "warning",
+       "amber",
+       "yellow",
+       "slow"
+      ]
+     },
+     {
+      "value": "danger",
+      "meaning": "Failing",
+      "also": [
+       "fail",
+       "error",
+       "red",
+       "bad",
+       "down"
+      ]
+     },
+     {
+      "value": "(none)",
+      "meaning": "No colour",
+      "also": [
+       "info",
+       "neutral"
+      ]
+     }
+    ]
+   }
   }
  ],
  "example_link": "?title=Release+check&metrics=Tests+%7C+178%2F178+%7C+ok+%7C+all+suites%0AHugo+build+%7C+45+ms+%7C+ok%0AWarnings+%7C+2+%7C+warn+%7C+stale+docs%0AErrors+%7C+0+%7C+ok",

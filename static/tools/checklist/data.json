@@ -45,7 +45,31 @@
      "use": "[ ] [x] [~] or [!]"
     }
    ],
-   "editor": "checklist"
+   "editor": "checklist",
+   "values": {
+    "intro": "Start a line with a marker (a leading dash or number is fine)",
+    "list": [
+     {
+      "value": "[ ]",
+      "meaning": "Pending (also: no marker)"
+     },
+     {
+      "value": "[x]",
+      "meaning": "Done",
+      "also": [
+       "[✓]"
+      ]
+     },
+     {
+      "value": "[~]",
+      "meaning": "In progress"
+     },
+     {
+      "value": "[!]",
+      "meaning": "Blocked"
+     }
+    ]
+   }
   },
   {
    "name": "done",

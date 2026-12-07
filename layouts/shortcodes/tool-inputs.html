@@ -8,4 +8,25 @@
 <tr><td><code>{{ .name }}</code></td><td>{{ .label }}{{ with .hint }}. {{ . }}{{ end }}</td></tr>
 {{- end }}
 </tbody></table>
+{{- range $d.inputs }}
+{{- $name := .name }}{{ $label := .label }}
+{{- if .options }}
+<h3 id="values-{{ $name }}">Values for <code>{{ $name }}</code></h3>
+<table><thead><tr><th>Value</th><th>Shows</th></tr></thead><tbody>
+{{- with .default }}<tr><td><code>{{ . }}</code></td><td>Default: what you get when the parameter is left out</td></tr>{{ end }}
+{{- range .options }}<tr><td><code>{{ .value }}</code></td><td>{{ .label }}</td></tr>{{ end }}
+</tbody></table>
+{{- else if and .from (index $d .from) }}
+<h3 id="values-{{ $name }}">Values for <code>{{ $name }}</code></h3>
+<table><thead><tr><th>Value</th><th>Shows</th></tr></thead><tbody>
+{{- range $key, $v := index $d .from }}<tr><td><code>{{ $key }}</code></td><td>{{ $v.title }}</td></tr>{{ end }}
+</tbody></table>
+{{- else if .values }}
+<h3 id="values-{{ $name }}">Values for <code>{{ $name }}</code></h3>
+<p>{{ .values.intro }}.</p>
+<table><thead><tr><th>Write</th><th>Meaning</th><th>Also accepted</th></tr></thead><tbody>
+{{- range .values.list }}<tr><td><code>{{ .value }}</code></td><td>{{ .meaning }}</td><td>{{ with .also }}{{ range $i, $a := . }}{{ if $i }}, {{ end }}<code>{{ $a }}</code>{{ end }}{{ end }}</td></tr>{{ end }}
+</tbody></table>
+{{- end }}
+{{- end }}
 <p class="tool-more">Every tool also takes <code>title</code>, <code>description</code>, <code>summary</code>, <code>legend</code> and <code>note</code> (optional text), and <code>mode</code>. See <a href="{{ "how-links-work/" | relURL }}">how the links work</a>.</p>

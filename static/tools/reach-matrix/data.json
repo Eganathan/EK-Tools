@@ -71,7 +71,36 @@
      "say": "a state",
      "use": "yes, no or unproven"
     }
-   ]
+   ],
+   "values": {
+    "intro": "The state, after the arrow: A -> B | state",
+    "list": [
+     {
+      "value": "yes",
+      "meaning": "Proven to work",
+      "also": [
+       "ok",
+       "proven"
+      ]
+     },
+     {
+      "value": "no",
+      "meaning": "Proven not to work",
+      "also": [
+       "blocked"
+      ]
+     },
+     {
+      "value": "unproven",
+      "meaning": "Nobody has checked",
+      "also": [
+       "unknown",
+       "maybe",
+       "?"
+      ]
+     }
+    ]
+   }
   }
  ],
  "example_link": "?title=Can+the+parts+talk%3F&parts=Build+server%2C+Chat%2C+Cloud+function&links=Build+server+-%3E+Cloud+function+%7C+yes+%7C+HTTPS+call+tested%0ACloud+function+-%3E+Chat+%7C+unproven+%7C+needs+an+outbound+rule%0ABuild+server+-%3E+Chat+%7C+no+%7C+blocked+by+the+firewall",
