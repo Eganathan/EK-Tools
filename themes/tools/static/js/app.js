@@ -549,15 +549,18 @@ async function start(form) {
     }
   };
   const rowEditors = data.inputs.filter(i => i.editor && ROW_FORMATS[i.editor]).map(i => ({ input: i, fmt: ROW_FORMATS[i.editor], el: () => form.elements[i.name], box: form.querySelector(`[data-rows="${i.name}"]`) }));
-  const rowHtml = (fmt, row, n) => `<div class="ek-row" data-n="${n}">${fmt.columns.map(c => {
+  const rowHtml = (fmt, row, n) => `<div class="ek-row" data-n="${n}" data-raw="${esc(row.__raw ?? '')}">${fmt.columns.map(c => {
     const label = `${esc(c.label)}, row ${n + 1}`, v = row[c.key] ?? '';
     const control = c.options
       ? `<select class="ek-select" data-key="${c.key}" aria-label="${label}">${c.options.map(([val, text]) => `<option value="${esc(val)}"${v === val ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`
-      : `<input class="ek-input" data-key="${c.key}" type="text" value="${esc(v)}" placeholder="${esc(c.hint ?? '')}" aria-label="${label}" autocomplete="off">`;
+      : `<input class="ek-input" data-key="${c.key}" type="text" value="${esc(v)}" placeholder="${esc(c.hint ?? '')}" title="${esc(v)}" aria-label="${label}" autocomplete="off">`;
     return `<span class="ek-cell${c.wide ? ' is-wide' : ''}${c.grow ? ' is-grow' : ''}${c.half ? ' is-half' : ''}">${control}</span>`;
   }).join('')}<button type="button" class="ek-btn ek-btn-sm ek-btn-quiet ek-row-x" data-rowdel="${n}" aria-label="Remove row ${n + 1}">×</button></div>`;
-  const rowsFromDom = ed => [...ed.box.querySelectorAll('.ek-row')].map(r => Object.fromEntries([...r.querySelectorAll('[data-key]')].map(c => [c.dataset.key, c.value])));
-  const rowsToText = (ed, rows) => rows.map(ed.fmt.format).filter(Boolean).join('\n');
+  const rowsFromDom = ed => [...ed.box.querySelectorAll('.ek-row')].map(r => ({ ...Object.fromEntries([...r.querySelectorAll('[data-key]')].map(c => [c.dataset.key, c.value])), __raw: r.dataset.raw }));
+  // A row you have not changed keeps the line exactly as it was written, so opening Rows never rewrites your text.
+  const sameRow = (ed, row) => row.__raw && ed.fmt.columns.every(c => (ed.fmt.parse(row.__raw)[c.key] ?? '') === (row[c.key] ?? ''));
+  const lineOf = (ed, row) => sameRow(ed, row) ? row.__raw.trim() : ed.fmt.format(row);
+  const rowsToText = (ed, rows) => rows.map(r => lineOf(ed, r)).filter(Boolean).join('\n');
   const drawRows = (ed, rows) => {
     ed.box.innerHTML = `${rows.map((r, n) => rowHtml(ed.fmt, r, n)).join('')}<p class="ek-rows-add"><button type="button" class="ek-btn ek-btn-sm" data-rowadd>+ ${esc(ed.fmt.add)}</button></p>`;
   };
@@ -566,8 +569,8 @@ async function start(form) {
     for (const ed of rowEditors) {
       if (ed.box.hidden || ed.box.contains(document.activeElement)) continue;
       const text = String(ed.el().value ?? '');
-      if (ed.box.childElementCount && rowsToText(ed, rowsFromDom(ed)) === text.split('\n').map(l => l.trim()).filter(Boolean).map(l => ed.fmt.format(ed.fmt.parse(l))).filter(Boolean).join('\n')) continue;
-      const rows = text.split('\n').filter(l => l.trim()).map(ed.fmt.parse);
+      if (ed.box.childElementCount && rowsToText(ed, rowsFromDom(ed)) === text.split('\n').map(l => l.trim()).filter(Boolean).join('\n')) continue;
+      const rows = text.split('\n').filter(l => l.trim()).map(l => ({ ...ed.fmt.parse(l), __raw: l }));
       drawRows(ed, rows.length ? rows : [Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]);
     }
   };
@@ -575,6 +578,7 @@ async function start(form) {
     const rows = mode === 'rows', field = ed.box.closest('.ek-field');
     ed.box.hidden = !rows; ed.el().hidden = rows;
     field.querySelector('.ek-insert')?.toggleAttribute('hidden', rows);
+    field.querySelector('.ek-hint')?.toggleAttribute('hidden', rows);
     field.querySelectorAll('[data-rowmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rowmode === mode)));
     if (rows) syncRows();
     if (remember) { try { localStorage.setItem(`ek-tools:editor:${data.tool}`, mode); } catch { /* storage blocked */ } }
@@ -591,7 +595,7 @@ async function start(form) {
       ed.el().dispatchEvent(new Event('input', { bubbles: true }));
       ed.box.querySelector(add ? '.ek-row:last-of-type [data-key]' : '[data-key]')?.focus();
     });
-    const edit = event => { if (event.target.matches?.('[data-key]')) pushRows(ed); };
+    const edit = event => { if (event.target.matches?.('[data-key]')) { if (event.target.tagName === 'INPUT') event.target.title = event.target.value; pushRows(ed); } };
     ed.box.addEventListener('input', edit); ed.box.addEventListener('change', edit);
     let saved = ''; try { saved = localStorage.getItem(`ek-tools:editor:${data.tool}`) ?? ''; } catch { /* storage blocked */ }
     setRowMode(ed, saved === 'text' ? 'text' : 'rows', false);

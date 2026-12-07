@@ -764,4 +764,6 @@
 .ek-row .ek-cell .ek-input,.ek-row .ek-cell .ek-select { width:100%;min-height:36px; }
 .ek-row-x { min-height:36px;padding:0;font-size:18px;line-height:1; }
 .ek-rows-add { margin:0; }
-@media (max-width:640px) { .ek-row { padding:8px;border:1px solid var(--ek-border);border-radius:10px; } }
+@media (max-width:640px) { .ek-row .ek-cell,.ek-row .ek-cell.is-half,.ek-row .ek-cell.is-grow { grid-column:1 / 7; } .ek-row { padding:8px;border:1px solid var(--ek-border);border-radius:10px; } }
+
+.ek-hint[hidden] { display:none !important; }
