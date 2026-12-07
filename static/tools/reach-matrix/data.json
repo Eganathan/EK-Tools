@@ -15,7 +15,63 @@
    "type": "textarea",
    "label": "Links: A -> B | yes, no or unproven | how",
    "hint": "One per line. A link nobody has proven is a guess.",
-   "rows": 5
+   "rows": 5,
+   "insert": [
+    {
+     "label": "->",
+     "text": " -> ",
+     "at": "caret"
+    },
+    {
+     "label": "yes",
+     "text": " | yes",
+     "at": "end"
+    },
+    {
+     "label": "no",
+     "text": " | no",
+     "at": "end"
+    },
+    {
+     "label": "unproven",
+     "text": " | unproven",
+     "at": "end"
+    }
+   ],
+   "check": [
+    {
+     "kind": "needs",
+     "any": [
+      "->",
+      "-->",
+      "<->",
+      "→",
+      "=>"
+     ],
+     "use": "needs an arrow, like Chat -> Server | yes"
+    },
+    {
+     "kind": "cell",
+     "sep": "|",
+     "index": 1,
+     "allowed": [
+      "yes",
+      "y",
+      "ok",
+      "proven",
+      "no",
+      "n",
+      "blocked",
+      "unproven",
+      "unknown",
+      "?",
+      "maybe",
+      ""
+     ],
+     "say": "a state",
+     "use": "yes, no or unproven"
+    }
+   ]
   }
  ],
  "example_link": "?title=Can+the+parts+talk%3F&parts=Build+server%2C+Chat%2C+Cloud+function&links=Build+server+-%3E+Cloud+function+%7C+yes+%7C+HTTPS+call+tested%0ACloud+function+-%3E+Chat+%7C+unproven+%7C+needs+an+outbound+rule%0ABuild+server+-%3E+Chat+%7C+no+%7C+blocked+by+the+firewall",

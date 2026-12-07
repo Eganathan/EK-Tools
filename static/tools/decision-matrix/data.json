@@ -8,7 +8,14 @@
    "type": "textarea",
    "label": "Criteria with weights",
    "hint": "Cost 5, Speed 3, Risk 4. Start with - when lower is better: -Cost 5.",
-   "rows": 3
+   "rows": 3,
+   "insert": [
+    {
+     "label": "Lower is better",
+     "text": "-",
+     "at": "line"
+    }
+   ]
   },
   {
    "name": "options",

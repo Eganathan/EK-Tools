@@ -11,9 +11,21 @@
   },
   {
    "name": "sort",
-   "type": "text",
+   "type": "select",
    "label": "Sort",
-   "hint": "value (largest first, the default), name or none."
+   "hint": "The order of the bars.",
+   "options": [
+    {
+     "value": "name",
+     "label": "By name"
+    },
+    {
+     "value": "none",
+     "label": "As written"
+    }
+   ],
+   "empty": "Largest first (default)",
+   "default": "value"
   },
   {
    "name": "unit",

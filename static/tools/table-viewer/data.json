@@ -8,7 +8,14 @@
    "type": "textarea",
    "label": "Table: paste Markdown or CSV",
    "hint": "The first row is the column names. Markdown tables with | and CSV or TSV both work.",
-   "rows": 7
+   "rows": 7,
+   "insert": [
+    {
+     "label": "Next cell |",
+     "text": " | ",
+     "at": "caret"
+    }
+   ]
   },
   {
    "name": "sort",

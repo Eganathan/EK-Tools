@@ -449,26 +449,32 @@ async function start(form) {
   await Promise.all(Object.keys(data.embeds ?? {}).map(async tool => { try { const [mod, d] = await Promise.all([import(toolUrl(tool, 'logic.mjs')), fetch(toolUrl(tool, 'data.json')).then(r => r.json())]); loaded[tool] = { run: mod.run, data: d }; } catch { /* that tool will show as unavailable */ } }));
   const host = { run: (tool, input) => { if (!loaded[tool]) throw new Error('it could not be loaded'); return loaded[tool].run(loaded[tool].data, input, host); } };
   const field = input => {
-    const preset = query.get(input.name) ?? '', fid = `${id}-${esc(input.name)}`;
+    let preset = query.get(input.name) ?? '', fid = `${id}-${esc(input.name)}`;
     if (input.type === 'choices') {
       const picked = new Set(preset.split(',').filter(Boolean));
       const boxes = data[input.from].map(o => `<label class="ek-choice"><input type="checkbox" name="${esc(input.name)}" value="${esc(o.id)}"${picked.has(o.id) ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('');
       return `<fieldset class="ek-field"><legend>${esc(input.label)}</legend>${boxes}</fieldset>`;
     }
     if (input.type === 'select') {
-      const opts = Object.entries(data[input.from]).map(([key, v]) => `<option value="${esc(key)}"${preset === key ? ' selected' : ''}>${esc(v.title)}</option>`).join('');
+      if (input.default && preset === input.default) preset = '';
+      let list = input.options ? input.options.map(o => [o.value, o.label]) : Object.entries(data[input.from]).map(([key, v]) => [key, v.title]);
+      // A value that came in through the address but is not in the list (for example "tb") stays selectable, so opening the link changes nothing.
+      if (preset && !list.some(([key]) => key === preset)) list = [...list, [preset, preset]];
+      const opts = list.map(([key, label]) => `<option value="${esc(key)}"${preset === key ? ' selected' : ''}>${esc(label)}</option>`).join('');
       return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label><select class="ek-select" id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>${esc(input.empty ?? '(my own steps)')}</option>${opts}</select>${input.hint ? `<p class="ek-hint">${esc(input.hint)}</p>` : ''}</div>`;
     }
     const hintAttr = input.hint ? ` aria-describedby="${fid}-hint"` : '';
     const control = input.type === 'textarea'
       ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}"${hintAttr}>${esc(preset)}</textarea>`
       : `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off"${hintAttr}>`;
-    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${control}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
+    const insert = input.insert ? `<div class="ek-insert" role="group" aria-label="Insert into ${esc(input.label)}">${input.insert.map((b, i) => `<button type="button" class="ek-btn ek-btn-sm" data-insert="${esc(input.name)}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '';
+    const problems = input.check ? `<p class="ek-problem" data-problems="${esc(input.name)}" role="status" hidden></p>` : '';
+    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${insert}${control}${problems}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
   };
   const optionalOpen = SLOTS.some(slot => query.get(slot.name));
   const optional = `<details class="ek-more"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
   const names = [...data.inputs.map(i => i.name), ...SLOTS.map(slot => slot.name)];
-  const example = data.example_link ? `<button type="button" class="ek-btn ek-btn-sm" data-example>Load an example</button>` : '';
+  const example = data.example_link ? `<button type="button" class="ek-btn ek-btn-sm" data-example>Reset to example</button>` : '';
   const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
   const item = (attr, text) => `<button type="button" role="menuitem" class="ek-menu-item" ${attr}>${text}</button>`;
   const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
@@ -512,7 +518,51 @@ async function start(form) {
     if (token !== addressToken || url === location.href) return;
     (push ? history.pushState : history.replaceState).call(history, null, '', url);
   };
+  // Line by line help under a text box: which line is wrong, and what is allowed there.
+  const lineProblems = (rules, text) => {
+    const found = [];
+    text.replace(/\r/g, '').split('\n').forEach((raw, i) => {
+      const line = raw.replace(/^\s*(?:[-*+•]|\d+[.)])\s+/, '').trim(), n = i + 1; if (!line) return;
+      for (const r of rules) {
+        let bad = null;
+        if (r.kind === 'needs' && !r.any.some(t => line.includes(t)) && !/^group\s/i.test(line)) bad = `Line ${n} ${r.use}.`;
+        else if (r.kind === 'cells' && line.split(r.sep).filter(c => c.trim()).length < r.min) bad = `Line ${n} ${r.use}.`;
+        else if (r.kind === 'marker') { const m = /^\[\s*([^\]]*?)\s*\]/.exec(line); if (m && !r.allowed.includes(m[1])) bad = `Line ${n}: “[${m[1]}]” is not ${r.say}. Use ${r.use}.`; }
+        else if (r.kind === 'tag') { const m = /\[([a-zA-Z]+)\]\s*$/.exec(line); if (m && !r.allowed.includes(m[1].toLowerCase())) bad = `Line ${n}: “${m[1]}” is not ${r.say}. Use ${r.use}.`; }
+        else if (r.kind === 'cell' && line.includes(r.sep)) { const raw = (line.split(r.sep)[r.index] ?? '').trim(); if (!r.allowed.includes(raw.toLowerCase())) bad = `Line ${n}: “${raw}” is not ${r.say}. Use ${r.use}.`; }
+        if (bad) { found.push(bad); break; }
+      }
+    });
+    return found;
+  };
+  const checkLines = () => {
+    for (const input of data.inputs) {
+      if (!input.check) continue;
+      const box = form.querySelector(`[data-problems="${input.name}"]`); if (!box) continue;
+      const found = lineProblems(input.check, String(form.elements[input.name]?.value ?? '')).slice(0, 3);
+      box.hidden = !found.length; box.textContent = found.join(' ');
+    }
+  };
+  // The buttons under a text box write the syntax for you: at the cursor, at the start of the line, or at its end.
+  form.addEventListener('click', event => {
+    const b = event.target.closest?.('[data-insert]'); if (!b) return;
+    const input = data.inputs.find(i => i.name === b.dataset.insert), spec = input.insert[Number(b.dataset.i)], el = form.elements[input.name];
+    const v = el.value, a = el.selectionStart ?? v.length, z = el.selectionEnd ?? a;
+    const lineStart = v.lastIndexOf('\n', a - 1) + 1, lineEnd = (i => i < 0 ? v.length : i)(v.indexOf('\n', a));
+    let next, caret;
+    if (spec.at === 'line') {
+      const lineText = v.slice(lineStart, lineEnd).replace(/^\s*(?:\[[^\]]*\]\s*)?/, '');
+      next = v.slice(0, lineStart) + spec.text + lineText + v.slice(lineEnd); caret = lineStart + spec.text.length + lineText.length;
+      if (!v) { next = spec.text; caret = next.length; }
+    } else if (spec.at === 'end') {
+      const lineText = v.slice(lineStart, lineEnd).replace(/\s*\[[a-zA-Z]+\]\s*$/, '').replace(/\s*\|\s*(?:yes|no|unproven)\s*$/i, '');
+      next = v.slice(0, lineStart) + lineText + spec.text + v.slice(lineEnd); caret = lineStart + lineText.length + spec.text.length;
+    } else { next = v.slice(0, a) + spec.text + v.slice(z); caret = a + spec.text.length; }
+    el.value = next; el.focus(); el.setSelectionRange(caret, caret);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   const update = () => {
+    checkLines();
     const input = read(), hasValues = names.some(name => query.get(name));
     last = (query.problem && !hasValues) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
     if (query.problem && hasValues) last = { ...last, notes: [query.problem, ...(last.notes ?? [])] };

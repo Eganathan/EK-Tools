@@ -8,19 +8,57 @@
    "type": "textarea",
    "label": "Nodes, arrows, and groups",
    "hint": "Write A -> B: label (--> for dashed, <-> for both ways). Use \"group Zone: A, B\" to box parts together.",
-   "rows": 7
+   "rows": 7,
+   "insert": [
+    {
+     "label": "->",
+     "text": " -> ",
+     "at": "caret"
+    },
+    {
+     "label": "-->",
+     "text": " --> ",
+     "at": "caret"
+    },
+    {
+     "label": "<->",
+     "text": " <-> ",
+     "at": "caret"
+    },
+    {
+     "label": "Group",
+     "text": "group Name: A, B",
+     "at": "line"
+    }
+   ]
   },
   {
    "name": "direction",
-   "type": "text",
+   "type": "select",
    "label": "Direction",
-   "hint": "lr (left to right, default) or td (top down)."
+   "hint": "Which way the arrows run.",
+   "options": [
+    {
+     "value": "td",
+     "label": "Top down"
+    }
+   ],
+   "empty": "Left to right (default)",
+   "default": "lr"
   },
   {
    "name": "style",
-   "type": "text",
+   "type": "select",
    "label": "Style",
-   "hint": "sketch (hand-drawn look, default) or clean."
+   "hint": "The look of the boxes.",
+   "options": [
+    {
+     "value": "clean",
+     "label": "Clean"
+    }
+   ],
+   "empty": "Sketch (default)",
+   "default": "sketch"
   }
  ],
  "example_link": "?title=Request+path&spec=group+Edge%3A+Browser%2C+CDN%0Agroup+Core%3A+API%2C+Auth%2C+DB%2C+Queue%0ABrowser+-%3E+CDN%3A+HTTPS%0ACDN+-%3E+API%3A+miss%0AAPI+-%3E+Auth%3A+verify+token%0AAPI+-%3E+DB%3A+read%2Fwrite%0AAPI+--%3E+Queue%3A+async+job",

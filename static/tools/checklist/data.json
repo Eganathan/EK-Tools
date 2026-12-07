@@ -6,7 +6,45 @@
    "name": "items",
    "type": "textarea",
    "label": "Items: paste a task list",
-   "hint": "One item per line. Mark with [x] done, [~] in progress, [!] blocked or [ ] pending, like a Markdown task list. Or separate items with commas."
+   "hint": "One item per line. Mark with [x] done, [~] in progress, [!] blocked or [ ] pending, like a Markdown task list. Or separate items with commas.",
+   "insert": [
+    {
+     "label": "To do",
+     "text": "[ ] ",
+     "at": "line"
+    },
+    {
+     "label": "Done",
+     "text": "[x] ",
+     "at": "line"
+    },
+    {
+     "label": "In progress",
+     "text": "[~] ",
+     "at": "line"
+    },
+    {
+     "label": "Blocked",
+     "text": "[!] ",
+     "at": "line"
+    }
+   ],
+   "check": [
+    {
+     "kind": "marker",
+     "allowed": [
+      "x",
+      "X",
+      "✓",
+      "✔",
+      "~",
+      "!",
+      ""
+     ],
+     "say": "a marker",
+     "use": "[ ] [x] [~] or [!]"
+    }
+   ]
   },
   {
    "name": "done",

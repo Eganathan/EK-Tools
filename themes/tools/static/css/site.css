@@ -741,3 +741,10 @@
 /* A command to copy: long lines wrap on the screen (what is copied is unchanged), so no part of it is hidden behind a sideways scroll */
 .tool-cmd pre,.tool-cmd pre code { white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal; }
 .tool-cmd pre { overflow-x:visible; }
+
+/* Help while editing: the syntax is shown, not hidden until focus; buttons write it; a problem names its line. */
+.sim-fields .ek-field:has(textarea) > .ek-hint { display:block; }
+.ek-insert { display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px; }
+.ek-insert .ek-btn { min-height:30px;padding:2px 10px;font-family:var(--ek-font-mono, ui-monospace, monospace);font-size:12px; }
+.ek-problem { margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--ek-danger,#f0716f);border-radius:4px;background:color-mix(in srgb, var(--ek-danger,#f0716f) 10%, transparent);font-size:12.5px;line-height:1.45;color:var(--ek-text); }
+.ek-problem[hidden] { display:none; }

@@ -8,7 +8,22 @@
    "type": "textarea",
    "label": "Failures: Part | What fails | Effect | Handling",
    "hint": "One per line. A failure with no handling is flagged.",
-   "rows": 6
+   "rows": 6,
+   "insert": [
+    {
+     "label": "Next cell |",
+     "text": " | ",
+     "at": "caret"
+    }
+   ],
+   "check": [
+    {
+     "kind": "cells",
+     "sep": "|",
+     "min": 2,
+     "use": "needs at least two cells: Part | What fails | Effect | Handling"
+    }
+   ]
   }
  ],
  "example_link": "?title=What+if+it+breaks%3F&rows=Chat+webhook+%7C+times+out+%7C+the+message+is+lost+%7C+retry+three+times%2C+then+log%0ABuild+server+%7C+is+down+%7C+no+summary+is+sent+%7C+%0ACloud+function+%7C+returns+an+error+%7C+the+user+sees+nothing",
