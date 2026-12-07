@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'percent'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'percent'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const last = view.steps.length - 1;
     const nodes = view.steps.map((label, i) => `<li class="tool-step${i === 0 ? ' is-start' : i === last ? ' is-end' : ''}" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span>${last > 0 && (i === 0 || i === last) ? `<span class="tool-step-tag">${i === 0 ? 'Start' : 'End'}</span>` : ''}</li>`).join('');
@@ -208,6 +208,22 @@ function drawMore(view) {
     const head = view.options.map((opt, idx) => `<th scope="col" class="${idx === view.highlight ? 'cm-best' : ''}">${esc(opt)}${idx === view.highlight ? ' <span class="cm-badge">preferred</span>' : ''}</th>`).join('');
     const body = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, idx) => `<td class="${idx === view.highlight ? 'cm-best' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('');
     return `<div class="tool-view tb-wrap"><table class="tb cm"><thead><tr><th scope="col">${esc(view.aspectLabel)}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  if (view.type === 'quadrant') {
+    // A square plot, x to the right and y upward. Dots carry a number; the list under the plot has the names, so dots that sit close do not hide each other.
+    const X0 = 62, Y0 = 16, W = 420, H = 380, px = x => X0 + (x / view.max) * W, py = y => Y0 + H - (y / view.max) * H;
+    const corner = [[X0 + 10, Y0 + 20, 'start'], [X0 + W - 10, Y0 + 20, 'end'], [X0 + 10, Y0 + H - 12, 'start'], [X0 + W - 10, Y0 + H - 12, 'end']];
+    const names = view.names.map((n, i) => `<text class="qd-name${view.hasNames ? '' : ' is-dim'}" x="${corner[i][0]}" y="${corner[i][1]}" text-anchor="${corner[i][2]}">${esc(n)}</text>`).join('');
+    const dots = view.points.map(p => `<g class="qd-dot q${p.quadrant}"><circle cx="${px(p.x)}" cy="${py(p.y)}" r="12"><title>${esc(`${p.label} (${p.x}, ${p.y})`)}</title></circle><text x="${px(p.x)}" y="${py(p.y) + 4}" text-anchor="middle">${p.n}</text></g>`).join('');
+    const list = view.points.map(p => `<li><span class="qd-n q${p.quadrant}">${p.n}</span><span><strong>${esc(p.label)}</strong>${p.note ? ` <span class="qd-note">${esc(p.note)}</span>` : ''}<span class="qd-where">${esc(view.names[p.quadrant])} · ${p.x}, ${p.y}</span></span></li>`).join('');
+    const svg = `<svg class="qd-svg" viewBox="0 0 ${X0 + W + 14} ${Y0 + H + 50}" role="img" aria-label="${esc(`Quadrant of ${view.points.length} points${view.xLabel ? `, ${view.xLabel} across` : ''}${view.yLabel ? `, ${view.yLabel} upward` : ''}`)}">`
+      + `<rect class="qd-plot" x="${X0}" y="${Y0}" width="${W}" height="${H}"/><line class="qd-mid" x1="${X0 + W / 2}" y1="${Y0}" x2="${X0 + W / 2}" y2="${Y0 + H}"/><line class="qd-mid" x1="${X0}" y1="${Y0 + H / 2}" x2="${X0 + W}" y2="${Y0 + H / 2}"/>`
+      + names + dots
+      + `<text class="qd-axis" x="${X0 + W / 2}" y="${Y0 + H + 36}" text-anchor="middle">${esc(view.xLabel)}${view.xLabel ? ' →' : ''}</text>`
+      + `<text class="qd-end" x="${X0}" y="${Y0 + H + 16}" text-anchor="start">0</text><text class="qd-end" x="${X0 + W}" y="${Y0 + H + 16}" text-anchor="end">${view.max}</text>`
+      + `<text class="qd-axis" transform="translate(16 ${Y0 + H / 2}) rotate(-90)" text-anchor="middle">${esc(view.yLabel)}${view.yLabel ? ' →' : ''}</text>`
+      + `<text class="qd-end" x="${X0 - 8}" y="${Y0 + H}" text-anchor="end">0</text><text class="qd-end" x="${X0 - 8}" y="${Y0 + 10}" text-anchor="end">${view.max}</text></svg>`;
+    return `<div class="tool-view qd">${svg}<ol class="qd-list">${list}</ol></div>`;
   }
   if (view.type === 'lookup') {
     const rows = view.rows.map(r => `<tr class="${r.hit ? 'lk-hit' : ''}"><th scope="row">${esc(r.maxLabel)}${r.hit ? ' <span class="lk-badge">match</span>' : ''}</th><td><strong>${esc(r.answer)}</strong></td><td class="tb-formula">${esc(r.note || '')}</td></tr>`).join('');
@@ -375,7 +391,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'percent'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'percent'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -540,6 +556,12 @@ async function start(form) {
       columns: [{ key: 'state', label: 'State', options: [['', 'To do'], ['x', 'Done'], ['~', 'In progress'], ['!', 'Blocked']] }, { key: 'text', label: 'Item', hint: 'Write the tests', grow: true }],
       parse(line) { const m = /^\[\s*([^\]]*?)\s*\]\s*(.*)$/.exec(bullet(line)); const mark = m ? m[1] : ''; return { state: ({ x: 'x', X: 'x', '✓': 'x', '✔': 'x', '~': '~', '!': '!' })[mark] ?? '', text: m ? m[2] : bullet(line) }; },
       format: r => r.text ? `[${r.state || ' '}] ${r.text}` : ''
+    },
+    quadrant: {
+      add: 'Add a point',
+      columns: [{ key: 'label', label: 'Label', hint: 'Search box', half: true }, { key: 'x', label: 'x', hint: '2' }, { key: 'y', label: 'y', hint: '8' }, { key: 'note', label: 'Note (optional)', hint: 'people ask for it daily', wide: true }],
+      parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return { label: c[0] ?? '', x: c[1] ?? '', y: c[2] ?? '', note: c.slice(3).join(' | ') }; },
+      format: r => (r.label || r.x || r.y) ? [r.label, r.x, r.y, ...(r.note ? [r.note] : [])].join(' | ') : ''
     },
     'failure-table': {
       add: 'Add a failure',

@@ -20,7 +20,8 @@
   "sequence": "messages",
   "diagram": "spec",
   "palette": "color",
-  "percentage": "a"
+  "percentage": "a",
+  "quadrant": "points"
  },
  "inputs": [
   {

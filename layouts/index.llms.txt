@@ -113,6 +113,7 @@ A complete example:
 - Parts, boxes, arrows and groups (an architecture): `diagram`
 - Two to five options side by side in words: `compare`
 - Options scored against weighted criteria, to rank them: `decision-matrix`
+- Items placed by two scores in four named areas (effort against impact): `quadrant`
 - Which parts talk to which, and whether it is proven: `reach-matrix`
 - What can fail and how it is handled: `failure-table`
 - Dated milestones: `timeline`

@@ -1,0 +1,168 @@
+{
+ "tool": "quadrant",
+ "title": "Quadrant: a 2x2 grid",
+ "primary": "points",
+ "inputs": [
+  {
+   "name": "points",
+   "type": "textarea",
+   "label": "Points: Label | x | y | note",
+   "hint": "One per line. x grows to the right, y grows upward, both from 0 to the scale (10 by default). The note is optional.",
+   "rows": 6,
+   "insert": [
+    {
+     "label": "Next cell |",
+     "text": " | ",
+     "at": "caret"
+    }
+   ],
+   "check": [
+    {
+     "kind": "cells",
+     "sep": "|",
+     "min": 3,
+     "use": "needs a label, an x and a y: Search box | 2 | 8"
+    }
+   ],
+   "editor": "quadrant"
+  },
+  {
+   "name": "x_label",
+   "type": "text",
+   "label": "Bottom axis (x)",
+   "hint": "For example Effort."
+  },
+  {
+   "name": "y_label",
+   "type": "text",
+   "label": "Side axis (y)",
+   "hint": "For example Impact."
+  },
+  {
+   "name": "quadrants",
+   "type": "text",
+   "label": "The four areas",
+   "hint": "Four names in this order: top left, top right, bottom left, bottom right. For example: Quick wins, Big bets, Fill-ins, Avoid."
+  },
+  {
+   "name": "max",
+   "type": "text",
+   "label": "Scale",
+   "hint": "The top of both scales. 10 by default."
+  }
+ ],
+ "example_link": "?title=Which+one+first%3F&x_label=Effort&y_label=Impact&quadrants=Quick+wins%2C+Big+bets%2C+Fill-ins%2C+Avoid&points=Search+box+%7C+2+%7C+8+%7C+people+ask+for+it+daily%0ADark+mode+%7C+3+%7C+5%0AOffline+sync+%7C+9+%7C+9+%7C+the+big+one%0ANew+logo+%7C+6+%7C+2",
+ "cli_example": "points='Search | 2 | 8\\nRewrite | 9 | 9'",
+ "examples": [
+  {
+   "input": {
+    "points": "Search box | 2 | 8 | quick\nRewrite | 9 | 9",
+    "quadrants": "Quick wins, Big bets, Fill-ins, Avoid"
+   },
+   "ids": [
+    "Search box",
+    "Rewrite"
+   ],
+   "details": [
+    "Quick wins (x 2, y 8): quick",
+    "Big bets (x 9, y 9)"
+   ],
+   "summary": "2 points: 1 in Quick wins, 1 in Big bets"
+  },
+  {
+   "input": {
+    "points": "A | 5 | 5"
+   },
+   "ids": [
+    "A"
+   ],
+   "details": [
+    "Top right (x 5, y 5)"
+   ]
+  },
+  {
+   "input": {
+    "points": "A | 0 | 0\nB | 4.9 | 5.1"
+   },
+   "ids": [
+    "A",
+    "B"
+   ],
+   "details": [
+    "Bottom left (x 0, y 0)",
+    "Top left (x 4.9, y 5.1)"
+   ]
+  },
+  {
+   "input": {
+    "points": "A | 50 | 80",
+    "max": "100"
+   },
+   "ids": [
+    "A"
+   ],
+   "details": [
+    "Top right (x 50, y 80)"
+   ]
+  },
+  {
+   "input": {
+    "points": "A | 15 | -2"
+   },
+   "ids": [
+    "A"
+   ],
+   "details": [
+    "Bottom right (x 10, y 0)"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "points": "A | 1 | 1",
+    "quadrants": "one, two"
+   },
+   "ids": [
+    "A"
+   ],
+   "details": [
+    "Bottom left (x 1, y 1)"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "points": "A | 1"
+   },
+   "ok": false,
+   "ids": []
+  },
+  {
+   "input": {
+    "points": "A | x | 3"
+   },
+   "ok": false,
+   "ids": []
+  },
+  {
+   "input": {
+    "points": ""
+   },
+   "ok": false,
+   "ids": []
+  },
+  {
+   "input": {
+    "points": "A | 1 | 1",
+    "max": "0"
+   },
+   "ids": [
+    "A"
+   ],
+   "details": [
+    "Bottom left (x 1, y 1)"
+   ],
+   "notes": 1
+  }
+ ]
+}

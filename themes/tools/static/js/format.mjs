@@ -84,6 +84,7 @@ export function toMarkdown(result, readNote) {
     if (view.groups.length) byGroup.forEach((items, g) => lines.push(`- **${g}**: ${items.join(', ')}`));
     view.edges.forEach((e, i) => lines.push(`${i + 1}. **${e.fromLabel} ${e.bidir ? '<->' : e.dashed ? '-->' : '->'} ${e.toLabel}**${e.label ? `: ${e.label}` : ''}`));
   }
+  else if (view?.type === 'quadrant') mdTable(['#', 'Point', view.xLabel || 'x', view.yLabel || 'y', 'Area', 'Note'], view.points.map(p => [p.n, p.label, p.x, p.y, view.names[p.quadrant], p.note]));
   else if (view?.type === 'percent') mdTable(['Question', 'Answer', 'How it is worked out'], view.rows.map(r => [r.question, r.value, r.formula]));
   else if (view?.type === 'palette') {
     lines.push(`Source colour ${view.source.hex}: hue ${view.source.hue}°, tone ${view.source.tone}.`, '');

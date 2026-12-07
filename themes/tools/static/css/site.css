@@ -769,3 +769,26 @@
 @media (max-width:640px) { .ek-row .ek-cell,.ek-row .ek-cell.is-half,.ek-row .ek-cell.is-grow { grid-column:1 / 7; } .ek-row { padding:8px;border:1px solid var(--ek-border);border-radius:10px; } }
 
 .ek-hint[hidden] { display:none !important; }
+
+/* Quadrant: a square plot, numbered dots, and a list with the names */
+.qd { display:grid;gap:14px; }
+.qd-svg { width:100%;max-width:560px;height:auto;justify-self:center; }
+.qd-plot { fill:var(--ek-panel-solid, var(--ek-panel));stroke:var(--ek-border);stroke-width:1.5; }
+.qd-mid { stroke:var(--ek-border);stroke-width:1.5;stroke-dasharray:5 5; }
+.qd-name { font:700 13px var(--ek-font-sans, system-ui);fill:var(--ek-muted);letter-spacing:.02em; }
+.qd-name.is-dim { opacity:.45;font-weight:500; }
+.qd-axis { font:600 13px var(--ek-font-sans, system-ui);fill:var(--ek-text); }
+.qd-end { font:500 11px var(--ek-font-sans, system-ui);fill:var(--ek-muted); }
+.qd-dot circle { fill:var(--ek-accent, #7a8dff);stroke:var(--ek-bg);stroke-width:2; }
+.qd-dot text { font:700 12px var(--ek-font-sans, system-ui);fill:var(--ek-bg);pointer-events:none; }
+.qd-dot.q1 circle { fill:var(--ek-ok,#4fd1a5); }
+.qd-dot.q2 circle { fill:#e9b44c; }
+.qd-dot.q3 circle { fill:var(--ek-danger,#f0716f); }
+.qd-list { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
+.qd-list li { display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start; }
+.qd-n { display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 12px var(--ek-font-sans, system-ui);color:var(--ek-bg);background:var(--ek-accent, #7a8dff); }
+.qd-n.q1 { background:var(--ek-ok,#4fd1a5); }
+.qd-n.q2 { background:#e9b44c; }
+.qd-n.q3 { background:var(--ek-danger,#f0716f); }
+.qd-note { color:var(--ek-muted);font-weight:400; }
+.qd-where { display:block;font-size:12px;color:var(--ek-muted); }
