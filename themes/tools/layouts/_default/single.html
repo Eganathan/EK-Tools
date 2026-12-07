@@ -16,7 +16,7 @@
 </section>
 {{ else }}
 <article>
-  <header class="article-header panel"><p class="eyebrow">{{ .Section | title }}</p><h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p></header>
+  <header class="article-header panel">{{ with .Section }}<p class="eyebrow">{{ . | title }}</p>{{ end }}<h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p></header>
   <div class="article-layout"><div class="article-body panel prose">{{ .Content }}</div>{{ if gt (len .Fragments.Headings) 0 }}<details class="toc" open><summary>On this page</summary>{{ .TableOfContents }}</details>{{ end }}</div>
 </article>
 {{ end }}

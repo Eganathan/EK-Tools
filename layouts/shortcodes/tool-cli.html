@@ -1,0 +1,12 @@
+{{- /* {{< tool-cli >}}: run this page's tool without a browser, with the same example as its example link (from the tool's data file). */ -}}
+{{- $tool := .Page.Params.tool -}}
+{{- $d := readFile (printf "static/tools/%s/data.json" $tool) | transform.Unmarshal -}}
+{{- $m := dict -}}
+{{- with $d.example_link }}
+{{- $u := urls.Parse (printf "http://x/?%s" (strings.TrimPrefix "?" .)) -}}
+{{- range $k, $v := $u.Query }}{{ if not (in (slice "title" "description" "summary" "legend" "note") $k) }}{{ $m = merge $m (dict $k (index $v 0)) }}{{ end }}{{ end }}
+{{- end -}}
+{{- $j := $m | jsonify -}}
+{{- $j = replace $j "\\u003e" ">" -}}{{- $j = replace $j "\\u003c" "<" -}}{{- $j = replace $j "\\u0026" "&" -}}
+<pre><code class="language-bash">node cli.mjs {{ $tool }} '{{ $j | htmlEscape | safeHTML }}'</code></pre>
+<p>It prints JSON: <code>ok</code>, <code>summary</code>, <code>matches</code> and <code>view</code> (what the page draws). Details are in <a href="{{ "how-links-work/" | relURL }}#from-a-script">how the links work</a>.</p>

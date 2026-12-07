@@ -6,6 +6,8 @@ Share results with a user by putting parameters after `#` in a URL. Everything a
 
 ## How to build a link
 
+The human version of this section is {{ "how-links-work/" | absURL }}.
+
 1. Pick a tool URL below: `{{ "tools/" | absURL }}<id>/`
 2. Put URL-encoded `name=value` parameters after `#`.
 3. Add `&mode=present` to show only the result (view only), or `&mode=edit` to show only the tool: the result and its inputs, no article, for someone who should change the values.

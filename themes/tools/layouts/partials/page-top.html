@@ -2,6 +2,7 @@
 {{- $repo := printf "https://github.com/Eganathan/%s" .Site.Params.repository -}}
 {{- $subnav := slice
   (dict "title" "Tags" "href" ("/tags/" | relURL) "current" (in (slice "taxonomy" "term") .Kind))
+  (dict "title" "How links work" "href" ("/how-links-work/" | relURL) "current" (eq .RelPermalink "/how-links-work/"))
   (dict "title" "Registry" "href" ("/index.json" | relURL))
   (dict "title" "Contribute" "href" (printf "%s/blob/master/README.md" $repo) "external" true)
   (dict "title" "Source" "href" $repo "external" true)

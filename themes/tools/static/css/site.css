@@ -734,3 +734,6 @@
 .sim-tool-only .sim-stage { max-height:none;overflow:visible; }
 .sim-tool-only .sim-controls { flex:0 0 auto;overflow:visible; }
 .sim-tool-only .sim-fullpage { display:block;margin:14px 2px 0;font-size:13px; }
+
+/* A closed "Edit this view" is just its heading, not a tall empty box that fills the column */
+.sim-controls:not([open]) { flex:0 0 auto; }

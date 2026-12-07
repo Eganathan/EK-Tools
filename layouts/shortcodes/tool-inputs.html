@@ -1,0 +1,11 @@
+{{- /* {{< tool-inputs >}}: the inputs of this page's tool as a table, read from the tool's own data file so it cannot drift from the code. */ -}}
+{{- $tool := .Page.Params.tool -}}
+{{- $d := readFile (printf "static/tools/%s/data.json" $tool) | transform.Unmarshal -}}
+<table>
+<thead><tr><th>Parameter</th><th>What it is</th></tr></thead>
+<tbody>
+{{- range $d.inputs }}
+<tr><td><code>{{ .name }}</code></td><td>{{ .label }}{{ with .hint }}. {{ . }}{{ end }}</td></tr>
+{{- end }}
+</tbody></table>
+<p class="tool-more">Every tool also takes <code>title</code>, <code>description</code>, <code>summary</code>, <code>legend</code> and <code>note</code> (optional text), and <code>mode</code>. See <a href="{{ "how-links-work/" | relURL }}">how the links work</a>.</p>
