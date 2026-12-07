@@ -527,8 +527,11 @@ async function start(form) {
     form.querySelector('[data-fullpage]').href = link(input, '');
     copied.textContent = '';
   };
-  const say = text => { copied.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => { copied.textContent = ''; }, 2500); };
-  const copy = async (text, done) => { try { await navigator.clipboard.writeText(text); say(done); } catch { say('Copy failed: your browser blocked the clipboard.'); } };
+  // Feedback comes from the shared component: a message at the bottom of the screen, and the pressed button says "Copied".
+  let lastButton = null;
+  form.addEventListener('click', event => { lastButton = event.target.closest('button'); }, true);
+  const say = (text, kind) => window.ekToast(text, kind ?? (/could not|failed|blocked|nothing|not ok/i.test(text) ? 'error' : 'ok'));
+  const copy = (text, done) => window.ekCopy(text, { done, button: lastButton });
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
   form.addEventListener('input', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('submit', e => e.preventDefault());
@@ -622,9 +625,7 @@ for (const form of document.querySelectorAll('form[data-tool]')) start(form).cat
 // Copy-icon buttons in the article: copy the full address of a link, built from this page's own origin.
 document.addEventListener('click', async event => {
   const button = event.target.closest?.('[data-copy-url]'); if (!button) return;
-  try { await navigator.clipboard.writeText(new URL(button.dataset.copyUrl, location.origin).href); button.classList.add('is-copied'); button.title = 'Copied'; }
-  catch { button.title = 'Copy failed: your browser blocked the clipboard'; }
-  setTimeout(() => { button.classList.remove('is-copied'); button.title = 'Copy link'; }, 1800);
+  await window.ekCopy(new URL(button.dataset.copyUrl, location.origin).href, { button, done: 'Link copied' });
 });
 
 // Diagrams and sequence charts: point at (or tab to) a box, actor, arrow or label and the connected parts stay bright while the rest fades.
@@ -652,6 +653,5 @@ document.addEventListener('click', async event => {
   const sw = event.target.closest?.('.pl-sw, .pl-role'), css = event.target.closest?.('[data-copy-css]');
   const text = sw ? sw.dataset.hex : css ? css.closest('.pl-css')?.querySelector('code')?.textContent : null;
   if (!text) return;
-  try { await navigator.clipboard.writeText(text); } catch { return; }
-  const el = sw || css; el.classList.add('is-copied'); setTimeout(() => el.classList.remove('is-copied'), 900);
+  await window.ekCopy(text, { button: sw || css, done: sw ? `Copied ${text}` : 'CSS copied' });
 });

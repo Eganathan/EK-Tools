@@ -50,6 +50,7 @@
   {{ with $feed }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ $.Site.Title }}">{{ end }}
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"https://*.eknath.dev/*"},"eagerness":"moderate"},{"where":{"href_matches":"https://eknath.dev/*"},"eagerness":"moderate"}]}</script>
   <script src="{{ partial "asset-url.html" "js/ek-theme.js" }}" defer></script>
+  <script src="{{ partial "asset-url.html" "js/ek-feedback.js" }}" defer></script>
   <script src="{{ partial "asset-url.html" "js/app.js" }}" defer></script>
 </head>
 <body>

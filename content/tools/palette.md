@@ -12,7 +12,7 @@ tags: [tool, colour, design, palette]
 
 **Skip it** when you need to match an exact existing design system; use that system's own palette.
 
-The page is filled in from its address, so a person or an AI model can build the link and you only have to open it. Click a swatch to copy its hex value.
+Click a swatch to copy its hex value.
 
 ## What you get
 

@@ -41,11 +41,7 @@
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'copy-code'; button.textContent = 'Copy';
     button.setAttribute('aria-label', 'Copy code block');
-    button.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'Copied!'; }
-      catch { button.textContent = 'Select code to copy'; }
-      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
-    });
+    button.addEventListener('click', () => window.ekCopy(code.textContent, { button, done: 'Code copied' }));
     pre.append(button);
   });
 })();
