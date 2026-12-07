@@ -44,7 +44,8 @@
      "say": "a marker",
      "use": "[ ] [x] [~] or [!]"
     }
-   ]
+   ],
+   "editor": "checklist"
   },
   {
    "name": "done",

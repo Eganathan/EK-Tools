@@ -467,9 +467,10 @@ async function start(form) {
     const control = input.type === 'textarea'
       ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}"${hintAttr}>${esc(preset)}</textarea>`
       : `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off"${hintAttr}>`;
+    const rowsUi = input.editor ? `<div class="ek-modes" role="group" aria-label="How to edit ${esc(input.label)}"><button type="button" class="ek-btn ek-btn-sm" data-rowmode="rows" aria-pressed="true">Rows</button><button type="button" class="ek-btn ek-btn-sm" data-rowmode="text" aria-pressed="false">Text</button></div><div class="ek-rows" data-rows="${esc(input.name)}"></div>` : '';
     const insert = input.insert ? `<div class="ek-insert" role="group" aria-label="Insert into ${esc(input.label)}">${input.insert.map((b, i) => `<button type="button" class="ek-btn ek-btn-sm" data-insert="${esc(input.name)}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '';
     const problems = input.check ? `<p class="ek-problem" data-problems="${esc(input.name)}" role="status" hidden></p>` : '';
-    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${insert}${control}${problems}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
+    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${rowsUi}${insert}${control}${problems}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
   };
   const optionalOpen = SLOTS.some(slot => query.get(slot.name));
   const optional = `<details class="ek-more"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
@@ -518,6 +519,83 @@ async function start(form) {
     if (token !== addressToken || url === location.href) return;
     (push ? history.pushState : history.replaceState).call(history, null, '', url);
   };
+  // Row editor: a table-like input as real rows and cells. The text box stays the truth (and is one click away), so the address does not change.
+  const STATE_WORDS = { ok: ['ok', 'pass', 'passed', 'good', 'green', 'up'], warn: ['warn', 'warning', 'amber', 'yellow', 'slow'], danger: ['danger', 'fail', 'failed', 'error', 'err', 'red', 'bad', 'down'] };
+  const stateOf = word => Object.keys(STATE_WORDS).find(k => STATE_WORDS[k].includes(String(word ?? '').trim().toLowerCase())) ?? '';
+  const bullet = line => line.replace(/^\s*(?:[-*+•]|\d+[.)])\s+/, '').trim();
+  const ROW_FORMATS = {
+    stats: {
+      add: 'Add a number',
+      columns: [{ key: 'label', label: 'Label', hint: 'Build' }, { key: 'value', label: 'Value', hint: '45 ms' }, { key: 'status', label: 'Status', options: [['', 'No status'], ['ok', 'ok'], ['warn', 'warn'], ['danger', 'danger']] }, { key: 'note', label: 'Note (optional)', hint: 'p95, last run', wide: true }],
+      parse(line) {
+        let raw = bullet(line), tag = '';
+        const t = /\s*\[([a-zA-Z]+)\]\s*$/.exec(raw); if (t) { tag = t[1]; raw = raw.slice(0, t.index).trim(); }
+        if (raw.includes('|')) { const c = raw.split('|').map(x => x.trim()); return { label: c[0], value: c[1] ?? '', status: stateOf(c[2] || tag), note: c.slice(3).join(' | ') }; }
+        const eq = /^([^:=]+?)\s*[:=]\s*(.+)$/.exec(raw); return eq ? { label: eq[1], value: eq[2], status: stateOf(tag), note: '' } : { label: raw, value: '', status: stateOf(tag), note: '' };
+      },
+      format: r => (r.label || r.value) ? [r.label, r.value, ...(r.status || r.note ? [r.status] : []), ...(r.note ? [r.note] : [])].join(' | ') : ''
+    },
+    checklist: {
+      add: 'Add an item',
+      columns: [{ key: 'state', label: 'State', options: [['', 'To do'], ['x', 'Done'], ['~', 'In progress'], ['!', 'Blocked']] }, { key: 'text', label: 'Item', hint: 'Write the tests', grow: true }],
+      parse(line) { const m = /^\[\s*([^\]]*?)\s*\]\s*(.*)$/.exec(bullet(line)); const mark = m ? m[1] : ''; return { state: ({ x: 'x', X: 'x', '✓': 'x', '✔': 'x', '~': '~', '!': '!' })[mark] ?? '', text: m ? m[2] : bullet(line) }; },
+      format: r => r.text ? `[${r.state || ' '}] ${r.text}` : ''
+    },
+    'failure-table': {
+      add: 'Add a failure',
+      columns: [{ key: 'part', label: 'Part', hint: 'Chat webhook', half: true }, { key: 'fails', label: 'What fails', hint: 'times out', half: true }, { key: 'effect', label: 'Effect', hint: 'message is lost', half: true }, { key: 'handling', label: 'Handling', hint: 'retry, then log', half: true }],
+      parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return { part: c[0] ?? '', fails: c[1] ?? '', effect: c[2] ?? '', handling: c.slice(3).join(' | ') }; },
+      format: r => (r.part || r.fails) ? [r.part, r.fails, r.effect, r.handling].join(' | ').replace(/(\s\|\s)+$/, '') : ''
+    }
+  };
+  const rowEditors = data.inputs.filter(i => i.editor && ROW_FORMATS[i.editor]).map(i => ({ input: i, fmt: ROW_FORMATS[i.editor], el: () => form.elements[i.name], box: form.querySelector(`[data-rows="${i.name}"]`) }));
+  const rowHtml = (fmt, row, n) => `<div class="ek-row" data-n="${n}">${fmt.columns.map(c => {
+    const label = `${esc(c.label)}, row ${n + 1}`, v = row[c.key] ?? '';
+    const control = c.options
+      ? `<select class="ek-select" data-key="${c.key}" aria-label="${label}">${c.options.map(([val, text]) => `<option value="${esc(val)}"${v === val ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`
+      : `<input class="ek-input" data-key="${c.key}" type="text" value="${esc(v)}" placeholder="${esc(c.hint ?? '')}" aria-label="${label}" autocomplete="off">`;
+    return `<span class="ek-cell${c.wide ? ' is-wide' : ''}${c.grow ? ' is-grow' : ''}${c.half ? ' is-half' : ''}">${control}</span>`;
+  }).join('')}<button type="button" class="ek-btn ek-btn-sm ek-btn-quiet ek-row-x" data-rowdel="${n}" aria-label="Remove row ${n + 1}">×</button></div>`;
+  const rowsFromDom = ed => [...ed.box.querySelectorAll('.ek-row')].map(r => Object.fromEntries([...r.querySelectorAll('[data-key]')].map(c => [c.dataset.key, c.value])));
+  const rowsToText = (ed, rows) => rows.map(ed.fmt.format).filter(Boolean).join('\n');
+  const drawRows = (ed, rows) => {
+    ed.box.innerHTML = `${rows.map((r, n) => rowHtml(ed.fmt, r, n)).join('')}<p class="ek-rows-add"><button type="button" class="ek-btn ek-btn-sm" data-rowadd>+ ${esc(ed.fmt.add)}</button></p>`;
+  };
+  // Show the rows for what the text says now. Skipped while you are typing in a row, so the cursor stays where it is.
+  const syncRows = () => {
+    for (const ed of rowEditors) {
+      if (ed.box.hidden || ed.box.contains(document.activeElement)) continue;
+      const text = String(ed.el().value ?? '');
+      if (ed.box.childElementCount && rowsToText(ed, rowsFromDom(ed)) === text.split('\n').map(l => l.trim()).filter(Boolean).map(l => ed.fmt.format(ed.fmt.parse(l))).filter(Boolean).join('\n')) continue;
+      const rows = text.split('\n').filter(l => l.trim()).map(ed.fmt.parse);
+      drawRows(ed, rows.length ? rows : [Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]);
+    }
+  };
+  const setRowMode = (ed, mode, remember) => {
+    const rows = mode === 'rows', field = ed.box.closest('.ek-field');
+    ed.box.hidden = !rows; ed.el().hidden = rows;
+    field.querySelector('.ek-insert')?.toggleAttribute('hidden', rows);
+    field.querySelectorAll('[data-rowmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rowmode === mode)));
+    if (rows) syncRows();
+    if (remember) { try { localStorage.setItem(`ek-tools:editor:${data.tool}`, mode); } catch { /* storage blocked */ } }
+  };
+  const pushRows = ed => { ed.el().value = rowsToText(ed, rowsFromDom(ed)); };
+  for (const ed of rowEditors) {
+    const field = ed.box.closest('.ek-field');
+    field.addEventListener('click', event => {
+      const m = event.target.closest?.('[data-rowmode]'); if (m) { setRowMode(ed, m.dataset.rowmode, true); return; }
+      if (!ed.box.contains(event.target)) return;
+      const del = event.target.closest('[data-rowdel]'), add = event.target.closest('[data-rowadd]'); if (!del && !add) return;
+      const rows = rowsFromDom(ed); if (del) rows.splice(Number(del.dataset.rowdel), 1); else rows.push(Object.fromEntries(ed.fmt.columns.map(c => [c.key, ''])));
+      drawRows(ed, rows.length ? rows : [Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]); pushRows(ed);
+      ed.el().dispatchEvent(new Event('input', { bubbles: true }));
+      ed.box.querySelector(add ? '.ek-row:last-of-type [data-key]' : '[data-key]')?.focus();
+    });
+    const edit = event => { if (event.target.matches?.('[data-key]')) pushRows(ed); };
+    ed.box.addEventListener('input', edit); ed.box.addEventListener('change', edit);
+    let saved = ''; try { saved = localStorage.getItem(`ek-tools:editor:${data.tool}`) ?? ''; } catch { /* storage blocked */ }
+    setRowMode(ed, saved === 'text' ? 'text' : 'rows', false);
+  }
   // Line by line help under a text box: which line is wrong, and what is allowed there.
   const lineProblems = (rules, text) => {
     const found = [];
@@ -562,7 +640,7 @@ async function start(form) {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   const update = () => {
-    checkLines();
+    checkLines(); syncRows();
     const input = read(), hasValues = names.some(name => query.get(name));
     last = (query.problem && !hasValues) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
     if (query.problem && hasValues) last = { ...last, notes: [query.problem, ...(last.notes ?? [])] };
