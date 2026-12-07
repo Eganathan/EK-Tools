@@ -29,7 +29,17 @@ If you will run it more than once, save the file once (`curl -sO {{ "cli.mjs" | 
 
 The input is `name=value` words, or one JSON object. Other commands: `list`, `link <tool> name=value … [--present|--edit]`, `report <file.md> [--check]`. The exit code is 1 when `ok` is false.
 
+## Encoding rules (most broken links come from here)
+
+- Encode a literal `+` as `%2B`. A bare `+` decodes as a space, so `C++` becomes `C  ` and `a + b` becomes `a   b`.
+- Encode a new line as `%0A`, a space as `%20`, `=` inside a value as `%3D`, `&` as `%26`, `#` as `%23` and `%` as `%25`.
+- One-line lists may use commas or semicolons (`Done=5, Open=3`). As soon as the value has a new line, only new lines separate items, and commas stay part of the text. A double quote around text keeps a comma or semicolon inside it.
+- `|` separates the cells of a row. Do not put `|` inside a cell. Extra cells are handled per tool: `stats` joins everything after the third `|` into the note; `failure-table` ignores cells after the fourth; `reach-matrix` ignores cells after the third.
+- Before you send a link, you can check it with the command-line tool above: if `ok` is false, `summary` says what to fix.
+
 ## Compressed links (`#z=`) for long data or reports
+
+Use `#z=` only when you can run code (Python or Node) to do the raw deflate. In a text-only chat, never try to produce `#z=` by hand: use a plain URL-encoded `#report=...` link instead, and keep the report short.
 
 When the part after `#` is 1,500 characters or longer, compress the `URLSearchParams` string with raw deflate (no zlib header, `wbits=-15` in Python / `zlib.deflateRawSync` in Node) and base64url-encode without `=` padding:
 
@@ -56,6 +66,7 @@ To build something unique for a user, write one Markdown message and put tools i
 
 1. Write Markdown. Headings and sentences carry the story.
 2. Where a tool shows a point better than words, add a fenced block named after the tool. The body is the tool's main input. Extra inputs go on lines that start with `@name value`. Text after the tool name on the first line is the block's title.
+   `@name value` lines can sit anywhere inside the block (the first lines are the clearest) and are not shown. Every other line is the body. A tool with no body, such as `capacity-calculator`, takes only `@name value` lines (`@users 50k`, `@per_user_day 20`). For `percentage` the body is A, and `@b 150` gives B.
 3. Put the Markdown in the `report` parameter of {{ "tools/report/" | absURL }} (compress it with `#z=` when long, see above), add `&mode=present`, and give the user the link.
 
 Blocks you can use (`block`: what goes in the body; other inputs):
@@ -95,6 +106,35 @@ A complete example:
 
     > Blocked item: the load-test environment. Owner: Sam.
 
+## When to use which tool
+
+- Steps in order, with an optional loop back: `flow`
+- Who calls whom, requests and replies over time: `sequence`
+- Parts, boxes, arrows and groups (an architecture): `diagram`
+- Two to five options side by side in words: `compare`
+- Options scored against weighted criteria, to rank them: `decision-matrix`
+- Which parts talk to which, and whether it is proven: `reach-matrix`
+- What can fail and how it is handled: `failure-table`
+- Dated milestones: `timeline`
+- A to-do list with progress: `checklist`
+- Numbers as bars or shares: `bar-chart` (compare values), `pie-chart` (parts of a whole)
+- Key numbers with a status: `stats`
+- A table to sort or filter: `table-viewer`
+- Find the row for a number (for example a complexity for n): `lookup`
+- Traffic and storage estimates: `capacity-calculator`; percentages: `percentage`; colours: `palette`
+- A guided process with steps and checks: `journey`
+- Several of these in one page with your own words around them: `report`
+
+## Accepted values
+
+- `checklist`: markers at the start of a line are `[x]` done, `[~]` in progress, `[!]` blocked, `[ ]` pending. `done` and `pending` are lists of items that are forced to that state, and they are added to the ones in `items`.
+- `stats`: status is `ok`, `warn` or `danger`, written as `Label | Value | ok | note` or `Label = Value [ok]`. Also accepted: `pass`, `good`, `green` (ok); `warning`, `amber` (warn); `fail`, `error`, `red`, `down` (danger); `info` or none (neutral).
+- `diagram`: `direction` is `lr` (default) or `td` (also `tb`); `style` is `sketch` (default) or `clean`.
+- `journey`: `preset` is `hld`, `problem-solving` or `technical-writing`. Leave `preset` empty to write your own `steps`.
+- `percentage`: `mode` is `of` (A% of B), `whatpercent` (A is what % of B), `ofwhat` (A is B% of what), `change` (from A to B), `increase`, `decrease` or `difference`. Every answer is shown; `mode` picks the large one.
+- `reach-matrix`: link state is `yes`, `no` or `unproven` (also `ok`, `proven`, `blocked`, `?`).
+- `bar-chart`: `sort` is `value` (default), `name` or `none`.
+
 ## Tools
 
 Full JSON schemas: {{ "index.json" | absURL }}
@@ -108,3 +148,9 @@ Full JSON schemas: {{ "index.json" | absURL }}
   - example: {{ printf "/tools/%s/#%s" . (strings.TrimPrefix "?" ($d.example_link | default "")) | absURL }}
   {{- end }}
 {{ end }}
+
+## Elsewhere
+
+- [eknath.dev](https://eknath.dev): the main site
+- [QuickRef](https://qref.eknath.dev): cheatsheets, skills and saved references
+- [Blog](https://md.eknath.dev) and [Projects](https://projects.eknath.dev)
