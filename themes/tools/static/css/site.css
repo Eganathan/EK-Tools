@@ -737,3 +737,7 @@
 
 /* A closed "Edit this view" is just its heading, not a tall empty box that fills the column */
 .sim-controls:not([open]) { flex:0 0 auto; }
+
+/* A command to copy: long lines wrap on the screen (what is copied is unchanged), so no part of it is hidden behind a sideways scroll */
+.tool-cmd pre,.tool-cmd pre code { white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal; }
+.tool-cmd pre { overflow-x:visible; }
