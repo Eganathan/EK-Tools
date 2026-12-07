@@ -751,6 +751,13 @@ async function start(form) {
   // With nothing in the address, start from the example so the stage is never empty on first open.
   if (data.example_link && !names.some(name => query.get(name))) write(new URLSearchParams(data.example_link));
   update(); form.hidden = false;
+  // Shown inside another page (the "tool" shortcode): tell that page how tall the result is, so the frame fits it.
+  if (window.parent !== window && mode === 'present') {
+    document.documentElement.classList.add('is-embedded');
+    let sent = 0;
+    const tell = () => { const height = Math.ceil(document.body.getBoundingClientRect().height) + 2; if (height !== sent) { sent = height; window.parent.postMessage({ type: 'ek-tool-size', height }, '*'); } };
+    new ResizeObserver(tell).observe(document.body); tell();
+  }
 }
 for (const form of document.querySelectorAll('form[data-tool]')) start(form).catch(() => { form.innerHTML = '<p>The tool could not load. The text beside it has the same information.</p>'; form.hidden = false; });
 

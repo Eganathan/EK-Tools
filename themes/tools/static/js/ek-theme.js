@@ -45,3 +45,12 @@
     pre.append(button);
   });
 })();
+
+// A live tool in an article tells its page how tall it is; the frame follows. Only frames of this site family are trusted.
+window.addEventListener('message', event => {
+  const data = event.data;
+  if (!data || data.type !== 'ek-tool-size' || !/^https:\/\/([a-z0-9-]+\.)?eknath\.dev$|^http:\/\/localhost:\d+$/.test(event.origin)) return;
+  const frame = [...document.querySelectorAll('.ek-tool iframe')].find(f => f.contentWindow === event.source);
+  const height = Math.round(Number(data.height));
+  if (frame && height > 0) frame.style.height = `${Math.min(Math.max(height, 160), 1400)}px`;
+});

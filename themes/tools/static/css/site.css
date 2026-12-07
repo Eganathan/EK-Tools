@@ -710,6 +710,8 @@
 @media (max-width:700px) {
   .dg-svg { min-width:var(--dg-min,520px); max-width:none; }
   .sq-svg { min-width:var(--sq-min,480px); max-width:none; }
+  /* Inside another page there is no room to scroll sideways: the whole diagram shrinks to fit. */
+  .is-embedded .dg-svg,.is-embedded .sq-svg { min-width:0; max-width:100%; }
 }
 @media (max-width:600px) { .sim-bar { position:relative; } }
 
