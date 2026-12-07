@@ -824,7 +824,7 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .ek-tool { margin:0 0 26px;padding:14px;border:1px solid var(--ek-border);border-radius:14px;background:var(--ek-panel); }
 .ek-tool-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px; }
 .ek-tool iframe { display:block;width:100%;min-height:160px;border:0;border-radius:10px;background:var(--ek-bg);transition:height .15s ease; }
-.ek-tool figcaption { margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--ek-muted); }
+.ek-tool figcaption { margin:10px 2px 0;font-size:13px;font-weight:400;line-height:1.5;color:var(--ek-muted); }
 @media (max-width:600px) { .ek-tool { padding:10px;border-radius:12px; } }
 @media (prefers-reduced-motion:reduce) { .ek-tool iframe { transition:none; } }
 @media print { .ek-tool iframe { display:none; } .ek-tool-head a { display:none; } }
