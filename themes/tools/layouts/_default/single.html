@@ -7,7 +7,7 @@
     <header class="sim-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ $.Title }}</h1>{{ with $.Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
   <div class="sim-article">
     <div class="prose">{{ $.Content }}</div>
-    <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Raw ↗</a> <a href="https://github.com/Eganathan/{{ $repo }}/edit/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Edit ↗</a></p>
+    <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Raw ↗</a></p>
   </div>
   <aside class="sim-side" aria-label="The tool">
     <form class="tool" data-tool="{{ . }}" data-logic="{{ printf "/tools/%s/logic.mjs" . | relURL }}" data-data="{{ printf "/tools/%s/data.json" . | relURL }}" hidden><p class="tool-loading">Loading the tool…</p></form>
