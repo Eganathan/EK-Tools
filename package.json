@@ -1,6 +1,20 @@
 {
   "name": "ek-tools",
+  "version": "1.0.0",
+  "description": "Run the tools from tools.eknath.dev in a terminal, or build a link to one.",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs" }
+  "bin": {
+    "ek-tools": "cli.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Eganathan/EK-Tools.git"
+  },
+  "scripts": {
+    "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs tests/cli.test.mjs"
+  }
 }

@@ -76,10 +76,10 @@ Lines that start with `@name value` set the tool's other inputs (a legend, a sor
 
 ## Sending a report from a script
 
-A report with its tools in the link is long. Long links break in chat apps, so the link can be compressed: the data after `#z=` is the same parameters, deflated and encoded. Build one on the command line, with no browser and no network:
+A report with its tools in the link is long. Long links break in chat apps, so the link can be compressed: the data after `#z=` is the same parameters, deflated and encoded. Build one on the command line, with no browser (it needs Node 18 or newer, and fetches the tools from this site):
 
 ```bash
-node cli.mjs report summary.md --present --base https://tools.eknath.dev
+curl -s https://tools.eknath.dev/cli.mjs | node - report summary.md --present --check
 ```
 
 It prints one short link. Send that link to Telegram or email. The data after `#` stays in the recipient's browser and is never sent to a server; the page needs no account. To add this to a Claude Code automation, run the command at the end of a session, for example from a hook, and post the link.

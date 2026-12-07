@@ -19,6 +19,14 @@ Example:
 
     {{ "tools/pie-chart/" | absURL }}#data=Done%3D5%2C%20Pending%3D3%2C%20Blocked%3D1&mode=present
 
+## Run a tool from a terminal (optional)
+
+With Node 18 or newer and no install, you can run any tool and read the JSON result, for example to check an input before you send the link:
+
+    curl -s {{ "cli.mjs" | absURL }} | node - pie-chart '{"data":"Done=5\nPending=3"}'
+
+Other commands: `list`, `link <tool> '<json>' [--present|--edit]`, `report <file.md> [--check]`. The exit code is 1 when `ok` is false.
+
 ## Compressed links (`#z=`) for long data or reports
 
 When the part after `#` is 1,500 characters or longer, compress the `URLSearchParams` string with raw deflate (no zlib header, `wbits=-15` in Python / `zlib.deflateRawSync` in Node) and base64url-encode without `=` padding:

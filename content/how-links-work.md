@@ -37,15 +37,24 @@ When the part after `#` is long, compress it with raw deflate and put the result
 
 ## From a script or an AI model {#from-a-script}
 
-You do not need this repository. Build a link with your values and give it to the person.
-
-To run a tool without a browser:
+You do not need to clone anything. The command-line tool is one file, it needs Node 18 or newer, and it fetches the tools it needs from this site, so it always runs the same code as the page.
 
 ```bash
-node cli.mjs pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
+# run a tool and print the result as JSON
+curl -s https://tools.eknath.dev/cli.mjs | node - pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
+
+# the same from the GitHub repository, with npx
+npx github:Eganathan/EK-Tools pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
 ```
 
-The result is JSON: `ok`, `summary`, `matches` (a list of `{id, label, detail}`) and `view`, the data the page draws. A value that cannot be used gives `ok: false` and a `summary` that says what to fix. `node cli.mjs link <tool> '<json>'` prints a link, and `node cli.mjs report summary.md --present` turns a Markdown report into one link.
+| Command | What it does |
+|---|---|
+| `<tool> '<json>'` | Runs the tool and prints `ok`, `summary`, `matches`, `notes`, `slots` and `view` as JSON. The exit code is 1 when `ok` is false, so a script can check it. |
+| `list` | Every tool and its title |
+| `link <tool> '<json>'` | Prints a link that opens the tool filled in. Add `--present` for the view-only link or `--edit` for the editable one. Long data is compressed for you. |
+| `report <file.md>` | Prints one link for a report written in Markdown. Add `--check` to run it first and list the problems. |
+
+Inside a clone of the repository the same file works as `node cli.mjs …` with no network. Anywhere else, `--base URL` points it at another copy of the site.
 
 - [`/llms.txt`](/llms.txt) is the single-page guide for agents: every tool, its parameters, an example link, and how to combine tools into one page.
 - [`/index.json`](/index.json) is the registry: every tool with its parameters, as JSON.

@@ -37,6 +37,16 @@ The logic is a pure function, so a browser, Node and an agent get the same answe
 
 ## Reports and sending links from a script
 
+The command-line tool is one file and needs Node 18 or newer. Anywhere, with nothing to install, it fetches the tools from the site; inside a clone it reads `static/tools` and needs no network. It is published at `/cli.mjs` (`static/cli.mjs` is a link to the file in the repository root, so there is one copy).
+
+```
+curl -s https://tools.eknath.dev/cli.mjs | node - list                                 # every tool
+curl -s https://tools.eknath.dev/cli.mjs | node - pie-chart '{"data":"Done=5, Open=3"}'  # run a tool, print JSON
+npx github:Eganathan/EK-Tools pie-chart '{"data":"Done=5, Open=3"}'                    # the same, from the repository
+```
+
+Inside a clone:
+
 ```
 node cli.mjs report summary.md --present --check --base https://tools.eknath.dev   # a link for a Markdown report; --check lists problems
 node cli.mjs link pie-chart '{"data":"Done=5, Open=3"}'                            # a link for any tool
