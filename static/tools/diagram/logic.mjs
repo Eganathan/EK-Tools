@@ -83,8 +83,10 @@ export function run(data, input) {
     if (solo) { ensureNode(solo[1]); continue; }
 
     let edgePart = line, edgeLabel = '';
-    const lblMatch = /^(.+?)\s*[:|]\s*([^>|<-]+)$/.exec(line);
-    if (lblMatch && /(?:<-->|<->|-->|\.\.>|->|=>|→)/.test(lblMatch[1])) {
+    // The label is what follows the first : or | after an arrow. It may hold hyphens ("real-time", "AES-256-GCM"), but not an arrow.
+    const ARROW = /(?:<-->|<->|-->|\.\.>|->|=>|→)/;
+    const lblMatch = /^(.+?)\s*[:|]\s*(.+)$/.exec(line);
+    if (lblMatch && ARROW.test(lblMatch[1]) && !ARROW.test(lblMatch[2])) {
       edgePart = lblMatch[1].trim();
       edgeLabel = clean(lblMatch[2], notes);
     }

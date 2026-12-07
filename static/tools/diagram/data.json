@@ -119,6 +119,20 @@
    "input": {},
    "ids": [],
    "ok": false
+  },
+  {
+   "input": {
+    "spec": "Page -> Web Crypto: AES-256-GCM encrypted export\nPage -> Store: real-time, read-only"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n1->n3"
+   ],
+   "details": [
+    "AES-256-GCM encrypted export",
+    "real-time, read-only"
+   ],
+   "summary": "3 nodes, 2 edges"
   }
  ]
 }
