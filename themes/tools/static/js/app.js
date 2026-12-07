@@ -110,7 +110,8 @@ function drawView(view) {
   }
   if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'percent'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
-    const nodes = view.steps.map((label, i) => `<li class="tool-step" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span></li>`).join('');
+    const last = view.steps.length - 1;
+    const nodes = view.steps.map((label, i) => `<li class="tool-step${i === 0 ? ' is-start' : i === last ? ' is-end' : ''}" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span>${last > 0 && (i === 0 || i === last) ? `<span class="tool-step-tag">${i === 0 ? 'Start' : 'End'}</span>` : ''}</li>`).join('');
     return `<div class="tool-view"><div class="tool-flowmap" data-loops="${esc(JSON.stringify(view.loops))}"><ol class="tool-flow">${nodes}</ol><svg class="tool-flow-lines" aria-hidden="true"></svg></div></div>`;
   }
   return '';
@@ -131,7 +132,9 @@ function drawFlowLines(map) {
   };
   map.classList.remove('is-vertical');
   let { base, box } = place();
-  if (box.some(b => Math.abs(b.y - box[0].y) > box[0].h / 2)) { map.classList.add('is-vertical'); ({ base, box } = place()); }
+  // Several rows are fine for a flow with no loops (arrows turn the corner between rows). A flow with loops that does not fit one row becomes one column.
+  const wrapped = box.some(b => Math.abs(b.y - box[0].y) > box[0].h / 2);
+  if (wrapped && loops.length) { map.classList.add('is-vertical'); ({ base, box } = place()); }
   const vertical = map.classList.contains('is-vertical');
   svg.setAttribute('width', base.width); svg.setAttribute('height', base.height); svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
   const head = (x, y, dx, dy) => { const a = Math.atan2(dy, dx), l = 9; return `<path d="M${x - l * Math.cos(a - .5)} ${y - l * Math.sin(a - .5)} L${x} ${y} L${x - l * Math.cos(a + .5)} ${y - l * Math.sin(a + .5)}" class="tool-line"/>`; };
@@ -139,7 +142,11 @@ function drawFlowLines(map) {
   let out = '';
   for (let i = 0; i < box.length - 1; i++) {
     const a = box[i], b = box[i + 1];
-    if (!vertical) { const y = a.y + a.h / 2; out += `<path d="M${a.x + a.w + 3} ${y} H${b.x - 4}" class="tool-line"/>${head(b.x - 3, y, 1, 0)}`; }
+    if (!vertical && b.y - a.y > a.h / 2) {
+      // The next step is on the next row: down from this step, across the gap between the rows, down into the next step.
+      const gap = (a.y + a.h + b.y) / 2, ax = a.x + a.w / 2, bx = b.x + b.w / 2;
+      out += `<path d="M${ax} ${a.y + a.h + 3} V${gap} H${bx} V${b.y - 4}" class="tool-line"/>${head(bx, b.y - 3, 0, 1)}`;
+    } else if (!vertical) { const y = a.y + a.h / 2; out += `<path d="M${a.x + a.w + 3} ${y} H${b.x - 4}" class="tool-line"/>${head(b.x - 3, y, 1, 0)}`; }
     else { const x = a.x + a.w / 2; out += `<path d="M${x} ${a.y + a.h + 3} V${b.y - 4}" class="tool-line"/>${head(x, b.y - 3, 0, 1)}`; }
   }
   loops.forEach((l, k) => {
@@ -244,7 +251,7 @@ function drawMore(view) {
       const dir = x2 > x1 ? 1 : -1, tip = x2 - dir * 3;
       return `<g class="hl" data-k="m:${idx} a:${s.fromIndex} a:${s.toIndex}"><line x1="${x1}" y1="${y}" x2="${tip}" y2="${y}" class="hl-hit"/><line x1="${x1}" y1="${y}" x2="${tip}" y2="${y}" class="sq-line${s.dashed ? ' is-dashed' : ''}"/><path d="M${tip - dir * 8} ${y - 5} L${tip} ${y} L${tip - dir * 8} ${y + 5}" class="sq-head"/><text x="${(x1 + x2) / 2}" y="${y - 9}" text-anchor="middle" class="sq-msg">${esc(lbl)}</text></g>`;
     }).join('');
-    return `<div class="tool-view sq-wrap"><svg class="sq-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
+    return `<div class="tool-view sq-wrap"><svg class="sq-svg" style="--sq-min:${Math.round(width * 0.8)}px" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
   }
   if (view.type === 'diagram') {
     const sketch = view.style === 'sketch', byId = new Map(view.nodes.map(n => [n.id, n]));
@@ -343,7 +350,7 @@ function drawMore(view) {
     const maxX = Math.max(view.width, ...view.nodes.map(n => n.x + n.w + 24), ...placedLabels.map(p => p.x + p.w + 16));
     const maxY = Math.max(view.height, ...view.nodes.map(n => n.y + n.h + 24), ...placedLabels.map(p => p.y + p.h + 16));
     const vbY = Math.floor(minY - 8), vbW = Math.ceil(maxX), vbH = Math.ceil(maxY - vbY);
-    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}${labelsSvg}</svg></div>`;
+    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" style="--dg-min:${Math.round(vbW * 0.75)}px" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}${labelsSvg}</svg></div>`;
   }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result, true) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
@@ -465,7 +472,7 @@ async function start(form) {
   const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
-  const dlItems = item('data-credit', 'Credit line: on') + item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="print"', 'Print or save as PDF');
+  const dlItems = item('data-credit', 'Credit line: on') + item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="embed"', 'Embed code (iframe)') + item('data-dl="print"', 'Print or save as PDF');
   form.innerHTML = `<details class="sim-controls"><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
     + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Copy', item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-copy-md', 'Text as Markdown'))}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('Download', dlItems, true)}${btn('data-toggle-json aria-pressed="false"', 'Data for a model', 'Show exactly what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
@@ -541,6 +548,11 @@ async function start(form) {
     if (kind === 'md') { save({ blob: new Blob([toMarkdown(last)], { type: 'text/markdown' }), name: `${name}.md` }); return say('Markdown saved.'); }
     if (kind === 'json') { save({ blob: new Blob([JSON.stringify(last, null, 2)], { type: 'application/json' }), name: `${name}.json` }); return say('Data saved.'); }
     if (kind === 'html') { save({ blob: new Blob([standaloneHtml(figure, last.slots?.title || data.title)], { type: 'text/html' }), name: `${name}.html` }); return say('Web page saved.'); }
+    if (kind === 'embed') {
+      // An iframe that shows this result on its own (present mode), for a page or a document that allows embeds. The data stays in the address after #.
+      const url = await compact(read(), 'present'), height = Math.max(260, Math.ceil(figure.getBoundingClientRect().height) + 56);
+      return copy(`<iframe src="${esc(url)}" title="${esc(last.slots?.title || data.title)}" width="100%" height="${height}" style="border:1px solid #2a3344;border-radius:12px" loading="lazy"></iframe>`, 'Embed code copied.');
+    }
     if (kind === 'print') window.print();
   };
   form.addEventListener('click', event => { const b = event.target.closest?.('[data-dl]'); if (b) download(b.dataset.dl); });
