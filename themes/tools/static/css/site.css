@@ -724,3 +724,13 @@
 
 /* Phones: the four buttons fit one row and are comfortable to tap */
 @media (max-width:600px) { .sim-bar { gap:6px 4px; } .sim-bar .ek-btn,.sim-bar .ek-menu > summary { min-height:40px;padding-inline:8px;gap:5px; } }
+
+/* mode=edit: only the tool, the result and its inputs. None of the article, none of the site chrome. */
+.sim-fullpage { display:none; }
+.sim-tool-only .ek-site-header,.sim-tool-only .ek-skip-link,.sim-tool-only .ek-subnav,.sim-tool-only .ek-areabar,.sim-tool-only .sim-article,.sim-tool-only .sim-head,.sim-tool-only .site-footer { display:none !important; }
+.sim-tool-only main { padding-top:24px; }
+.sim-tool-only .sim,.sim-tool-only .sim.is-wide { display:block;margin:0 auto 32px;max-width:760px; }
+.sim-tool-only .sim-side { position:static;height:auto;min-height:0;max-height:none;overflow:visible;gap:14px; }
+.sim-tool-only .sim-stage { max-height:none;overflow:visible; }
+.sim-tool-only .sim-controls { flex:0 0 auto;overflow:visible; }
+.sim-tool-only .sim-fullpage { display:block;margin:14px 2px 0;font-size:13px; }

@@ -437,9 +437,11 @@ const SLOTS = [
 async function start(form) {
   const [{ run }, data, fmt] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json()), formatCode().catch(() => null)]);
   if (fmt) formatHelper = fmt;
-  const id = `tool-${++uid}`; let query = await readAddress(), present = query.get('mode') === 'present';
-  const setPresent = on => { present = on; document.documentElement.classList.toggle('sim-present', on); };
-  setPresent(present);
+  // Two ways to show less than the whole page. mode=present: only the result, large, for viewing. mode=edit: only the tool (the result and its inputs, none of the article), for changing the values.
+  const modeOf = q => (['present', 'edit'].includes(q.get('mode')) ? q.get('mode') : '');
+  const id = `tool-${++uid}`; let query = await readAddress(), mode = modeOf(query);
+  function setMode(m) { mode = m; document.documentElement.classList.toggle('sim-present', m === 'present'); document.documentElement.classList.toggle('sim-tool-only', m === 'edit'); const c = form.querySelector('.sim-controls'); if (c && m === 'edit') c.open = true; }
+  setMode(mode);
   creditOff = query.get('credit') === 'off';
   // The host: lets a tool (the report) run other tools by name. Their code is loaded once, up front.
   const loaded = {};
@@ -474,10 +476,11 @@ async function start(form) {
   const wide = !!form.closest('.sim.is-wide');
   // Four outlined controls. Download: every file you can save. Embed: copies an iframe for another page (one action, no menu). Preview: only the result, large. More: the two links and the rarely used things.
   const downloadItems = item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF');
-  const moreItems = item('data-copy-view', 'Link to this page') + item('data-copy-present', 'Link to the preview') + item('data-copy-md', 'Text as Markdown') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives') + item('data-credit', 'Credit line: on');
+  const moreItems = item('data-copy-present', 'View-only link') + item('data-copy-edit', 'Editable link') + item('data-copy-md', 'Text as Markdown') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives') + item('data-credit', 'Credit line: on');
   form.innerHTML = `<details class="sim-controls"><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
-    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Download', downloadItems, true)}${btn('data-dl="embed"', 'Embed', 'Copy an iframe that shows this result on another page')}${btn('data-present aria-pressed="false"', 'Preview', 'Show only the result, large')}${menu('More', moreItems)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Download', downloadItems, true)}${btn('data-dl="embed"', 'Embed', 'Copy an iframe that shows this result on another page')}${btn('data-present aria-pressed="false"', 'Preview', 'Show only the result, large')}${menu('More', moreItems)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div><p class="sim-fullpage"><a data-fullpage href="#">Open the full page, with the article</a></p>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
+  setMode(mode);
   let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {
     const choices = form.querySelectorAll(`input[type=checkbox][name="${name}"]`);
@@ -518,9 +521,10 @@ async function start(form) {
     wireFlows(out); restoreNotes();
     { const card = out.querySelector('.jr-card'), at = last.view?.type === 'journey' ? last.view.at : null; if (card && lastAt !== null && at !== lastAt) card.classList.add('is-enter'); lastAt = at; }
     pre.textContent = JSON.stringify(last, null, 2);
-    writeAddress(link(input, present ? 'present' : ''), input, present ? 'present' : '', pushNext); pushNext = false;
-    form.querySelector('[data-edit]').hidden = !present;
-    form.querySelector('[data-present]').setAttribute('aria-pressed', String(present));
+    writeAddress(link(input, mode), input, mode, pushNext); pushNext = false;
+    form.querySelector('[data-edit]').hidden = mode !== 'present';
+    form.querySelector('[data-present]').setAttribute('aria-pressed', String(mode === 'present'));
+    form.querySelector('[data-fullpage]').href = link(input, '');
     copied.textContent = '';
   };
   const say = text => { copied.textContent = text; clearTimeout(say.timer); say.timer = setTimeout(() => { copied.textContent = ''; }, 2500); };
@@ -529,14 +533,14 @@ async function start(form) {
   const own = event => event.target.matches?.('[data-note], [data-jr]');
   form.addEventListener('input', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('submit', e => e.preventDefault());
   const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
-  form.querySelector('[data-copy-view]').addEventListener('click', async () => copy(await compact(read()), 'Link copied.'));
-  form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'Present link copied.'));
-  form.querySelector('[data-present]').addEventListener('click', () => { setPresent(true); update(); window.scrollTo(0, 0); });
-  form.querySelector('[data-edit]').addEventListener('click', () => { setPresent(false); update(); });
+  form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'View-only link copied.'));
+  form.querySelector('[data-copy-edit]').addEventListener('click', async () => copy(await compact(read(), 'edit'), 'Editable link copied.'));
+  form.querySelector('[data-present]').addEventListener('click', () => { setMode('present'); update(); window.scrollTo(0, 0); });
+  form.querySelector('[data-edit]').addEventListener('click', () => { setMode('edit'); update(); window.scrollTo(0, 0); });
   // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
   window.addEventListener('hashchange', async () => {
     query = await readAddress();
-    write(query); creditOff = query.get('credit') === 'off'; setPresent(query.get('mode') === 'present'); update();
+    write(query); creditOff = query.get('credit') === 'off'; setMode(modeOf(query)); update();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
   // Download: every option works on what is on the screen now.

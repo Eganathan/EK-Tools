@@ -20,7 +20,7 @@ Put the values in the address after `#`. The part after `#` stays in your browse
 
 {{< example-links "bar-chart" >}}
 
-Add `mode=present` to any link to show only the result.
+Add `mode=present` to any link to show only the result (view only), or `mode=edit` to show only the tool: the result and its inputs, with none of this article.
 
 | Parameter | What it is |
 |---|---|

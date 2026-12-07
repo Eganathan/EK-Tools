@@ -3,9 +3,9 @@
 {{- $id := .Get 0 -}}
 {{- $d := readFile (printf "static/tools/%s/data.json" $id) | transform.Unmarshal -}}
 {{- $q := strings.TrimPrefix "?" ($d.example_link | default "") -}}
-{{- $full := printf "/tools/%s/#%s" $id $q -}}
+{{- $full := printf "/tools/%s/#%s&mode=edit" $id $q -}}
 {{- $present := printf "/tools/%s/#%s&mode=present" $id $q -}}
-{{- $rows := slice (dict "label" "Result only" "note" "large, for a report or a screenshot" "path" $present) (dict "label" "Editable tool" "note" "change the values and watch the result" "path" $full) -}}
+{{- $rows := slice (dict "label" "Result only" "note" "large, for a report or a screenshot" "path" $present) (dict "label" "Editable tool" "note" "the tool alone: change the values and watch the result" "path" $full) -}}
 <ul class="ex-links">
 {{- range $rows }}
   <li><span class="ex-text"><strong>{{ .label }}</strong><span>{{ .note }}</span></span>

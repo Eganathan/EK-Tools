@@ -8,7 +8,7 @@ Share results with a user by putting parameters after `#` in a URL. Everything a
 
 1. Pick a tool URL below: `{{ "tools/" | absURL }}<id>/`
 2. Put URL-encoded `name=value` parameters after `#`.
-3. Add `&mode=present` to hide the article and editor and show only the result.
+3. Add `&mode=present` to show only the result (view only), or `&mode=edit` to show only the tool: the result and its inputs, no article, for someone who should change the values.
    The Present screen and saved images carry a small "Made with tools.eknath.dev" line; add `&credit=off` to leave it out.
    To show a result inside another page, embed the present link: `<iframe src="<link>&mode=present" width="100%" height="480" loading="lazy"></iframe>`.
 4. Optional text parameters on every tool (omit any you do not need): `title`, `description`, `summary`, `legend`, `note`.
