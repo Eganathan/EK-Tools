@@ -721,3 +721,14 @@
 .tool-line { stroke:color-mix(in srgb,var(--ek-text) 55%,transparent);stroke-width:2.2; }
 .tool-loopline { stroke:var(--ek-accent); }
 @media (max-width:600px) { .tool-flow .tool-step { font-size:15px; } .tool-flowmap.is-vertical .tool-step { width:min(100%,360px); } }
+
+/* The result's action bar: plain words in the muted text colour, no boxes. The result is the thing to look at. */
+.sim-bar { gap:2px 6px;margin:0 0 10px;align-items:center; }
+.sim-bar .ek-btn,.sim-bar .ek-menu > summary { min-height:34px;padding:0 10px;border-color:transparent;background:none;color:var(--ek-muted);font-size:13px;font-weight:600;box-shadow:none; }
+.sim-bar .ek-btn:hover,.sim-bar .ek-menu > summary:hover { background:none;border-color:transparent;color:var(--ek-text);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px; }
+.sim-bar .ek-btn:focus-visible,.sim-bar .ek-menu > summary:focus-visible { outline:2px solid var(--ek-accent);outline-offset:1px;border-radius:8px; }
+.sim-bar .ek-btn[aria-pressed="true"],.sim-bar .ek-menu[open] > summary { background:none;border-color:transparent;color:var(--ek-text);text-decoration:underline;text-decoration-color:var(--ek-accent);text-underline-offset:4px;text-decoration-thickness:2px; }
+@media (max-width:600px) { .sim-bar .ek-btn,.sim-bar .ek-menu > summary { min-height:40px;padding:0 8px; } }
+/* The first word lines up with the result's title below it */
+.sim-bar { margin-left:-10px; }
+@media (max-width:600px) { .sim-bar { margin-left:-8px; } }

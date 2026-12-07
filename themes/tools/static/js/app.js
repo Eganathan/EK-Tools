@@ -472,15 +472,16 @@ async function start(form) {
   const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
-  // One Export menu, in groups: what you share, what you save, what you copy, what a model gets, and the options.
+  // The everyday actions are plain words in the bar (Copy link, Save image, Present). Everything else is under More, in two short groups.
   const group = text => `<div class="ek-menu-label" role="presentation">${text}</div>`;
-  const dlItems = group('Share') + item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-dl="embed"', 'Embed code (iframe)')
-    + group('Save as') + item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF')
-    + group('Copy') + item('data-copy-md', 'Text as Markdown')
+  const dlItems = group('Share')
+    + item('data-copy-present', 'Link to the result only') + item('data-dl="embed"', 'Embed code (iframe)') + item('data-copy-md', 'Text as Markdown')
+    + group('Save as')
+    + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF')
     + group('For a model') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives')
     + group('Options') + item('data-credit', 'Credit line: on');
   form.innerHTML = `<details class="sim-controls"><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
-    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Export', dlItems, true)}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${btn('data-copy-view', 'Copy link', 'Copy the link to this view')}${btn('data-dl="png"', 'Save image', 'Save the result as a PNG image')}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('More', dlItems, true)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {
