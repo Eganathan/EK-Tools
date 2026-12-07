@@ -472,9 +472,15 @@ async function start(form) {
   const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
-  const dlItems = item('data-credit', 'Credit line: on') + item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="embed"', 'Embed code (iframe)') + item('data-dl="print"', 'Print or save as PDF');
+  // One Export menu, in groups: what you share, what you save, what you copy, what a model gets, and the options.
+  const group = text => `<div class="ek-menu-label" role="presentation">${text}</div>`;
+  const dlItems = group('Share') + item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-dl="embed"', 'Embed code (iframe)')
+    + group('Save as') + item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF')
+    + group('Copy') + item('data-copy-md', 'Text as Markdown')
+    + group('For a model') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives')
+    + group('Options') + item('data-credit', 'Credit line: on');
   form.innerHTML = `<details class="sim-controls"><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
-    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Copy', item('data-copy-view', 'Link to this view') + item('data-copy-present', 'Link to the result only') + item('data-copy-md', 'Text as Markdown'))}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}${menu('Download', dlItems, true)}${btn('data-toggle-json aria-pressed="false"', 'Data for a model', 'Show exactly what a model receives')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
+    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Export', dlItems, true)}${btn('data-present aria-pressed="false"', 'Present', 'Show only the result, large')}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   let last = null, lastAt = null;
   const read = () => Object.fromEntries(names.map(name => {
@@ -566,7 +572,7 @@ async function start(form) {
   form.addEventListener('click', event => { if (event.target.closest?.('.ek-menu-item')) menus().forEach(m => { m.open = false; }); });
   document.addEventListener('click', event => { if (!event.target.closest?.('.ek-menu')) menus().forEach(m => { m.open = false; }); });
   form.addEventListener('keydown', event => { if (event.key !== 'Escape') return; const open = menus().find(m => m.open); if (open) { open.open = false; open.querySelector('summary')?.focus(); } });
-  form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); });
+  form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); event.currentTarget.textContent = pre.hidden ? 'Show the data a model receives' : 'Hide the data a model receives'; });
   form.querySelector('[data-example]')?.addEventListener('click', () => { query.problem = ''; write(new URLSearchParams(data.example_link)); update(); });
   form.querySelector('[data-clear]').addEventListener('click', () => { query.problem = ''; write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
   // Guided journey: the buttons only change the "at" and "done" inputs, so the address always says where you are.
