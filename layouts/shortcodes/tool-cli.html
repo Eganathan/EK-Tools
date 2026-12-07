@@ -9,4 +9,4 @@
 {{- $j := $m | jsonify -}}
 {{- $j = replace $j "\\u003e" ">" -}}{{- $j = replace $j "\\u003c" "<" -}}{{- $j = replace $j "\\u0026" "&" -}}
 <pre><code class="language-bash">curl -s {{ "cli.mjs" | absURL }} | node - {{ $tool }} '{{ $j | htmlEscape | safeHTML }}'</code></pre>
-<p>Needs Node 18 or newer and nothing else. It prints the result as JSON: <code>ok</code>, <code>summary</code>, <code>matches</code> and <code>view</code> (what the page draws). Other ways to run it, and <code>list</code>, <code>link</code> and <code>report</code>, are in <a href="{{ "how-links-work/" | relURL }}#from-a-script">how the links work</a>.</p>
+<p>Needs Node 18 or newer and nothing else. Run it often, or already have the file? Save it once with <code>curl -sO {{ "cli.mjs" | absURL }}</code> and use <code>node cli.mjs {{ $tool }} '…'</code>. It prints the result as JSON: <code>ok</code>, <code>summary</code>, <code>matches</code> and <code>view</code> (what the page draws). Other ways to run it, and <code>list</code>, <code>link</code> and <code>report</code>, are in <a href="{{ "how-links-work/" | relURL }}#from-a-script">how the links work</a>.</p>

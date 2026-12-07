@@ -25,6 +25,8 @@ With Node 18 or newer and no install, you can run any tool and read the JSON res
 
     curl -s {{ "cli.mjs" | absURL }} | node - pie-chart '{"data":"Done=5\nPending=3"}'
 
+If you will run it more than once, save the file once (`curl -sO {{ "cli.mjs" | absURL }}`) and then use `node cli.mjs pie-chart '…'`.
+
 Other commands: `list`, `link <tool> '<json>' [--present|--edit]`, `report <file.md> [--check]`. The exit code is 1 when `ok` is false.
 
 ## Compressed links (`#z=`) for long data or reports

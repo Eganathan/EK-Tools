@@ -40,10 +40,14 @@ When the part after `#` is long, compress it with raw deflate and put the result
 You do not need to clone anything. The command-line tool is one file, it needs Node 18 or newer, and it fetches the tools it needs from this site, so it always runs the same code as the page.
 
 ```bash
-# run a tool and print the result as JSON
+# run it once, with nothing saved
 curl -s https://tools.eknath.dev/cli.mjs | node - pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
 
-# the same from the GitHub repository, with npx
+# use it often: save the file once, then the command is short
+curl -sO https://tools.eknath.dev/cli.mjs
+node cli.mjs pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
+
+# or straight from the GitHub repository, with npx
 npx github:Eganathan/EK-Tools pie-chart '{"data": "Done=5, Pending=3, Blocked=1"}'
 ```
 
@@ -54,7 +58,7 @@ npx github:Eganathan/EK-Tools pie-chart '{"data": "Done=5, Pending=3, Blocked=1"
 | `link <tool> '<json>'` | Prints a link that opens the tool filled in. Add `--present` for the view-only link or `--edit` for the editable one. Long data is compressed for you. |
 | `report <file.md>` | Prints one link for a report written in Markdown. Add `--check` to run it first and list the problems. |
 
-Inside a clone of the repository the same file works as `node cli.mjs …` with no network. Anywhere else, `--base URL` points it at another copy of the site.
+Inside a clone of the repository the same `node cli.mjs …` works with no network. Anywhere else it fetches the tools from the site, and `--base URL` points it at another copy.
 
 - [`/llms.txt`](/llms.txt) is the single-page guide for agents: every tool, its parameters, an example link, and how to combine tools into one page.
 - [`/index.json`](/index.json) is the registry: every tool with its parameters, as JSON.
