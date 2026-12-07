@@ -4,13 +4,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ if .IsHome }}{{ .Site.Params.homeTitle | default (printf "%s · Eknath" .Site.Title) }}{{ else }}{{ .Title }} · {{ .Site.Title }} · Eknath{{ end }}</title>
-  <meta name="description" content="{{ .Description | default .Site.Params.description }}">
+  {{- /* Search engines show about 60 characters of a title and 155 of a description, so the page title is shortened to fit its suffix and the description is cut at a word. */ -}}
+  {{- $suffix := printf " · %s · Eknath" .Site.Title }}
+  {{- $desc := (.Description | default .Site.Params.description) | plainify | truncate 160 }}
+  <title>{{ if .IsHome }}{{ .Site.Params.homeTitle | default (printf "%s · Eknath" .Site.Title) }}{{ else }}{{ .Title | truncate (sub 62 (strings.RuneCount $suffix)) }}{{ $suffix }}{{ end }}</title>
+  <meta name="description" content="{{ $desc }}">
   {{- $card := "social-card.png" | absURL }}
   <meta property="og:site_name" content="Eknath">
   <meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
   <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Params.homeTitle | default .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
-  <meta property="og:description" content="{{ .Description | default .Site.Params.description }}">
+  <meta property="og:description" content="{{ $desc }}">
   <meta property="og:url" content="{{ .Permalink }}">
   <meta property="og:image" content="{{ $card }}">
   <meta property="og:image:width" content="1200">
@@ -18,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@eknath_dev">
   <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Params.homeTitle | default .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
-  <meta name="twitter:description" content="{{ .Description | default .Site.Params.description }}">
+  <meta name="twitter:description" content="{{ $desc }}">
   <meta name="twitter:image" content="{{ $card }}">
   {{- if .IsHome }}
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":{{ .Site.Title }},"url":{{ .Site.Home.Permalink }},"description":{{ .Site.Params.description }},"author":{"@type":"Person","name":"Eganathan R","alternateName":"Eknath","url":"https://eknath.dev/","jobTitle":"Software Engineer","worksFor":{"@type":"Organization","name":"Zoho"},"sameAs":["https://github.com/Eganathan","https://www.linkedin.com/in/eganathan/","https://x.com/eknath_dev","https://stackoverflow.com/users/6462865/eknath","https://g.dev/eknath"]}}</script>
@@ -26,6 +29,9 @@
   <meta name="author" content="{{ .Site.Params.author }}">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="{{ .Permalink }}">
+  {{- /* Pages that are also served as Markdown (QuickRef) say so, so an agent can take the text without the layout. */}}
+  {{ with .OutputFormats.Get "markdown" }}<link rel="alternate" type="text/markdown" href="{{ .Permalink }}">{{ end }}
+  {{ with .OutputFormats.Get "skill" }}<link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="Agent skill (SKILL.md)">{{ end }}
   <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}?v=4">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}?v=4">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}?v=4">

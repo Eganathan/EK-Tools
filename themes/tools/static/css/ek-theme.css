@@ -168,7 +168,7 @@ h1,h2,h3 {
   height:1px;
   background:var(--accent)
 }
-.hero h1 {
+.hero h1,.hero .hero-title {
   font-size:var(--ek-fs-hero);
   letter-spacing:-.045em;
   max-width:850px
@@ -705,7 +705,7 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .site-nav a { font-size:13px;font-weight:500; }
 .theme-toggle { border-radius:50%;background:transparent; }
 .hero { padding:64px 0 42px; }
-.hero h1 { font-weight:800;letter-spacing:-.055em;line-height:1.12; }
+.hero h1,.hero .hero-title { font-weight:800;letter-spacing:-.055em;line-height:1.12; }
 .gradient-text { background:none;-webkit-text-fill-color:currentColor;color:var(--ek-accent); }
 .eyebrow { letter-spacing:.13em;font-size:10px; }
 .panel { backdrop-filter:none;box-shadow:none;border-radius:var(--ek-radius-card,12px); }
