@@ -21,7 +21,8 @@
   "diagram": "spec",
   "palette": "color",
   "percentage": "a",
-  "quadrant": "points"
+  "quadrant": "points",
+  "diff": "both"
  },
  "inputs": [
   {

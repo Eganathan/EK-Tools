@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'percent'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent'].includes(view.type)) return drawMore(view);
   if (view.type === 'flow') {
     const last = view.steps.length - 1;
     const nodes = view.steps.map((label, i) => `<li class="tool-step${i === 0 ? ' is-start' : i === last ? ' is-end' : ''}" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span>${last > 0 && (i === 0 || i === last) ? `<span class="tool-step-tag">${i === 0 ? 'Start' : 'End'}</span>` : ''}</li>`).join('');
@@ -224,6 +224,29 @@ function drawMore(view) {
       + `<text class="qd-axis" transform="translate(16 ${Y0 + H / 2}) rotate(-90)" text-anchor="middle">${esc(view.yLabel)}${view.yLabel ? ' →' : ''}</text>`
       + `<text class="qd-end" x="${X0 - 8}" y="${Y0 + H}" text-anchor="end">0</text><text class="qd-end" x="${X0 - 8}" y="${Y0 + 10}" text-anchor="end">${view.max}</text></svg>`;
     return `<div class="tool-view qd">${svg}<ol class="qd-list">${list}</ol></div>`;
+  }
+  if (view.type === 'diff') {
+    // Changed places, with line numbers. One column (+ and - lines) or two (old and new side by side).
+    if (view.same) return `<div class="tool-view"><p class="df-same">No differences${view.lines ? ` (${view.lines} line${view.lines === 1 ? '' : 's'})` : ''}.</p></div>`;
+    const cell = (cls, n, sign, text) => `<td class="df-n ${cls}">${n ?? ''}</td><td class="df-t ${cls}"><span class="df-sign" aria-hidden="true">${sign}</span>${esc(text) || '&nbsp;'}</td>`;
+    const word = { add: 'added', del: 'removed', ctx: 'unchanged' };
+    let body = '';
+    for (const h of view.hunks) {
+      if (view.layout === 'split') {
+        body += `<tr class="df-h"><td colspan="4">${esc(h.header)}</td></tr>`;
+        for (let i = 0; i < h.ops.length;) {
+          const op = h.ops[i];
+          if (op.t === 'ctx') { body += `<tr>${cell('df-ctx', op.o, '', op.text)}${cell('df-ctx', op.n, '', op.text)}</tr>`; i++; continue; }
+          const dels = [], adds = []; while (i < h.ops.length && h.ops[i].t === 'del') dels.push(h.ops[i++]); while (i < h.ops.length && h.ops[i].t === 'add') adds.push(h.ops[i++]);
+          for (let k = 0; k < Math.max(dels.length, adds.length); k++) body += `<tr>${dels[k] ? cell('df-del', dels[k].o, '−', dels[k].text) : '<td class="df-n df-gap"></td><td class="df-t df-gap"></td>'}${adds[k] ? cell('df-add', adds[k].n, '+', adds[k].text) : '<td class="df-n df-gap"></td><td class="df-t df-gap"></td>'}</tr>`;
+        }
+      } else {
+        body += `<tr class="df-h"><td colspan="4">${esc(h.header)}</td></tr>`;
+        for (const op of h.ops) body += `<tr class="df-${op.t}"><td class="df-n">${op.o ?? ''}</td><td class="df-n">${op.n ?? ''}</td><td class="df-sign" aria-label="${word[op.t]}">${{ add: '+', del: '−', ctx: ' ' }[op.t]}</td><td class="df-t">${esc(op.text) || '&nbsp;'}</td></tr>`;
+      }
+    }
+    const head = view.layout === 'split' ? '<thead><tr><th colspan="2">Before</th><th colspan="2">After</th></tr></thead>' : '';
+    return `<div class="tool-view df-wrap"><p class="df-stat"><span class="df-plus">+${view.added}</span> <span class="df-minus">−${view.removed}</span> in ${view.hunks.length} place${view.hunks.length === 1 ? '' : 's'}</p><div class="tb-wrap"><table class="df df-${view.layout}">${head}<tbody>${body}</tbody></table></div></div>`;
   }
   if (view.type === 'lookup') {
     const rows = view.rows.map(r => `<tr class="${r.hit ? 'lk-hit' : ''}"><th scope="row">${esc(r.maxLabel)}${r.hit ? ' <span class="lk-badge">match</span>' : ''}</th><td><strong>${esc(r.answer)}</strong></td><td class="tb-formula">${esc(r.note || '')}</td></tr>`).join('');
@@ -391,7 +414,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'percent'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')

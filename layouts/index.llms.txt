@@ -114,6 +114,7 @@ A complete example:
 - Two to five options side by side in words: `compare`
 - Options scored against weighted criteria, to rank them: `decision-matrix`
 - Items placed by two scores in four named areas (effort against impact): `quadrant`
+- What changed between an old and a new text (a config, code, a response): `diff`. For long texts, give only the changed part and a few lines around it
 - Which parts talk to which, and whether it is proven: `reach-matrix`
 - What can fail and how it is handled: `failure-table`
 - Dated milestones: `timeline`

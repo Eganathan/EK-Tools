@@ -1,0 +1,209 @@
+{
+ "tool": "diff",
+ "title": "Diff: what changed between two texts",
+ "primary": "both",
+ "inputs": [
+  {
+   "name": "before",
+   "type": "textarea",
+   "label": "Before (the old text)",
+   "hint": "Any text: a config, code, a paragraph or JSON.",
+   "rows": 6
+  },
+  {
+   "name": "after",
+   "type": "textarea",
+   "label": "After (the new text)",
+   "hint": "The changed version.",
+   "rows": 6
+  },
+  {
+   "name": "both",
+   "type": "textarea",
+   "label": "Or both in one box",
+   "hint": "The old text, a line with only ===, then the new text. Used only when Before and After are empty.",
+   "rows": 6,
+   "insert": [
+    {
+     "label": "=== divider",
+     "text": "\n===\n",
+     "at": "caret"
+    }
+   ]
+  },
+  {
+   "name": "layout",
+   "type": "select",
+   "label": "Layout",
+   "options": [
+    {
+     "value": "split",
+     "label": "Side by side"
+    }
+   ],
+   "default": "unified",
+   "empty": "One column (default)",
+   "hint": "One column, or old and new side by side."
+  },
+  {
+   "name": "context",
+   "type": "text",
+   "label": "Lines around a change",
+   "hint": "Unchanged lines shown around each change, 0 to 20. 3 by default."
+  }
+ ],
+ "example_link": "?title=What+changed+in+the+config%3F&before=port%3A+8080%0Atimeout%3A+30%0Aretries%3A+3%0Alog%3A+info%0Acache%3A+on&after=port%3A+8443%0Atimeout%3A+30%0Aretries%3A+5%0Alog%3A+info%0Acache%3A+on%0Atls%3A+true",
+ "cli_example": "both='a\\nb\\n===\\na\\nc'",
+ "examples": [
+  {
+   "input": {
+    "before": "a\nb\nc",
+    "after": "a\nB\nc"
+   },
+   "ids": [
+    "@@ -1,3 +1,3 @@"
+   ],
+   "details": [
+    "1 added, 1 removed"
+   ],
+   "summary": "1 line added, 1 removed, in 1 place"
+  },
+  {
+   "input": {
+    "before": "a\nb\nc",
+    "after": "a\nb\nc"
+   },
+   "ids": [],
+   "summary": "No differences (3 lines)"
+  },
+  {
+   "input": {
+    "before": "a\r\nb",
+    "after": "a\nb\n"
+   },
+   "ids": [],
+   "summary": "No differences (2 lines)"
+  },
+  {
+   "input": {
+    "before": "",
+    "after": "x\ny"
+   },
+   "ids": [
+    "@@ -0,0 +1,2 @@"
+   ],
+   "details": [
+    "2 added, 0 removed"
+   ]
+  },
+  {
+   "input": {
+    "before": "x\ny",
+    "after": ""
+   },
+   "ids": [
+    "@@ -1,2 +0,0 @@"
+   ],
+   "details": [
+    "0 added, 2 removed"
+   ]
+  },
+  {
+   "input": {
+    "both": "a\nb\n===\na\nc"
+   },
+   "ids": [
+    "@@ -1,2 +1,2 @@"
+   ],
+   "details": [
+    "1 added, 1 removed"
+   ]
+  },
+  {
+   "input": {
+    "before": "1\n2\n3\n4\n5",
+    "after": "1\nX\n3\nY\n5",
+    "context": "0"
+   },
+   "ids": [
+    "@@ -2,1 +2,1 @@",
+    "@@ -4,1 +4,1 @@"
+   ],
+   "details": [
+    "1 added, 1 removed",
+    "1 added, 1 removed"
+   ]
+  },
+  {
+   "input": {
+    "before": "1\n2\n3\n4\n5",
+    "after": "1\nX\n3\nY\n5",
+    "context": "1"
+   },
+   "ids": [
+    "@@ -1,5 +1,5 @@"
+   ],
+   "details": [
+    "2 added, 2 removed"
+   ]
+  },
+  {
+   "input": {
+    "before": "a\nb",
+    "after": "a\nc",
+    "context": "99"
+   },
+   "ids": [
+    "@@ -1,2 +1,2 @@"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "before": "a",
+    "after": "b",
+    "layout": "sideways"
+   },
+   "ids": [
+    "@@ -1,1 +1,1 @@"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "before": "a",
+    "after": "b",
+    "layout": "split"
+   },
+   "ids": [
+    "@@ -1,1 +1,1 @@"
+   ]
+  },
+  {
+   "input": {
+    "both": "just text"
+   },
+   "ok": false,
+   "ids": []
+  },
+  {
+   "input": {
+    "before": "",
+    "after": ""
+   },
+   "ok": false,
+   "ids": []
+  },
+  {
+   "input": {
+    "both": "a\n===\nb",
+    "before": "x",
+    "after": "y"
+   },
+   "ids": [
+    "@@ -1,1 +1,1 @@"
+   ],
+   "notes": 1
+  }
+ ]
+}
