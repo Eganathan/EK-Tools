@@ -33,7 +33,7 @@ For Wi-Fi, encode this text as a QR code, with your own name and password: `WIFI
 
 ## Save the image
 
-The Download menu saves a PNG or an SVG that holds only the code, black on white. A link can save it as it opens: add `&do=download&as=png`. Test a printed code with a real scanner before relying on it, especially when it is small.
+The Download menu saves a PNG or an SVG that holds only the code, black on white. Test a printed code with a real scanner before relying on it, especially when it is small.
 
 ## Inputs
 
