@@ -29,7 +29,7 @@ A link can ask for the file as soon as it opens. Add one of these after the tool
 | `do=download&as=svg` | Saves it as an SVG |
 | `do=print` | Opens the print dialog |
 
-Add `fit=page` to print a long result on one A4 page: it is made smaller until it fits, down to half size.
+Add `fit=page` (or choose **Download → Fit PDF on one page**) to print a long result on one A4 page: it is made smaller until it fits, down to half size.
 
 It happens once: the page then removes it from the address, so a reload does not save again. It never happens inside another page's frame. Some browsers, especially those inside chat apps, block a download you did not click for; use the Download button there.
 

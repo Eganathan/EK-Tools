@@ -533,7 +533,7 @@ async function start(form) {
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
   // Four outlined controls. Download: every file you can save. Embed: copies an iframe for another page (one action, no menu). Preview: only the result, large. More: the two links and the rarely used things.
-  const downloadItems = item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF');
+  const downloadItems = item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF') + item('data-fit', 'Fit PDF on one page: off');
   const moreItems = item('data-copy-present', 'View-only link') + item('data-copy-edit', 'Editable link') + item('data-copy-md', 'Text as Markdown') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives') + item('data-credit', 'Credit line: on');
   form.innerHTML = `<details class="sim-controls"><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
     + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Download', downloadItems, true)}${btn('data-dl="embed"', 'Embed', 'Copy an iframe that shows this result on another page')}${btn('data-present aria-pressed="false"', 'Preview', 'Show only the result, large')}${menu('More', moreItems)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div><p class="sim-fullpage"><a data-fullpage href="#">Open the full page, with the article</a></p>`;
@@ -758,7 +758,7 @@ async function start(form) {
   // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
   window.addEventListener('hashchange', async () => {
     query = await readAddress();
-    write(query); creditOff = query.get('credit') === 'off'; fitPage = query.get('fit') === 'page'; setMode(modeOf(query)); update(); runLinkAction();
+    write(query); creditOff = query.get('credit') === 'off'; fitPage = query.get('fit') === 'page'; showFit(); setMode(modeOf(query)); update(); runLinkAction();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
   // Download: every option works on what is on the screen now.
@@ -797,6 +797,11 @@ async function start(form) {
   const showCredit = () => { if (creditButton) creditButton.textContent = `Credit line: ${creditOff ? 'off' : 'on'}`; };
   creditButton?.addEventListener('click', () => { creditOff = !creditOff; showCredit(); update(); });
   showCredit();
+  // The menu's way to set fit=page, so nobody has to edit the link.
+  const fitButton = form.querySelector('[data-fit]');
+  const showFit = () => { fitButton.textContent = `Fit PDF on one page: ${fitPage ? 'on' : 'off'}`; };
+  fitButton.addEventListener('click', () => { fitPage = !fitPage; showFit(); update(); say(fitPage ? 'The PDF will be one A4 page.' : 'The PDF can run over several pages.', 'ok'); });
+  showFit();
   // Menus: one open at a time; a choice, a click elsewhere or Escape closes them; Escape puts focus back on the menu button.
   const menus = () => [...form.querySelectorAll('.ek-menu')];
   form.addEventListener('toggle', event => { if (event.target.open) menus().filter(m => m !== event.target).forEach(m => { m.open = false; }); }, true);
