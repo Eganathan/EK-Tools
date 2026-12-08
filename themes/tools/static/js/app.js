@@ -855,6 +855,7 @@ async function start(form) {
   runLinkAction();
   // Shown inside another page (the "tool" shortcode): tell that page how tall the result is, so the frame fits it.
   if (window.parent !== window && mode === 'present') {
+    document.documentElement.classList.add('sim-framed');
     document.documentElement.classList.add('is-embedded');
     let sent = 0;
     const tell = () => { const height = Math.ceil(document.body.getBoundingClientRect().height) + 2; if (height !== sent) { sent = height; window.parent.postMessage({ type: 'ek-tool-size', height }, '*'); } };

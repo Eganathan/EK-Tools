@@ -594,3 +594,7 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
   .rp > * + * { margin-top:20px; }
   .rp .rp-block { break-inside:avoid;overflow:visible; }
 }
+
+/* In a frame, a menu that floats is cut off at the frame's edge. It opens in the page instead, and the frame grows to fit. */
+.sim-framed .ek-menu[open] { flex-basis:100%; }
+.sim-framed .ek-menu-list { position:static;width:max-content;max-width:100%;max-height:none;margin-top:6px; }
