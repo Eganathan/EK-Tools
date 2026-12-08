@@ -89,6 +89,7 @@ export function toMarkdown(result, readNote) {
     if (view.same) lines.push('No differences.');
     else { lines.push('```diff'); for (const h of view.hunks) { lines.push(h.header); for (const op of h.ops) lines.push(`${{ add: '+', del: '-', ctx: ' ' }[op.t]}${op.text}`); } lines.push('```'); }
   }
+  else if (view?.type === 'code') lines.push('```', view.value, '```');
   else if (view?.type === 'percent') mdTable(['Question', 'Answer', 'How it is worked out'], view.rows.map(r => [r.question, r.value, r.formula]));
   else if (view?.type === 'palette') {
     lines.push(`Source colour ${view.source.hex}: hue ${view.source.hue}°, tone ${view.source.tone}.`, '');

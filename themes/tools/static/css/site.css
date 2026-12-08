@@ -577,3 +577,8 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .df-split td.df-t + td.df-n { border-left:1px solid var(--ek-border); }
 .df-split .df-gap { background:repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ek-border) 50%, transparent) 6px 7px); }
 @media (max-width:700px) { .df { font-size:12px; } .df-split { min-width:560px; } }
+
+/* QR codes and barcodes: the image keeps its own white quiet zone in both themes. */
+.bc { display:flex;justify-content:center;margin:6px 0; }
+.bc svg { max-width:100%;height:auto;border-radius:8px; }
+.bc-qr svg { width:min(320px,100%); }

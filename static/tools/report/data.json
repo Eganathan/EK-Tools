@@ -22,7 +22,8 @@
   "palette": "color",
   "percentage": "a",
   "quadrant": "points",
-  "diff": "both"
+  "diff": "both",
+  "barcode": "text"
  },
  "inputs": [
   {

@@ -1,0 +1,197 @@
+{
+ "tool": "barcode",
+ "title": "QR code and barcode",
+ "types": {
+  "qr": {
+   "title": "QR code"
+  },
+  "code128": {
+   "title": "Code 128"
+  },
+  "code39": {
+   "title": "Code 39"
+  },
+  "ean13": {
+   "title": "EAN-13"
+  },
+  "ean8": {
+   "title": "EAN-8"
+  },
+  "upca": {
+   "title": "UPC-A"
+  },
+  "itf": {
+   "title": "ITF (Interleaved 2 of 5)"
+  },
+  "check": {
+   "title": "Check digit only"
+  }
+ },
+ "inputs": [
+  {
+   "name": "text",
+   "type": "textarea",
+   "rows": 3,
+   "label": "Text or number to encode",
+   "hint": "QR takes any text, such as a web address. EAN-13: 12 or 13 digits. EAN-8: 7 or 8. UPC-A: 11 or 12."
+  },
+  {
+   "name": "type",
+   "type": "select",
+   "from": "types",
+   "empty": "QR code (default)",
+   "label": "Type"
+  },
+  {
+   "name": "level",
+   "type": "select",
+   "options": [
+    {
+     "value": "L",
+     "label": "L: smallest"
+    },
+    {
+     "value": "M",
+     "label": "M: usual"
+    },
+    {
+     "value": "Q",
+     "label": "Q: stronger"
+    },
+    {
+     "value": "H",
+     "label": "H: strongest"
+    }
+   ],
+   "empty": "M (default)",
+   "label": "QR error correction",
+   "hint": "Higher levels survive more damage and make a denser code."
+  },
+  {
+   "name": "check",
+   "type": "select",
+   "options": [
+    {
+     "value": "yes",
+     "label": "Add a check character"
+    }
+   ],
+   "empty": "No (default)",
+   "label": "Extra check for Code 39 and ITF"
+  }
+ ],
+ "example_link": "?text=https%3A%2F%2Ftools.eknath.dev&title=Scan+to+open",
+ "cli_example": "type=ean13 text=590123412345",
+ "primary": "text",
+ "examples": [
+  {
+   "input": {
+    "text": "https://eknath.dev"
+   },
+   "ids": [
+    "qr"
+   ],
+   "summary": "QR code, version 2, error correction M, 25 × 25 modules."
+  },
+  {
+   "input": {
+    "text": "590123412345",
+    "type": "ean13"
+   },
+   "ids": [
+    "ean13"
+   ],
+   "summary": "EAN-13 5901234123457 (check digit 7 added)."
+  },
+  {
+   "input": {
+    "text": "5901234123450",
+    "type": "ean13"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "text": "9638507",
+    "type": "ean8"
+   },
+   "ids": [
+    "ean8"
+   ],
+   "summary": "EAN-8 96385074 (check digit 4 added)."
+  },
+  {
+   "input": {
+    "text": "036000291452",
+    "type": "upca"
+   },
+   "ids": [
+    "upca"
+   ],
+   "summary": "UPC-A 036000291452 (check digit 2 verified)."
+  },
+  {
+   "input": {
+    "text": "ek-design 1",
+    "type": "code39"
+   },
+   "ids": [
+    "code39"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "text": "123",
+    "type": "itf"
+   },
+   "ids": [
+    "itf"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "text": "Order 123456",
+    "type": "code128"
+   },
+   "ids": [
+    "code128"
+   ]
+  },
+  {
+   "input": {
+    "text": "héllo",
+    "type": "code128"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "text": "400638133393",
+    "type": "check"
+   },
+   "ids": [
+    "check",
+    "verify"
+   ]
+  },
+  {
+   "input": {
+    "text": "hello",
+    "type": "aztec"
+   },
+   "ids": [
+    "qr"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

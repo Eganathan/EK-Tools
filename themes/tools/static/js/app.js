@@ -109,6 +109,8 @@ function drawView(view) {
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
   if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent'].includes(view.type)) return drawMore(view);
+  // A QR code or barcode: the tool's own SVG (its text is already escaped there), black on white in either theme.
+  if (view.type === 'code') return `<div class="tool-view bc bc-${esc(view.kind)}" role="img" aria-label="${esc(view.value)}">${view.svg}</div>`;
   if (view.type === 'flow') {
     const last = view.steps.length - 1;
     const nodes = view.steps.map((label, i) => `<li class="tool-step${i === 0 ? ' is-start' : i === last ? ' is-end' : ''}" data-n="${i + 1}"><span class="tool-step-n">${i + 1}</span><span class="tool-step-label">${esc(label)}</span>${last > 0 && (i === 0 || i === last) ? `<span class="tool-step-tag">${i === 0 ? 'Start' : 'End'}</span>` : ''}</li>`).join('');
@@ -415,7 +417,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -438,15 +440,16 @@ async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2, height = Math.ceil(box.height) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
   const inner = new XMLSerializer().serializeToString(copy);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;
   return { svg, width, height };
 }
-async function figureImage(figure, stage) {
-  const { svg, width, height } = await figureSvg(figure, stage);
+// A view that brings its own image (view.svg, a barcode) is saved as it is, so a scanner reads the file; others are drawn from the page.
+async function figureImage(figure, stage, own) {
+  const { svg, width, height } = own ?? await figureSvg(figure, stage);
   try {
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
     const canvas = document.createElement('canvas'); canvas.width = width * 2; canvas.height = height * 2;
@@ -729,8 +732,9 @@ async function start(form) {
     const figure = out.querySelector('.tool-figure'), stage = form.querySelector('.sim-stage');
     if (!figure || !last?.ok) return say('Nothing to save yet.');
     const name = slug(last.slots?.title || data.title);
-    if (kind === 'png') { const file = await figureImage(figure, stage); save({ blob: file.blob, name: `${name}.${file.name.endsWith('png') ? 'png' : 'svg'}` }); return say(file.name.endsWith('png') ? 'Image saved.' : 'Saved as SVG (your browser blocked PNG).'); }
-    if (kind === 'svg') { const { svg } = await figureSvg(figure, stage); save({ blob: new Blob([svg], { type: 'image/svg+xml' }), name: `${name}.svg` }); return say('SVG saved.'); }
+    const own = last.view?.svg ? last.view : undefined;
+    if (kind === 'png') { const file = await figureImage(figure, stage, own); save({ blob: file.blob, name: `${name}.${file.name.endsWith('png') ? 'png' : 'svg'}` }); return say(file.name.endsWith('png') ? 'Image saved.' : 'Saved as SVG (your browser blocked PNG).'); }
+    if (kind === 'svg') { const { svg } = own ?? await figureSvg(figure, stage); save({ blob: new Blob([svg], { type: 'image/svg+xml' }), name: `${name}.svg` }); return say('SVG saved.'); }
     if (kind === 'excalidraw') { const doc = formatHelper.toExcalidraw?.(last.view); if (!doc) return say('Nothing to export.'); save({ blob: new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }), name: `${name}.excalidraw` }); return say('Excalidraw file saved.'); }
     if (kind === 'md') { save({ blob: new Blob([toMarkdown(last)], { type: 'text/markdown' }), name: `${name}.md` }); return say('Markdown saved.'); }
     if (kind === 'json') { save({ blob: new Blob([JSON.stringify(last, null, 2)], { type: 'application/json' }), name: `${name}.json` }); return say('Data saved.'); }

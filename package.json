@@ -15,6 +15,6 @@
     "url": "https://github.com/Eganathan/EK-Tools.git"
   },
   "scripts": {
-    "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs tests/cli.test.mjs tests/actions.test.mjs"
+    "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs tests/cli.test.mjs tests/actions.test.mjs tests/barcode.test.mjs"
   }
 }

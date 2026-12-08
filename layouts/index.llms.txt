@@ -124,7 +124,7 @@ A complete example:
 - Key numbers with a status: `stats`
 - A table to sort or filter: `table-viewer`
 - Find the row for a number (for example a complexity for n): `lookup`
-- Traffic and storage estimates: `capacity-calculator`; percentages: `percentage`; colours: `palette`
+- Traffic and storage estimates: `capacity-calculator`; percentages: `percentage`; colours: `palette`; QR codes and barcodes (the CLI result carries the image in `view.svg`): `barcode`
 - A guided process with steps and checks: `journey`
 - Several of these in one page with your own words around them: `report`
 
