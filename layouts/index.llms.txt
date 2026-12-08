@@ -14,7 +14,7 @@ The human version of this section is {{ "how-links-work/" | absURL }}.
    The Present screen and saved images carry a small "Made with tools.eknath.dev" line; add `&credit=off` to leave it out.
    To show a result inside another page, embed the present link: `<iframe src="<link>&mode=present" width="100%" height="480" loading="lazy"></iframe>`.
 4. Optional text parameters on every tool (omit any you do not need): `title`, `description`, `summary`, `legend`, `note`.
-5. To save or print as soon as the link opens, add `&do=download&as=png` (or `as=svg`), or `&do=print`. Use it only when the user asked for a file; some browsers block it, and the buttons stay on the page.
+5. To save or print as soon as the link opens, add `&do=download&as=png` (or `as=svg`), or `&do=print`. Use it only when the user asked for a file; some browsers block it, and the buttons stay on the page. Add `&fit=page` to print on one A4 page.
 
 Example:
 
@@ -27,6 +27,8 @@ With Node 18 or newer and no install, you can run any tool and read the JSON res
     curl -s {{ "cli.mjs" | absURL }} | node - percentage a=20 b=150
 
 If you will run it more than once, save the file once (`curl -sO {{ "cli.mjs" | absURL }}`) and then use `node cli.mjs pie-chart data='Done=5, Open=3'`.
+
+To save a file yourself (needs Chrome, Edge, Brave or Chromium on your machine): `node cli.mjs export report status.md --pdf status.pdf --fit`, or `--png` / `--svg` for any tool. Exit code 3 means no file was saved and the printed line is the link to give the user.
 
 The input is `name=value` words, or one JSON object. Other commands: `list`, `link <tool> name=value … [--present|--edit]`, `report <file.md> [--check]`. The exit code is 1 when `ok` is false.
 

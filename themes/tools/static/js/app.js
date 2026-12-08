@@ -437,14 +437,21 @@ const toMarkdown = result => formatHelper.toMarkdown(result, (key, n) => { try {
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
 async function figureSvg(figure, stage) {
-  const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2, height = Math.ceil(box.height) + pad * 2;
+  const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
   const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
   const inner = new XMLSerializer().serializeToString(copy);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div></foreignObject></svg>`;
+  const sheet = `<div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div>`;
+  // The image has only these styles, so it is not as tall as the figure on screen. Lay it out alone, out of sight, to get its height.
+  const probe = document.body.appendChild(document.createElement('div'));
+  probe.style.cssText = 'all:initial;position:absolute;left:-99999px;top:0';
+  probe.attachShadow({ mode: 'open' }).innerHTML = sheet;
+  const height = Math.ceil(probe.shadowRoot.firstElementChild.offsetHeight) || Math.ceil(box.height) + pad * 2;
+  probe.remove();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${sheet}</foreignObject></svg>`;
   return { svg, width, height };
 }
 // A view that brings its own image (view.svg, a barcode) is saved as it is, so a scanner reads the file; others are drawn from the page.
@@ -486,6 +493,7 @@ async function start(form) {
   function setMode(m) { mode = m; document.documentElement.classList.toggle('sim-present', m === 'present'); document.documentElement.classList.toggle('sim-tool-only', m === 'edit'); const c = form.querySelector('.sim-controls'); if (c && m === 'edit') c.open = true; }
   setMode(mode);
   creditOff = query.get('credit') === 'off';
+  let fitPage = query.get('fit') === 'page';
   // The host: lets a tool (the report) run other tools by name. Their code is loaded once, up front.
   const loaded = {};
   const toolUrl = (tool, file) => form.dataset.logic.replace(/\/tools\/[^/]+\/logic\.mjs$/, `/tools/${tool}/${file}`);
@@ -549,6 +557,7 @@ async function start(form) {
     for (const [k, v] of Object.entries(input)) { const text = Array.isArray(v) ? v.join(',') : v; if (text && String(text).trim()) params.set(k, text); }
     if (withMode) params.set('mode', withMode);
     if (creditOff) params.set('credit', 'off');
+    if (fitPage) params.set('fit', 'page');
     const text = params.toString(); return location.origin + location.pathname + (text ? `#${text}` : '');
   };
   // Every slot is optional: nothing is drawn for an empty one, so there is no blank heading or gap.
@@ -707,7 +716,32 @@ async function start(form) {
     form.querySelector('[data-present]').setAttribute('aria-pressed', String(mode === 'present'));
     form.querySelector('[data-fullpage]').href = link(input, '');
     copied.textContent = '';
+    fitToPage();
   };
+  // fit=page in the link: print (or save as PDF) on one A4 page, by making a long result smaller. It is worked out as the result is
+  // drawn, so it also applies to Ctrl+P. Sizes are CSS pixels inside the 14 mm print margin, with room for the credit line.
+  const A4 = { width: 688, height: 960, smallest: 0.5 };
+  let fitStyle = null;
+  const fitToPage = () => {
+    fitStyle?.remove(); fitStyle = null;
+    const figure = out.querySelector('.tool-figure');
+    if (!fitPage || !figure) return;
+    // On paper a report uses the whole width, so it is measured that way too.
+    const column = figure.querySelector('.rp');
+    if (column) column.style.maxWidth = 'none';
+    let zoom = 1;
+    for (let tries = 0; tries < 5; tries++) {
+      figure.style.width = `${A4.width / zoom}px`;
+      const height = figure.offsetHeight;
+      if (height * zoom <= A4.height || zoom === A4.smallest) break;
+      zoom = Math.max(A4.smallest, Math.min(zoom - 0.02, A4.height / height));
+    }
+    figure.style.width = '';
+    if (column) column.style.maxWidth = '';
+    fitStyle = document.head.appendChild(document.createElement('style'));
+    fitStyle.textContent = `@page { size:A4; } @media print { .tool-out > .tool-figure { width:${A4.width / zoom}px;zoom:${zoom};margin:0; } .tool-out > .tool-figure .rp { max-width:none; } }`;
+  };
+  document.fonts?.ready.then(() => fitToPage());
   // Feedback comes from the shared component: a message at the bottom of the screen, and the pressed button says "Copied".
   let lastButton = null;
   form.addEventListener('click', event => { lastButton = event.target.closest('button'); }, true);
@@ -716,7 +750,7 @@ async function start(form) {
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
   form.addEventListener('input', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('submit', e => e.preventDefault());
-  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
+  const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); if (fitPage) params.set('fit', 'page'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'View-only link copied.'));
   form.querySelector('[data-copy-edit]').addEventListener('click', async () => copy(await compact(read(), 'edit'), 'Editable link copied.'));
   form.querySelector('[data-present]').addEventListener('click', () => { setMode('present'); update(); window.scrollTo(0, 0); });
@@ -724,7 +758,7 @@ async function start(form) {
   // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
   window.addEventListener('hashchange', async () => {
     query = await readAddress();
-    write(query); creditOff = query.get('credit') === 'off'; setMode(modeOf(query)); update(); runLinkAction();
+    write(query); creditOff = query.get('credit') === 'off'; fitPage = query.get('fit') === 'page'; setMode(modeOf(query)); update(); runLinkAction();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
   // Download: every option works on what is on the screen now.

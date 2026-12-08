@@ -81,3 +81,15 @@ test('the input can be plain name=value words, and each tool has a one-line exam
     assert.ok(example.length < 60, `${id}'s cli_example is too long for one line`);
   }
 });
+
+// Export needs a browser, which a test machine may not have: these check everything around it.
+const noBrowser = { cwd: dir, env: { ...process.env, EK_TOOLS_BROWSER: path.join(dir, 'no-such-browser') } };
+const exportRun = (...args) => run('node', [path.join(dir, 'cli.mjs'), 'export', ...args, '--base', base], noBrowser);
+test('export with no browser prints the link and exits with 3', async () => {
+  await writeFile(path.join(dir, 'status.md'), '# Status\n\nAll good.');
+  await assert.rejects(exportRun('report', 'status.md', '--pdf', 'out.pdf', '--fit'), e => e.code === 3 && /\/tools\/report\/#report=.*&mode=present&fit=page/.test(e.stdout));
+});
+test('export checks the input before it looks for a browser', async () => {
+  await assert.rejects(exportRun('pie-chart', 'data=', '--png', 'out.png'), e => e.code === 1);
+  await assert.rejects(exportRun('pie-chart', 'data=A=1'), e => e.code === 2);
+});

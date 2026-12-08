@@ -588,6 +588,7 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 @media print {
   /* A dark colour scheme paints the page margin dark. */
   :root,:root[data-theme=dark] { color-scheme:light !important; }
+  .sim-present main { padding-top:0; }
   .tool-figure:has(.rp) { break-inside:auto; }
   .rp { display:block; }
   .rp > * + * { margin-top:20px; }

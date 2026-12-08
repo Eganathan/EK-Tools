@@ -29,6 +29,8 @@ A link can ask for the file as soon as it opens. Add one of these after the tool
 | `do=download&as=svg` | Saves it as an SVG |
 | `do=print` | Opens the print dialog |
 
+Add `fit=page` to print a long result on one A4 page: it is made smaller until it fits, down to half size.
+
 It happens once: the page then removes it from the address, so a reload does not save again. It never happens inside another page's frame. Some browsers, especially those inside chat apps, block a download you did not click for; use the Download button there.
 
 ## Optional text
@@ -71,6 +73,7 @@ The input is `name=value` words (put a value in quotes when it has spaces; `\n` 
 | `list` | Every tool and its title |
 | `link <tool> name=value …` | Prints a link that opens the tool filled in. Add `--present` for the view-only link or `--edit` for the editable one. Long data is compressed for you. |
 | `report <file.md>` | Prints one link for a report written in Markdown. Add `--check` to run it first and list the problems. |
+| `export <tool> name=value … --pdf out.pdf` | Saves the result as a file (`--png` and `--svg` too). `export report status.md --pdf status.pdf --fit` makes a one-page report. It needs Chrome, Edge, Brave or Chromium on the same machine; without one it prints the link and exits with 3. |
 
 Inside a clone of the repository the same `node cli.mjs …` works with no network. Anywhere else it fetches the tools from the site, and `--base URL` points it at another copy.
 
