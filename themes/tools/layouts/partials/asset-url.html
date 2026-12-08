@@ -1,4 +1,5 @@
-{{- /* Site-owned asset URL with a content hash, so a changed file is never served stale from the 10 minute Pages cache. */ -}}
+{{- /* Generated from Command Center shared/site-theme/asset-url.html. Do not edit the copy.
+   Site-owned asset URL with a content hash, so a changed file is never served stale from the 10 minute Pages cache. */ -}}
 {{- $path := printf "themes/tools/static/%s" . -}}
 {{- $url := . | relURL -}}
 {{- if fileExists $path -}}{{- return printf "%s?v=%s" $url (substr (md5 (readFile $path)) 0 8) -}}{{- else -}}{{- return $url -}}{{- end -}}

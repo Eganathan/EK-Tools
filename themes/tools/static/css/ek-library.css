@@ -1,0 +1,239 @@
+/* Generated from Command Center shared/site-theme/ek-library.css. Do not edit the copy.
+   The library layout used by QuickRef and Tools: side rail, toolbar, grouped cards. */
+.library-layout {
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  gap:34px;
+  align-items:start
+}
+.collections {
+  position:sticky;
+  top:24px;
+  padding:22px 14px
+}
+.rail-label {
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--muted);
+  padding:0 12px 16px
+}
+.collections nav {
+  display:grid;
+  gap:5px
+}
+.collections nav a {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border-radius:9px;
+  font-size:12px;
+  color:var(--muted)
+}
+.collections nav a:hover {
+  background:var(--soft);
+  color:var(--text);
+  text-decoration:none
+}
+.collections nav a[aria-current] {
+  background:var(--soft);
+  color:var(--accent)
+}
+.collections nav .count {
+  margin-left:auto;
+  font-size:10px
+}
+.collection-symbol {
+  font:15px ui-monospace,SFMono-Regular,monospace;
+  color:var(--accent);
+  width:20px;
+  text-align:center
+}
+.rail-note {
+  margin:24px 10px 2px;
+  padding-top:20px;
+  border-top:1px solid var(--border)
+}
+.rail-note .section-index {
+  font-size:11px;
+  font-family:inherit
+}
+.rail-note p {
+  font-size:11px;
+  line-height:1.9;
+  color:var(--muted);
+  margin:10px 0 18px
+}
+.rail-note a {
+  font-size:10px
+}
+.library-content {
+  min-width:0
+}
+.library-toolbar {
+  display:flex;
+  gap:18px;
+  align-items:center;
+  margin-bottom:30px
+}
+.library-toolbar .search-box {
+  flex:1
+}
+.library-toolbar .result-count {
+  white-space:nowrap;
+  font-size:11px
+}
+.reference-group {
+  margin-bottom:36px;
+  scroll-margin-top:24px
+}
+.reference-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px
+}
+.reference-card {
+  display:flex;
+  flex-direction:column;
+  padding:22px;
+  color:var(--text);
+  border-radius:14px;
+  min-width:0
+}
+.reference-card:hover {
+  text-decoration:none
+}
+.reference-card-heading {
+  display:flex;
+  align-items:start;
+  gap:16px;
+  margin-bottom:10px
+}
+.reference-card-heading h3 {
+  font-size:16px;
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere
+}
+.reference-card-heading>span {
+  margin-left:auto;
+  color:var(--accent);
+  font-size:15px
+}
+.reference-card p {
+  font-size:13px;
+  line-height:1.85;
+  color:var(--muted);
+  margin-bottom:20px
+}
+.reference-card .tag-list {
+  margin-top:auto
+}
+.list-hero {
+  padding:0 0 32px
+}
+.list-hero+.library-toolbar {
+  max-width:700px
+}
+.list-hero~.reference-group .reference-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr))
+}
+@media(min-width:1400px) {
+  .reference-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr))
+  }
+}
+@media(max-width:1000px) {
+  .library-layout {
+    grid-template-columns:190px minmax(0,1fr);
+    gap:22px
+  }
+  .collections {
+    padding-inline:8px
+  }
+  .reference-card {
+    padding:18px
+  }
+  .library-toolbar {
+    align-items:stretch;
+    flex-direction:column;
+    gap:8px
+  }
+}
+@media(max-width:760px) {
+  .library-layout {
+    display:block
+  }
+  .collections {
+    position:static;
+    margin-bottom:28px;
+    padding:16px
+  }
+  .collections nav {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px
+  }
+  .collections nav a {
+    padding:8px 10px;
+    background:var(--soft)
+  }
+  .collections nav .count,.rail-note,.collections .rail-label {
+    display:none
+  }
+  .reference-grid,.list-hero~.reference-group .reference-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .library-toolbar {
+    margin-bottom:24px
+  }
+}
+@media(max-width:480px) {
+  .reference-grid,.list-hero~.reference-group .reference-grid {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .reference-card {
+    padding:20px
+  }
+  .reference-card-heading h3 {
+    font-size:16px
+  }
+  .reference-card p {
+    font-size:12px;
+    margin-bottom:16px
+  }
+  .section-heading h2 {
+    font-size:18px
+  }
+  .hero-meta span:last-child {
+    display:none
+  }
+}
+.collection-symbol {
+  white-space:nowrap;
+  flex-shrink:0
+}
+.collections { border-radius:var(--ek-radius-card,12px);background:transparent;box-shadow:none; }
+.reference-card { border-radius:var(--ek-radius-card,12px); }
+.reference-card-heading h3 { font-weight:700; }
+.rail-note a { font-size:11px; }
+
+/* Moving between References and Skills: keep the header and the area switch still, cross-fade only the content */
+@view-transition { navigation: auto; }
+.ek-site-header { view-transition-name: ek-header; }
+.ek-areas { view-transition-name: ek-areas; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }
+
+/* One rhythm under the area bar on every page: collection heroes match the home hero, articles get a gap */
+.ek-areabar + .list-hero { padding-top: 64px; }
+.ek-areabar + article { margin-top: 28px; }
+
+/* Switching areas on the landing page: a quick fade, no navigation */
+@media (prefers-reduced-motion: no-preference) {
+  [data-area-panel].entered { animation: area-in .2s ease both; }
+  @keyframes area-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Slim secondary menu above the area bar */
+.ek-subnav + .ek-areabar { margin-top: 22px; }
