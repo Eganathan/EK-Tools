@@ -582,3 +582,14 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .bc { display:flex;justify-content:center;margin:6px 0; }
 .bc svg { max-width:100%;height:auto;border-radius:8px; }
 .bc-qr svg { width:min(320px,100%); }
+
+/* Paper and PDF: a margin, and a report breaks between its blocks. Kept whole, a long report left page one blank. */
+@page { margin:14mm; }
+@media print {
+  /* A dark colour scheme paints the page margin dark. */
+  :root,:root[data-theme=dark] { color-scheme:light !important; }
+  .tool-figure:has(.rp) { break-inside:auto; }
+  .rp { display:block; }
+  .rp > * + * { margin-top:20px; }
+  .rp .rp-block { break-inside:avoid;overflow:visible; }
+}
