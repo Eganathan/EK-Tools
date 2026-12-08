@@ -31,13 +31,15 @@
   --ek-panel: #ffffff;
   --ek-panel-solid: #ffffff;
   --ek-text: #172033;
-  --ek-muted: #667085;
+  --ek-muted: #616a7f;
   --ek-accent: #315efb;
   --ek-primary: #315efb;
   --ek-button-fill: #315efb;
   --ek-button-text: #ffffff;
   --ek-secondary: #2447bd;
   --ek-border: #dde3ec;
+  /* The edge of a text field. Lines and card edges may be faint; this one has to be findable (3:1 or more). */
+  --ek-field-border: #7e889b;
   --ek-soft: #eef2f8;
   --ek-code: #101827;
   --ek-shadow: 0 10px 30px rgba(23, 32, 51, .04);
@@ -86,6 +88,7 @@
   --ek-button-text: #ffffff;
   --ek-secondary: #b6caff;
   --ek-border: #2c3a50;
+  --ek-field-border: #667693;
   --ek-soft: #1d2a3e;
   --ek-code: #0b111d;
   --ek-shadow: none;

@@ -163,7 +163,7 @@ h1,h2,h3 {
   align-items:center;
   gap:12px;
   background:var(--panel);
-  border:1px solid var(--border);
+  border:1px solid var(--ek-field-border);
   border-radius:12px;
   padding:0 16px;
   min-height:50px
@@ -678,7 +678,7 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .ek-btns { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
 .ek-field { min-width:0;margin:0 0 12px;padding:0;border:0; }
 .ek-field > label,.ek-field > legend { display:block;margin:0 0 5px;padding:0;font-size:12px;font-weight:600;color:var(--ek-muted); }
-.ek-input,.ek-select,.ek-textarea { width:100%;padding:8px 11px;border:1px solid var(--ek-border);border-radius:10px;background:var(--ek-bg);color:var(--ek-text);font:inherit;font-size:14px;line-height:1.4; }
+.ek-input,.ek-select,.ek-textarea { width:100%;padding:8px 11px;border:1px solid var(--ek-field-border);border-radius:10px;background:var(--ek-bg);color:var(--ek-text);font:inherit;font-size:14px;line-height:1.4; }
 .ek-input:focus,.ek-select:focus,.ek-textarea:focus { border-color:var(--ek-accent);outline:2px solid color-mix(in srgb,var(--ek-accent) 28%,transparent);outline-offset:0; }
 .ek-textarea { min-height:64px;resize:vertical; }
 .ek-hint { display:none;margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--ek-muted); }
@@ -702,6 +702,9 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .ek-menu-item { display:block;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ek-text);font:500 13px/1.3 var(--ek-font-body,inherit);text-align:left;cursor:pointer;white-space:nowrap; }
 .ek-menu-item:hover,.ek-menu-item:focus-visible { background:var(--ek-soft);outline:none; }
 .ek-menu-item:focus-visible { box-shadow:inset 0 0 0 2px var(--ek-accent); }
+@media (prefers-reduced-motion: reduce) {
+  .ek-btn,.ek-caret { transition:none; }
+}
 @media (max-width:600px) {
   /* A menu opens full width under its toolbar, so it can never hang off the edge of the screen. */
   .ek-menu { position:static; }
