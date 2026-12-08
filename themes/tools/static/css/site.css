@@ -598,3 +598,38 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 /* In a frame, a menu that floats is cut off at the frame's edge. It opens in the page instead, and the frame grows to fit. */
 .sim-framed .ek-menu[open] { flex-basis:100%; }
 .sim-framed .ek-menu-list { position:static;width:max-content;max-width:100%;max-height:none;margin-top:6px; }
+
+/* Line chart */
+.lc svg { display:block;width:100%;height:auto;overflow:visible; }
+.lc-grid { stroke:var(--ek-border);stroke-width:1; } .lc-grid.is-zero { stroke:var(--ek-muted); }
+.lc-tick { fill:var(--ek-muted);font-size:12px; }
+.lc-unit { margin:0 0 4px;font-size:12px;color:var(--ek-muted); }
+.lc-key { display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;padding:0;list-style:none;font-size:13px; }
+.lc-key li { display:flex;align-items:center;gap:7px; } .lc-key span { width:12px;height:12px;border-radius:3px; }
+
+/* Tree: a folder list, or boxes */
+.tr ul { margin:0;padding:0;list-style:none;overflow-x:auto; }
+.tr li { display:flex;align-items:stretch;min-height:28px;margin:0;white-space:nowrap;font-size:14px; }
+.tr-guide,.tr-branch { position:relative;flex:none;width:22px; }
+.tr-guide.is-on::before,.tr-branch::before { content:"";position:absolute;left:7px;top:0;bottom:0;border-left:1px solid var(--ek-muted); }
+.tr-branch.is-last::before { bottom:50%; }
+.tr-branch::after { content:"";position:absolute;left:7px;right:5px;top:50%;border-top:1px solid var(--ek-muted); }
+.tr-name { align-self:center; } .tr-name.has-children { font-weight:700; }
+.tr-note { align-self:center;margin-left:10px;color:var(--ek-muted);font-size:13px; }
+.tr-boxes { overflow-x:auto; } .tr-boxes svg { display:block;height:auto; }
+.tr-box { fill:var(--ek-panel);stroke:var(--ek-accent);stroke-width:1.5; }
+.tr-line { fill:none;stroke:var(--ek-muted);stroke-width:1.5; }
+.tr-label { fill:var(--ek-text);font-size:13px;font-weight:700;text-anchor:middle; }
+.tr-sub { fill:var(--ek-muted);font-size:11px;text-anchor:middle; }
+
+/* JSON viewer */
+.jv { overflow-x:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left; }
+.jv summary { cursor:pointer;white-space:nowrap; }
+.jv-in { margin-left:6px;padding-left:14px;border-left:1px solid var(--ek-border); }
+.jv-row { padding-left:14px;white-space:pre-wrap;overflow-wrap:anywhere; }
+.jv-key { margin-right:8px;font-weight:700; } .jv-key::after { content:":"; }
+.jv-string { color:var(--ek-ok); } .jv-number { color:var(--ek-accent); } .jv-boolean { color:var(--ek-warn); }
+.jv-null,.jv-size { color:var(--ek-muted); }
+/* The chart is drawn 640 wide and shrunk to fit: on a phone its text is made larger, and every other label is dropped. */
+@media (max-width:600px) { .lc-tick { font-size:20px; } .lc-minor { display:none; } }
+@media print { .jv-string { color:#0b6b46; } .jv-boolean { color:#8a5200; } }

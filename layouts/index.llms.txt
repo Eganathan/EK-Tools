@@ -121,6 +121,9 @@ A complete example:
 - Which parts talk to which, and whether it is proven: `reach-matrix`
 - What can fail and how it is handled: `failure-table`
 - Dated milestones: `timeline`
+- Numbers changing over months, versions or sprints: `line-chart`
+- Things inside other things (folders, a work breakdown, who reports to whom): `tree`
+- Reading or checking JSON, or showing one part of it: `json-viewer` (the CLI result carries the formatted text in `view.pretty`)
 - A to-do list with progress: `checklist`
 - Numbers as bars or shares: `bar-chart` (compare values), `pie-chart` (parts of a whole)
 - Key numbers with a status: `stats`

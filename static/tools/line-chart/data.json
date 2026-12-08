@@ -1,0 +1,111 @@
+{
+ "tool": "line-chart",
+ "title": "Line chart",
+ "primary": "data",
+ "inputs": [
+  {
+   "name": "data",
+   "type": "textarea",
+   "label": "Values in order",
+   "hint": "One line: Jan=12, Feb=18. Several lines: a header row such as Month | Web | App, then Jan | 12 | 5.",
+   "rows": 6
+  },
+  {
+   "name": "unit",
+   "type": "text",
+   "label": "Unit (optional)",
+   "hint": "Shown with the values, for example ms or users."
+  },
+  {
+   "name": "from",
+   "type": "select",
+   "label": "Value axis",
+   "hint": "Where the axis starts.",
+   "options": [
+    {
+     "value": "data",
+     "label": "Fit to the values"
+    }
+   ],
+   "empty": "Start at zero (default)"
+  }
+ ],
+ "example_link": "?title=Visits+by+month&data=Month+%7C+Blog+%7C+Tools%0AJul+%7C+120+%7C+40%0AAug+%7C+150+%7C+65%0ASep+%7C+140+%7C+90%0AOct+%7C+190+%7C+160",
+ "cli_example": "data='Jan=12, Feb=18, Mar=15'",
+ "examples": [
+  {
+   "input": {
+    "data": "Jan=12, Feb=18, Mar=15"
+   },
+   "ids": [
+    "Value"
+   ],
+   "summary": "3 points: 12 (Jan) to 15 (Mar), +3; lowest 12, highest 18"
+  },
+  {
+   "input": {
+    "data": "Month | Web | App\nJan | 12 | 5\nFeb | 18 | 9"
+   },
+   "ids": [
+    "Web",
+    "App"
+   ],
+   "summary": "2 lines over 2 points"
+  },
+  {
+   "input": {
+    "data": "Jan | 3\nFeb | 4"
+   },
+   "ids": [
+    "Value"
+   ]
+  },
+  {
+   "input": {
+    "data": "A=1,000, B=2,500"
+   },
+   "ids": [
+    "Value"
+   ],
+   "summary": "2 points: 1000 (A) to 2500 (B), +1500; lowest 1000, highest 2500"
+  },
+  {
+   "input": {
+    "data": "A=-5, B=5",
+    "unit": "°C"
+   },
+   "ids": [
+    "Value"
+   ]
+  },
+  {
+   "input": {
+    "data": "Jan=3, Feb=x, Mar=5"
+   },
+   "ids": [
+    "Value"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "data": "Jan=0, Feb=0"
+   },
+   "ids": [
+    "Value"
+   ]
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "data": "nothing here"
+   },
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

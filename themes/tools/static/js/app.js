@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json'].includes(view.type)) return drawMore(view);
   // A QR code or barcode: the tool's own SVG (its text is already escaped there), black on white in either theme.
   if (view.type === 'code') return `<div class="tool-view bc bc-${esc(view.kind)}" role="img" aria-label="${esc(view.value)}">${view.svg}</div>`;
   if (view.type === 'flow') {
@@ -171,7 +171,70 @@ function wireFlows(scope) {
 }
 
 // ---- more views ----
+const short = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+function drawLines(view) {
+  const width = 640, height = 300, left = 56, right = 16, top = 12, bottom = 34;
+  const n = view.labels.length, low = view.ticks[0], high = view.ticks[view.ticks.length - 1];
+  const x = i => left + (n === 1 ? 0.5 : i / (n - 1)) * (width - left - right);
+  const y = v => top + (1 - (v - low) / (high - low)) * (height - top - bottom);
+  const compactNumber = v => (Math.abs(v) >= 10000 ? new Intl.NumberFormat('en', { notation: 'compact' }).format(v) : String(v));
+  const grid = view.ticks.map(t => `<line class="lc-grid${t === 0 ? ' is-zero' : ''}" x1="${left}" x2="${width - right}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="lc-tick" x="${left - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${esc(compactNumber(t))}</text>`).join('');
+  // As many labels as fit without touching, always spread from the first.
+  const every = Math.max(1, Math.ceil(n / 8));
+  const names = view.labels.map((l, i) => (i % every ? '' : `<text class="lc-tick${(i / every) % 2 && n > 4 ? ' lc-minor' : ''}" x="${x(i).toFixed(1)}" y="${height - 10}" text-anchor="${n === 1 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(short(l, 12))}</text>`)).join('');
+  const lines = view.series.map((s, k) => {
+    const color = COLORS[k % COLORS.length];
+    let path = '', pen = false;
+    s.values.forEach((v, i) => { if (v === null) { pen = false; return; } path += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; });
+    const dots = n > 40 ? '' : s.values.map((v, i) => (v === null ? '' : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5" fill="${color}"><title>${esc(`${s.name}, ${view.labels[i]}: ${v}${view.unit ? ` ${view.unit}` : ''}`)}</title></circle>`)).join('');
+    return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+  }).join('');
+  const key = view.series.length > 1 ? `<ul class="lc-key" aria-label="Legend">${view.series.map((s, k) => `<li><span style="background:${COLORS[k % COLORS.length]}"></span>${esc(s.name)}</li>`).join('')}</ul>` : '';
+  const label = `Line chart: ${view.series.map(s => `${s.name} ${s.values.filter(v => v !== null).join(', ')}`).join('; ')}`;
+  return `<div class="tool-view lc">${key}${view.unit ? `<p class="lc-unit">${esc(view.unit)}</p>` : ''}<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}">${grid}${names}${lines}</svg></div>`;
+}
+function drawTreeList(view) {
+  const rows = view.rows.map(r => {
+    const guides = r.guides.map(on => `<span class="tr-guide${on ? ' is-on' : ''}"></span>`).join('');
+    const branch = r.level ? `<span class="tr-branch${r.last ? ' is-last' : ''}"></span>` : '';
+    return `<li aria-level="${r.level + 1}">${guides}${branch}<span class="tr-name${r.children ? ' has-children' : ''}">${esc(r.label)}</span>${r.note ? `<span class="tr-note">${esc(r.note)}</span>` : ''}</li>`;
+  }).join('');
+  return `<div class="tool-view tr"><ul role="tree">${rows}</ul></div>`;
+}
+// Boxes grow to the right: one column per level, one line per item with nothing inside, a parent level with the middle of its children.
+function drawTreeBoxes(view) {
+  const w = 168, gap = 36, h = 44, space = 10, at = [], parents = [], open = [];
+  view.rows.forEach((r, i) => { open.length = r.level; parents[i] = r.level ? open[r.level - 1] : -1; open[r.level] = i; });
+  let line = 0;
+  view.rows.forEach((r, i) => { if (!r.children) at[i] = line++ * (h + space); });
+  for (let i = view.rows.length - 1; i >= 0; i--) {
+    if (!view.rows[i].children) continue;
+    const kids = parents.map((p, k) => (p === i ? at[k] : null)).filter(v => v !== null);
+    at[i] = (Math.min(...kids) + Math.max(...kids)) / 2;
+  }
+  const columns = Math.max(...view.rows.map(r => r.level)) + 1, width = columns * (w + gap) - gap + 2, height = line * (h + space) - space + 2;
+  const parts = view.rows.map((r, i) => {
+    const x = r.level * (w + gap) + 1, y = at[i] + 1, p = parents[i];
+    const join = p < 0 ? '' : `<path class="tr-line" d="M${x - gap} ${at[p] + 1 + h / 2}H${x - gap / 2}V${y + h / 2}H${x}"/>`;
+    const text = r.note
+      ? `<text class="tr-label" x="${x + w / 2}" y="${y + 19}">${esc(short(r.label, 22))}</text><text class="tr-sub" x="${x + w / 2}" y="${y + 34}">${esc(short(r.note, 26))}</text>`
+      : `<text class="tr-label" x="${x + w / 2}" y="${y + h / 2 + 5}">${esc(short(r.label, 22))}</text>`;
+    return `${join}<rect class="tr-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"><title>${esc(r.note ? `${r.label}: ${r.note}` : r.label)}</title></rect>${text}`;
+  }).join('');
+  return `<div class="tool-view tr-boxes"><svg viewBox="0 0 ${width} ${height}" style="width:100%;max-width:${width}px;min-width:${Math.min(width, 520)}px" role="img" aria-label="${esc(`Tree: ${view.rows.map(r => r.label).join(', ')}`)}">${parts}</svg></div>`;
+}
+function jsonNode(node) {
+  const key = node.key === '' ? '' : `<span class="jv-key">${esc(node.key)}</span>`;
+  if (!node.children) return `<div class="jv-row">${key}<span class="jv-${node.kind}">${esc(node.text)}</span></div>`;
+  const mark = node.kind === 'array' ? '[ ]' : '{ }';
+  if (!node.children.length) return `<div class="jv-row">${key}<span class="jv-size">${mark} empty</span></div>`;
+  return `<details class="jv-node"${node.open ? ' open' : ''}><summary>${key}<span class="jv-size">${mark} ${esc(node.text)}</span></summary><div class="jv-in">${node.children.map(jsonNode).join('')}</div></details>`;
+}
+
 function drawMore(view) {
+  if (view.type === 'lines') return drawLines(view);
+  if (view.type === 'tree') return view.style === 'boxes' ? drawTreeBoxes(view) : drawTreeList(view);
+  if (view.type === 'json') return `<div class="tool-view jv">${jsonNode(view.root)}</div>`;
   if (view.type === 'bars') {
     const rows = view.bars.map(b => `<li><span class="bar-label">${esc(b.label)}</span><span class="bar-track"><span class="bar-fill" style="width:${b.percent}%"></span></span><span class="bar-value">${esc(b.value)}${view.unit ? ` ${esc(view.unit)}` : ''}</span></li>`).join('');
     return `<div class="tool-view"><ul class="bars" aria-label="Bar chart">${rows}</ul><p class="tool-hintline">Total ${Math.round(view.total * 100) / 100}${view.unit ? ` ${esc(view.unit)}` : ''}</p></div>`;
@@ -417,7 +480,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -440,7 +503,7 @@ async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.lc|\.tr|\.jv|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
   const inner = new XMLSerializer().serializeToString(copy);

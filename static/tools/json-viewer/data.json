@@ -1,0 +1,128 @@
+{
+ "tool": "json-viewer",
+ "title": "JSON viewer",
+ "primary": "json",
+ "inputs": [
+  {
+   "name": "json",
+   "type": "textarea",
+   "label": "JSON",
+   "hint": "Paste an object or a list. It stays in your browser.",
+   "rows": 8
+  },
+  {
+   "name": "path",
+   "type": "text",
+   "label": "Show only this part (optional)",
+   "hint": "For example user.addresses[0].city"
+  },
+  {
+   "name": "open",
+   "type": "select",
+   "label": "Opened at first",
+   "hint": "How deep the tree starts open.",
+   "options": [
+    {
+     "value": "1",
+     "label": "Top level only"
+    },
+    {
+     "value": "all",
+     "label": "Everything"
+    }
+   ],
+   "empty": "Two levels (default)"
+  }
+ ],
+ "example_link": "?title=A+tool+entry&json=%7B%22name%22%3A+%22Aliasly%22%2C+%22version%22%3A+%220.3.0%22%2C+%22tags%22%3A+%5B%22cli%22%2C+%22go%22%5D%2C+%22links%22%3A+%7B%22site%22%3A+%22https%3A%2F%2Faliasly.eknath.dev%22%7D%2C+%22open_source%22%3A+true%7D",
+ "cli_example": "json='{\"a\": [1, 2]}'",
+ "examples": [
+  {
+   "input": {
+    "json": "{\"a\": 1, \"b\": [true, null]}"
+   },
+   "ids": [
+    "a",
+    "b"
+   ],
+   "details": [
+    "number: 1",
+    "array, 2 items"
+   ],
+   "summary": "Valid JSON: object, 2 keys"
+  },
+  {
+   "input": {
+    "json": "[1, \"x\"]"
+   },
+   "ids": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "input": {
+    "json": "42"
+   },
+   "ids": [
+    "value"
+   ]
+  },
+  {
+   "input": {
+    "json": "{\"user\": {\"cities\": [\"Chennai\"]}}",
+    "path": "user.cities[0]"
+   },
+   "ids": [
+    "value"
+   ],
+   "summary": "Valid JSON: string: \"Chennai\" at user.cities[0]"
+  },
+  {
+   "input": {
+    "json": "{\"a.b\": {\"c\": 1}}",
+    "path": "[\"a.b\"]"
+   },
+   "ids": [
+    "c"
+   ]
+  },
+  {
+   "input": {
+    "json": "{\"id\": 12345678901234567890}"
+   },
+   "ids": [
+    "id"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "json": "{\"a\": 1}",
+    "path": "a.b"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "json": "{\"a\": 1}",
+    "path": "constructor"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "json": "{\"a\": 1,}"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

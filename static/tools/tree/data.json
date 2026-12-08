@@ -1,0 +1,107 @@
+{
+ "tool": "tree",
+ "title": "Tree",
+ "primary": "lines",
+ "inputs": [
+  {
+   "name": "lines",
+   "type": "textarea",
+   "label": "One item per line, indented",
+   "hint": "Indent what is inside the line above. Text after \" # \" is a note. Lines such as src/main/App.kt work too.",
+   "rows": 8
+  },
+  {
+   "name": "style",
+   "type": "select",
+   "label": "Draw as",
+   "hint": "A folder list, or boxes joined by lines.",
+   "options": [
+    {
+     "value": "boxes",
+     "label": "Boxes (who reports to whom)"
+    }
+   ],
+   "empty": "Folder list (default)"
+  }
+ ],
+ "example_link": "?title=Project+layout&lines=src%0A++components+%23+shared%0A++++Button.kt%0A++++Card.kt%0A++screens%0A++++Home.kt%0Atests",
+ "cli_example": "lines='src\\n  main\\n  test'",
+ "examples": [
+  {
+   "input": {
+    "lines": "src\n  main\n  test"
+   },
+   "ids": [
+    "src",
+    "src/main",
+    "src/test"
+   ],
+   "summary": "3 items, 2 levels, 2 with nothing inside"
+  },
+  {
+   "input": {
+    "lines": "src/main/App.kt\nsrc/test\nREADME.md"
+   },
+   "ids": [
+    "src",
+    "src/main",
+    "src/main/App.kt",
+    "src/test",
+    "README.md"
+   ]
+  },
+  {
+   "input": {
+    "lines": "- Lead # Sam\n  - Android\n  - Web",
+    "style": "boxes"
+   },
+   "ids": [
+    "Lead",
+    "Lead/Android",
+    "Lead/Web"
+   ]
+  },
+  {
+   "input": {
+    "lines": ".\n├── a\n│   └── b\n└── c"
+   },
+   "ids": [
+    ".",
+    "./a",
+    "./a/b",
+    "./c"
+   ]
+  },
+  {
+   "input": {
+    "lines": "a\n  b\n  b"
+   },
+   "ids": [
+    "a",
+    "a/b",
+    "a/b (3)"
+   ]
+  },
+  {
+   "input": {
+    "lines": "Build / test\nRelease"
+   },
+   "ids": [
+    "Build / test",
+    "Release"
+   ]
+  },
+  {
+   "input": {
+    "lines": "  \n"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

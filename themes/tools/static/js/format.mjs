@@ -90,6 +90,9 @@ export function toMarkdown(result, readNote) {
     else { lines.push('```diff'); for (const h of view.hunks) { lines.push(h.header); for (const op of h.ops) lines.push(`${{ add: '+', del: '-', ctx: ' ' }[op.t]}${op.text}`); } lines.push('```'); }
   }
   else if (view?.type === 'code') lines.push('```', view.value, '```');
+  else if (view?.type === 'lines') mdTable(['', ...view.series.map(s => s.name)], view.labels.map((l, i) => [l, ...view.series.map(s => s.values[i] ?? '')]));
+  else if (view?.type === 'tree') view.rows.forEach(r => lines.push(`${'  '.repeat(r.level)}- ${r.label}${r.note ? ` (${r.note})` : ''}`));
+  else if (view?.type === 'json') lines.push('```json', view.pretty, '```');
   else if (view?.type === 'percent') mdTable(['Question', 'Answer', 'How it is worked out'], view.rows.map(r => [r.question, r.value, r.formula]));
   else if (view?.type === 'palette') {
     lines.push(`Source colour ${view.source.hex}: hue ${view.source.hue}°, tone ${view.source.tone}.`, '');

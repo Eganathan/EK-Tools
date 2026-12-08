@@ -23,7 +23,10 @@
   "percentage": "a",
   "quadrant": "points",
   "diff": "both",
-  "barcode": "text"
+  "barcode": "text",
+  "line-chart": "data",
+  "tree": "lines",
+  "json-viewer": "json"
  },
  "inputs": [
   {
