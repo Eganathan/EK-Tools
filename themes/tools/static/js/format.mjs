@@ -92,6 +92,10 @@ export function toMarkdown(result, readNote) {
   else if (view?.type === 'code') lines.push('```', view.value, '```');
   else if (view?.type === 'lines') mdTable(['', ...view.series.map(s => s.name)], view.labels.map((l, i) => [l, ...view.series.map(s => s.values[i] ?? '')]));
   else if (view?.type === 'tree') view.rows.forEach(r => lines.push(`${'  '.repeat(r.level)}- ${r.label}${r.note ? ` (${r.note})` : ''}`));
+  else if (view?.type === 'findings') {
+    view.findings.forEach(x => lines.push(`- ${x.state === 'warn' ? '**Check:** ' : ''}${x.title}: ${x.detail}`));
+    view.sections.forEach(s => { lines.push('', `### ${s.title}`, ''); mdTable(['', ''], s.rows); });
+  }
   else if (view?.type === 'json') lines.push('```json', view.pretty, '```');
   else if (view?.type === 'percent') mdTable(['Question', 'Answer', 'How it is worked out'], view.rows.map(r => [r.question, r.value, r.formula]));
   else if (view?.type === 'palette') {

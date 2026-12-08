@@ -26,7 +26,8 @@
   "barcode": "text",
   "line-chart": "data",
   "tree": "lines",
-  "prettyjson": "json"
+  "prettyjson": "json",
+  "email-headers": "headers"
  },
  "inputs": [
   {

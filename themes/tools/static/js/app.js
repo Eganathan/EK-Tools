@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings'].includes(view.type)) return drawMore(view);
   // A QR code or barcode: the tool's own SVG (its text is already escaped there), black on white in either theme.
   if (view.type === 'code') return `<div class="tool-view bc bc-${esc(view.kind)}" role="img" aria-label="${esc(view.value)}">${view.svg}</div>`;
   if (view.type === 'flow') {
@@ -231,7 +231,17 @@ function jsonNode(node) {
   return `<details class="jv-node"${node.open ? ' open' : ''}><summary>${key}<span class="jv-size">${mark} ${esc(node.text)}</span></summary><div class="jv-in">${node.children.map(jsonNode).join('')}</div></details>`;
 }
 
+function drawFindings(view) {
+  const mark = { ok: '✓', warn: '!', '': '·' };
+  // A tool that has to look things up shows this button first: opening a link sends nothing.
+  const ask = view.ask ? `<p class="fd-ask"><button type="button" class="ek-btn${view.findings.length ? ' ek-btn-sm' : ' ek-btn-primary'}" data-lookup="${esc(view.ask)}">${view.findings.length ? 'Look up again' : 'Look up'}</button><span>${view.findings.length ? `Checked ${esc(String(view.checked).slice(0, 16).replace('T', ' '))} UTC` : `Asks Google, Cloudflare, rdap.org and the registry about ${esc(view.ask)}`}</span></p>` : '';
+  const list = view.findings.length ? `<ul class="fd-list">${view.findings.map(f => `<li class="is-${f.state || 'info'}"><span class="fd-mark" aria-label="${f.state === 'ok' ? 'good' : f.state === 'warn' ? 'look at this' : 'note'}">${mark[f.state]}</span><div><strong>${esc(f.title)}</strong><span>${esc(f.detail)}</span></div></li>`).join('')}</ul>` : '';
+  const sections = view.sections.map(s => `<section class="fd-sec"><h4>${esc(s.title)}</h4><dl>${s.rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></section>`).join('');
+  return `<div class="tool-view fd">${ask}${list}${sections}</div>`;
+}
+
 function drawMore(view) {
+  if (view.type === 'findings') return drawFindings(view);
   if (view.type === 'lines') return drawLines(view);
   if (view.type === 'tree') return view.style === 'boxes' ? drawTreeBoxes(view) : drawTreeList(view);
   if (view.type === 'json') return `<div class="tool-view jv">${jsonNode(view.root)}</div>`;
@@ -480,7 +490,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -503,7 +513,7 @@ async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.lc|\.tr|\.jv|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.lc|\.tr|\.jv|\.fd|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
   const inner = new XMLSerializer().serializeToString(copy);
@@ -548,7 +558,7 @@ const SLOTS = [
 ];
 
 async function start(form) {
-  const [{ run }, data, fmt] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json()), formatCode().catch(() => null)]);
+  const [{ run, gather, domainOf }, data, fmt] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json()), formatCode().catch(() => null)]);
   if (fmt) formatHelper = fmt;
   // Two ways to show less than the whole page. mode=present: only the result, large, for viewing. mode=edit: only the tool (the result and its inputs, none of the article), for changing the values.
   const modeOf = q => (['present', 'edit'].includes(q.get('mode')) ? q.get('mode') : '');
@@ -764,10 +774,12 @@ async function start(form) {
     el.value = next; el.focus(); el.setSelectionRange(caret, caret);
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  // What was looked up, for a tool that goes to the network. It is used only while the domain still matches.
+  let looked = null;
   const update = () => {
     checkLines(); syncRows();
     const input = read(), hasValues = names.some(name => query.get(name));
-    last = (query.problem && !hasValues) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, input, host);
+    last = (query.problem && !hasValues) ? { ok: false, input, summary: query.problem, matches: [], notes: [] } : run(data, looked ? { ...input, found: looked } : input, host);
     if (query.problem && hasValues) last = { ...last, notes: [query.problem, ...(last.notes ?? [])] };
     flowObserver?.disconnect();
     out.innerHTML = draw(last);
@@ -805,6 +817,14 @@ async function start(form) {
     fitStyle.textContent = `@page { size:A4; } @media print { .tool-out > .tool-figure { width:${A4.width / zoom}px;zoom:${zoom};margin:0; } .tool-out > .tool-figure .rp { max-width:none; } }`;
   };
   document.fonts?.ready.then(() => fitToPage());
+  // Look up: the only moment such a tool sends anything.
+  form.addEventListener('click', async event => {
+    const b = event.target.closest?.('[data-lookup]'); if (!b || !gather) return;
+    event.preventDefault(); b.disabled = true; b.textContent = 'Looking up…';
+    const input = read();
+    looked = await gather(domainOf(input.domain).domain, { selector: String(input.selector ?? '').trim() });
+    update();
+  });
   // Feedback comes from the shared component: a message at the bottom of the screen, and the pressed button says "Copied".
   let lastButton = null;
   form.addEventListener('click', event => { lastButton = event.target.closest('button'); }, true);

@@ -1,0 +1,146 @@
+{
+ "tool": "site-check",
+ "title": "Site check",
+ "primary": "domain",
+ "network": true,
+ "inputs": [
+  {
+   "name": "domain",
+   "type": "text",
+   "label": "Domain",
+   "hint": "For example example.com. A full web address works too."
+  },
+  {
+   "name": "selector",
+   "type": "text",
+   "label": "DKIM selector (optional)",
+   "hint": "The name your mail provider gives its signing key, for example google or s1."
+  }
+ ],
+ "example_link": "?domain=example.com",
+ "cli_example": "domain=example.com",
+ "examples": [
+  {
+   "input": {
+    "domain": "https://Example.com/page"
+   },
+   "ids": [],
+   "summary": "Ready to look up example.com. Nothing has been sent yet."
+  },
+  {
+   "input": {
+    "domain": "sub.example.co.in"
+   },
+   "ids": []
+  },
+  {
+   "input": {
+    "domain": "me@example.com"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "domain": "192.168.1.1"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "domain": "localhost"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "domain": "printer.local"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "domain": "example.com",
+    "found": {
+     "domain": "example.com",
+     "checked": "2026-12-08T00:00:00Z",
+     "secure": false,
+     "errors": [],
+     "records": {
+      "A": [
+       {
+        "type": "A",
+        "data": "192.0.2.1",
+        "ttl": 300
+       }
+      ],
+      "AAAA": [],
+      "MX": [
+       {
+        "type": "MX",
+        "data": "10 mail.example.com.",
+        "ttl": 300
+       }
+      ],
+      "TXT": [],
+      "NS": [
+       {
+        "type": "NS",
+        "data": "ns1.example.com.",
+        "ttl": 300
+       }
+      ],
+      "CAA": []
+     },
+     "dmarc": [],
+     "second": [
+      "192.0.2.2"
+     ],
+     "registry": {
+      "name": "example.com",
+      "expires": "2026-12-20T00:00:00Z",
+      "status": []
+     }
+    }
+   },
+   "ids": [
+    "address",
+    "mail",
+    "spf",
+    "dmarc",
+    "dnssec",
+    "caa",
+    "expiry",
+    "spread"
+   ],
+   "summary": "example.com: 3 things to look at"
+  },
+  {
+   "input": {
+    "domain": "example.com",
+    "found": {
+     "domain": "example.com",
+     "missing": true
+    }
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "domain": "example.com",
+    "found": "typed into a link"
+   },
+   "ids": [],
+   "summary": "Ready to look up example.com. Nothing has been sent yet."
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "tool": "email-headers",
+ "title": "Email header reader",
+ "primary": "headers",
+ "inputs": [
+  {
+   "name": "headers",
+   "type": "textarea",
+   "label": "Message headers",
+   "hint": "In Gmail: the message menu, \"Show original\". Paste from the top.",
+   "rows": 10
+  }
+ ],
+ "example_link": "?headers=Received%3A+from+relay.test.net+by+mx.test.org%3B+Tue%2C+8+Dec+2026+10%3A20%3A00+%2B0000%0AReceived%3A+from+sender.test.net+by+relay.test.net%3B+Tue%2C+8+Dec+2026+10%3A00%3A00+%2B0000%0AAuthentication-Results%3A+mx.test.org%3B+spf%3Dfail%3B+dkim%3Dnone%3B+dmarc%3Dfail%0AReturn-Path%3A+%3Cx%40bulk.test.net%3E%0AFrom%3A+Bank+%3Calerts%40bank.example%3E%0AReply-To%3A+help%40other.test%0ASubject%3A+Urgent",
+ "cli_example": "headers='From: a@example.com'",
+ "examples": [
+  {
+   "input": {
+    "headers": "Received: from mail.example.com by mx.test.org; Tue, 8 Dec 2026 10:00:05 +0530\nAuthentication-Results: mx.test.org; spf=pass smtp.mailfrom=example.com; dkim=pass header.d=example.com; dmarc=pass\nReturn-Path: <news@example.com>\nFrom: Example <news@example.com>\nSubject: Hello\nDate: Tue, 8 Dec 2026 10:00:00 +0530"
+   },
+   "ids": [
+    "spf",
+    "dkim",
+    "dmarc"
+   ],
+   "summary": "3 of 3 sender checks passed"
+  },
+  {
+   "input": {
+    "headers": "Received: from relay.test.net by mx.test.org; Tue, 8 Dec 2026 10:20:00 +0000\nReceived: from sender.test.net by relay.test.net; Tue, 8 Dec 2026 10:00:00 +0000\nAuthentication-Results: mx.test.org; spf=fail; dkim=none; dmarc=fail\nReturn-Path: <x@bulk.test.net>\nFrom: Bank <alerts@bank.example>\nReply-To: help@other.test\nSubject: Urgent"
+   },
+   "ids": [
+    "spf",
+    "dkim",
+    "dmarc",
+    "bounce",
+    "reply",
+    "delay"
+   ],
+   "summary": "0 of 3 sender checks passed; 5 things to look at"
+  },
+  {
+   "input": {
+    "headers": "From: a@example.com"
+   },
+   "ids": [
+    "spf",
+    "dkim",
+    "dmarc"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "headers": "hello there"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ]
+}

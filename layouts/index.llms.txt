@@ -131,6 +131,8 @@ A complete example:
 - Find the row for a number (for example a complexity for n): `lookup`
 - Traffic and storage estimates: `capacity-calculator`; percentages: `percentage`; colours: `palette`; QR codes and barcodes (the CLI result carries the image in `view.svg`): `barcode`
 - A guided process with steps and checks: `journey`
+- A domain's public details (DNS, email protection, expiry): `site-check`. A link only fills in the domain; the person presses Look up. To get the answers yourself, run `node cli.mjs site-check domain=example.com`, which also reads the page, headers and certificate.
+- Why an email looks suspicious or arrived late, from its headers: `email-headers`
 - Several of these in one page with your own words around them: `report`
 
 ## Accepted values

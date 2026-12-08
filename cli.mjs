@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { connect } from 'node:tls';
 import path from 'node:path';
 
 const args = process.argv.slice(2), flag = n => args.includes(`--${n}`), opt = n => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -38,6 +39,8 @@ const here = import.meta.url.startsWith('file:') ? path.dirname(fileURLToPath(im
 const localBase = here ? path.join(here, 'static/tools') : '';
 const local = Boolean(localBase) && existsSync(localBase);
 const tools = {}, titles = {};
+// A plain client name for lookups: the registry's front door refuses Node's default one.
+const CLIENT = 'site-check/1.0';
 let names;
 const fail = (message, code = 2) => { console.error(message); process.exit(code); };
 const getText = async url => {
@@ -57,10 +60,12 @@ if (local) {
 async function load(id) {
   if (tools[id]) return;
   if (local) {
-    tools[id] = { data: JSON.parse(await readFile(path.join(localBase, id, 'data.json'), 'utf8')), run: (await import(pathToFileURL(path.join(localBase, id, 'logic.mjs')))).run };
+    const mod = await import(pathToFileURL(path.join(localBase, id, 'logic.mjs')));
+    tools[id] = { data: JSON.parse(await readFile(path.join(localBase, id, 'data.json'), 'utf8')), run: mod.run, mod };
   } else {
     const [data, logic] = await Promise.all([getText(`${siteBase}/tools/${id}/data.json`), getText(`${siteBase}/tools/${id}/logic.mjs`)]);
-    tools[id] = { data: JSON.parse(data), run: (await import('data:text/javascript;base64,' + Buffer.from(logic).toString('base64'))).run };
+    const mod = await import('data:text/javascript;base64,' + Buffer.from(logic).toString('base64'));
+    tools[id] = { data: JSON.parse(data), run: mod.run, mod };
   }
   titles[id] ??= tools[id].data.title;
 }
@@ -70,7 +75,53 @@ async function use(id, input) {
   known(id); await load(id);
   // A report runs the tools inside it, so they are loaded too.
   if (id === 'report') await Promise.all(Object.keys(tools.report.data.embeds ?? {}).map(load));
+  const { mod } = tools[id];
+  // A tool that goes to the network (site-check) looks things up first. --offline skips that.
+  if (mod.gather && !flag('offline')) {
+    const { domain } = mod.domainOf(input.domain);
+    if (domain) {
+      const [found, page, cert] = await Promise.all([mod.gather(domain, { selector: String(input.selector ?? '').trim(), fetch: (url, options) => fetch(url, { ...options, headers: { ...options?.headers, 'user-agent': CLIENT } }) }), readPage(domain), readCertificate(domain)]);
+      if (page.error) found.errors.push(`the page: ${page.error}`); else found.page = page;
+      if (cert.error) found.errors.push(`the certificate: ${cert.error}`); else found.cert = cert;
+      input = { ...input, found };
+    }
+  }
   return tools[id].run(tools[id].data, input, host);
+}
+// What a web page may not read about another site, and a terminal may: its page, headers and certificate.
+async function readPage(domain) {
+  try {
+    const response = await fetch(`https://${domain}/`, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': CLIENT } });
+    let html = '';
+    const decoder = new TextDecoder();
+    for await (const chunk of response.body ?? []) { html += decoder.decode(chunk, { stream: true }); if (html.length > 300000 || /<\/head>/i.test(html)) break; }
+    const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
+    const tidy = text => text?.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e) => entities[e]).replace(/\s+/g, ' ').trim().slice(0, 300);
+    const attrs = tag => Object.fromEntries([...tag.matchAll(/([a-z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map(m => [m[1].toLowerCase(), m[2] ?? m[3] ?? m[4]]));
+    const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map(m => attrs(m[0]));
+    const meta = (...keys) => { for (const k of keys) { const hit = metas.find(a => (a.name ?? a.property)?.toLowerCase() === k); if (hit?.content) return tidy(hit.content); } return ''; };
+    const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(m => attrs(m[0]));
+    const wanted = ['server', 'content-type', 'cache-control', 'strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'x-powered-by'];
+    return {
+      url: response.url, status: response.status,
+      title: meta('og:title') || tidy(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]),
+      description: meta('description', 'og:description'), image: meta('og:image', 'twitter:image'),
+      language: attrs(/<html\b[^>]*>/i.exec(html)?.[0] ?? '').lang ?? '', icon: links.find(a => /\bicon\b/i.test(a.rel ?? ''))?.href ?? '',
+      headers: wanted.filter(h => response.headers.get(h)).map(h => [h, response.headers.get(h).slice(0, 300)])
+    };
+  } catch (e) { return { error: e.cause?.code ?? e.message }; }
+}
+// The certificate is read even when it is bad, so that what is wrong can be reported. Nothing is sent over the connection.
+function readCertificate(domain) {
+  return new Promise(done => {
+    const socket = connect({ host: domain, port: 443, servername: domain, rejectUnauthorized: false }, () => {
+      const c = socket.getPeerCertificate();
+      done({ subject: c.subject?.CN ?? '', issuer: c.issuer?.O ?? c.issuer?.CN ?? '', from: c.valid_from ? new Date(c.valid_from).toISOString().slice(0, 10) : '', to: c.valid_to ? new Date(c.valid_to).toISOString().slice(0, 10) : '', problem: socket.authorized ? '' : String(socket.authorizationError) });
+      socket.end();
+    });
+    socket.setTimeout(10000, () => { socket.destroy(); done({ error: 'no answer on port 443' }); });
+    socket.on('error', e => done({ error: e.code ?? e.message }));
+  });
 }
 const b64url = buf => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const modeParam = flag('present') ? '&mode=present' : flag('edit') ? '&mode=edit' : '';
@@ -139,6 +190,8 @@ async function exportFile(id, rest) {
   if (!id || !file || file.startsWith('--')) fail('usage: export <tool> name=value ... --pdf|--png|--svg <file> [--fit]  (for a report: export report <file.md> --pdf out.pdf)');
   const fromFile = id === 'report' && rest.length === 1 && !rest[0].includes('=') && !rest[0].trimStart().startsWith('{');
   const input = fromFile ? { report: await readFile(rest[0], 'utf8') } : parseInput(rest);
+  known(id); await load(id);
+  if (tools[id].data.network) fail(`${id} looks things up when you press its button, so it cannot be exported. Run it instead: node cli.mjs ${id} domain=example.com`);
   const result = await use(id, input);
   if (!result.ok) fail(`NOT OK: ${result.summary}`, 1);
   for (const n of result.notes ?? []) console.error(`  - ${n}`);

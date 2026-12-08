@@ -633,3 +633,17 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 /* The chart is drawn 640 wide and shrunk to fit: on a phone its text is made larger, and every other label is dropped. */
 @media (max-width:600px) { .lc-tick { font-size:20px; } .lc-minor { display:none; } }
 @media print { .jv-string { color:#0b6b46; } .jv-boolean { color:#8a5200; } }
+
+/* Findings: verdicts in plain words, then the details */
+.fd-ask { display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px; } .fd-ask span { color:var(--ek-muted);font-size:13px; }
+.fd-list { margin:0 0 8px;padding:0;list-style:none; }
+.fd-list li { display:flex;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid var(--ek-border); }
+.fd-list li div { min-width:0; } .fd-list strong { display:block;font-size:15px; }
+.fd-list li div span { display:block;color:var(--ek-muted);font-size:13px;overflow-wrap:anywhere; }
+.fd-mark { flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ek-muted);color:var(--ek-muted);font-size:13px;font-weight:700;line-height:19px;text-align:center; }
+.is-ok .fd-mark { border-color:var(--ek-ok);color:var(--ek-ok); } .is-warn .fd-mark { border-color:var(--ek-warn);color:var(--ek-warn); }
+.fd-sec h4 { margin:22px 0 8px;font-size:14px; }
+.fd-sec dl { display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:4px 16px;margin:0;font-size:13px; }
+.fd-sec dt { color:var(--ek-muted);overflow-wrap:anywhere; } .fd-sec dd { margin:0;overflow-wrap:anywhere; }
+@media print { .fd-ask button { display:none; } }
+@media (max-width:600px) { .fd-sec dl { grid-template-columns:minmax(0,1fr); } .fd-sec dd { margin-bottom:6px; } }

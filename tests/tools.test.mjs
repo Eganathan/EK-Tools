@@ -14,7 +14,8 @@ const host = { run: (id, input) => { if (!tools[id]) throw new Error(`no tool ${
 test('the report knows every tool it can embed, with the right main input', () => {
   const embeds = tools.report.data.embeds;
   for (const [id, primary] of Object.entries(embeds)) assert.equal(tools[id]?.data.primary, primary, `${id}: main input differs from the report's list`);
-  for (const id of names) if (id !== 'report') assert.ok(id in embeds, `${id} is not in the report's embeds`);
+  // A tool that goes to the network is not embedded: opening a report must not send anything.
+  for (const id of names) if (id !== 'report' && !tools[id].data.network) assert.ok(id in embeds, `${id} is not in the report's embeds`);
 });
 test('there is at least one tool', () => assert.ok(names.length > 0));
 for (const name of names) {
