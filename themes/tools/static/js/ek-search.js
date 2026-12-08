@@ -11,7 +11,7 @@
   const sites = [['blog', 'Blog', 'https://md.eknath.dev', 1314], ['projects', 'Projects', 'https://projects.eknath.dev', 1315], ['quickref', 'QuickRef', 'https://qref.eknath.dev', 1313], ['tools', 'Tools', 'https://tools.eknath.dev', 1319], ['design', 'Design', 'https://design.eknath.dev', 1320]]
     .map(([id, name, live, port]) => ({ id, name, base: id === here ? location.origin : local ? `http://localhost:${port}` : live }));
   const main = local ? 'http://localhost:1318' : 'https://eknath.dev';
-  const fixed = [{ id: 'landing', site: 'eknath.dev', t: 'Home', url: `${main}/`, d: 'Who Eknath is, and the way into everything else', k: 'about contact', x: '' }];
+  const fixed = [{ id: 'landing', site: 'eknath.dev', t: 'Home', url: `${main}/`, d: 'Who Eknath is, and the way into everything else', k: 'about contact', h: '' }];
   let dialog, input, list, note, fuse, pages = null, missing = [], active = 0;
 
   const loadEngine = () => window.Fuse ? Promise.resolve() : new Promise((resolve, reject) => {
@@ -28,7 +28,7 @@
     missing = sites.filter((_, i) => results[i].status === 'rejected').map(site => site.name);
     pages = fixed.concat(...results.map(result => result.value || []));
     fuse = new window.Fuse(pages, { includeScore: true, ignoreLocation: true, ignoreFieldNorm: true, threshold: 0.2, minMatchCharLength: 2,
-      keys: [{ name: 't', weight: 8 }, { name: 'k', weight: 4 }, { name: 'd', weight: 3 }, { name: 'x', weight: 1 }] });
+      keys: [{ name: 't', weight: 8 }, { name: 'k', weight: 4 }, { name: 'd', weight: 3 }, { name: 'h', weight: 2 }] });
   };
 
   // Every word has to match somewhere. Pages with a word in the title come first, then Fuse's own ranking.
