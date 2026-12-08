@@ -622,7 +622,7 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tr-label { fill:var(--ek-text);font-size:13px;font-weight:700;text-anchor:middle; }
 .tr-sub { fill:var(--ek-muted);font-size:11px;text-anchor:middle; }
 
-/* JSON viewer */
+/* Pretty JSON */
 .jv { overflow-x:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left; }
 .jv summary { cursor:pointer;white-space:nowrap; }
 .jv-in { margin-left:6px;padding-left:14px;border-left:1px solid var(--ek-border); }

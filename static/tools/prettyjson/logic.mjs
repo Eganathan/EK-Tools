@@ -1,4 +1,4 @@
-// JSON viewer: reads JSON, lays it out as a tree that opens and closes, and can show one part of it.
+// Pretty JSON: reads JSON, lays it out as a tree that opens and closes, and can show one part of it.
 //   path: user.addresses[0].city      Names and [numbers], from the top. Quote a name with dots: data["a.b"]
 // Nothing is sent anywhere: a link keeps the text after "#". Do not share a link that holds passwords or tokens.
 const MAX_NODES = 2000, MAX_PRETTY = 30000;

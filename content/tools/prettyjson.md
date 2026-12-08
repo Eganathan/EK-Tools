@@ -1,7 +1,7 @@
 ---
-title: "JSON viewer"
+title: "Pretty JSON"
 description: "Check that JSON is valid, open and close it as a tree, and show one part of it."
-tool: json-viewer
+tool: prettyjson
 category: Charts and data
 tags: [tool, data]
 ---
@@ -14,7 +14,7 @@ tags: [tool, data]
 
 ## Try it
 
-{{< example-links "json-viewer" >}}
+{{< example-links "prettyjson" >}}
 
 ## Inputs
 

@@ -1,6 +1,6 @@
 {
- "tool": "json-viewer",
- "title": "JSON viewer",
+ "tool": "prettyjson",
+ "title": "Pretty JSON",
  "primary": "json",
  "inputs": [
   {
