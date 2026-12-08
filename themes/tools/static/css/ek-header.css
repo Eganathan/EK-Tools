@@ -43,10 +43,12 @@ html::-webkit-scrollbar-thumb{background:var(--ek-border);border:3px solid var(-
 .ek-search-note:empty{display:none}
 .ek-search ul{margin:0;padding:0 6px 6px;list-style:none;overflow:auto;overscroll-behavior:contain}
 .ek-search li{margin:0;padding:0;list-style:none}
-.ek-search li a{display:block;margin:0;padding:10px;border:0;border-radius:8px;color:var(--ek-text);text-decoration:none;box-shadow:none}
+.ek-search li a{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:10px;align-items:start;margin:0;padding:10px;border:0;border-radius:8px;color:var(--ek-text);text-decoration:none;box-shadow:none}
 .ek-search li a:hover,.ek-search li a[aria-current=true]{background:var(--ek-soft)}
+.ek-search li em{grid-row:span 2;justify-self:start;margin-top:1px;padding:3px 8px;border:1px solid var(--ek-border);border-radius:6px;color:var(--ek-text);font:600 .6875rem/1.3 var(--ek-font-body);white-space:nowrap}
 .ek-search li b{display:block;font-weight:600;font-size:.9375rem}
 .ek-search li small{display:block;color:var(--ek-text);opacity:.75;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.ek-search li a{grid-template-columns:minmax(0,1fr)}.ek-search li em{grid-row:auto;margin:0 0 4px}}
 
 /* ===== Shared motion for every eknath.dev site (header + page + theme switch). All of it respects reduced motion. ===== */
 @media (prefers-reduced-motion: no-preference) {

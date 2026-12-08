@@ -59,9 +59,9 @@
     const found = search(terms);
     note.textContent = `${found.length ? `${found.length} found${found.length > 20 ? ', first 20 shown' : ''}.` : 'Nothing found.'}${trouble}`;
     for (const page of found.slice(0, 20)) {
-      const item = document.createElement('li'), link = document.createElement('a'), title = document.createElement('b'), line = document.createElement('small');
-      link.href = page.url; title.textContent = page.t; line.textContent = page.d ? `${page.site} · ${page.d}` : page.site;
-      link.append(title, line); item.append(link); list.append(item);
+      const item = document.createElement('li'), link = document.createElement('a'), from = document.createElement('em'), title = document.createElement('b'), line = document.createElement('small');
+      link.href = page.url; from.textContent = page.site; title.textContent = page.t; line.textContent = page.d || '';
+      link.append(from, title, line); item.append(link); list.append(item);
     }
     mark(0);
   };
