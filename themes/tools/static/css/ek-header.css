@@ -42,13 +42,13 @@ html::-webkit-scrollbar-thumb{background:var(--ek-border);border:3px solid var(-
 .ek-search-note{margin:0;padding:10px 16px;color:var(--ek-muted);font-size:.8125rem}
 .ek-search-note:empty{display:none}
 .ek-search ul{margin:0;padding:0 6px 6px;list-style:none;overflow:auto;overscroll-behavior:contain}
-.ek-search li{margin:0;padding:0;list-style:none}
-.ek-search li a{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:10px;align-items:start;margin:0;padding:10px;border:0;border-radius:8px;color:var(--ek-text);text-decoration:none;box-shadow:none}
-.ek-search li a:hover,.ek-search li a[aria-current=true]{background:var(--ek-soft)}
-.ek-search li em{grid-row:span 2;justify-self:start;margin-top:1px;padding:3px 8px;border:1px solid var(--ek-border);border-radius:6px;color:var(--ek-text);font:600 .6875rem/1.3 var(--ek-font-body);white-space:nowrap}
-.ek-search li b{display:block;font-weight:600;font-size:.9375rem}
-.ek-search li small{display:block;color:var(--ek-text);opacity:.75;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:600px){.ek-search li a{grid-template-columns:minmax(0,1fr)}.ek-search li em{grid-row:auto;margin:0 0 4px}}
+.ek-search li,.ek-related li{margin:0;padding:0;list-style:none}
+.ek-search li a,.ek-related li a{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:10px;align-items:start;margin:0;padding:10px;border:0;border-radius:8px;color:var(--ek-text);text-decoration:none;box-shadow:none}
+.ek-related li a:hover,.ek-search li a:hover,.ek-search li a[aria-current=true]{background:var(--ek-soft)}
+.ek-search li em,.ek-related li em{grid-row:span 2;justify-self:start;margin-top:1px;padding:3px 8px;border:1px solid var(--ek-border);border-radius:6px;color:var(--ek-text);font:600 .6875rem/1.3 var(--ek-font-body);white-space:nowrap}
+.ek-search li b,.ek-related li b{display:block;font-weight:600;font-size:.9375rem}
+.ek-search li small,.ek-related li small{display:block;color:var(--ek-text);opacity:.75;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.ek-search li a,.ek-related li a{grid-template-columns:minmax(0,1fr)}.ek-search li em,.ek-related li em{grid-row:auto;margin:0 0 4px}}
 
 /* ===== Shared motion for every eknath.dev site (header + page + theme switch). All of it respects reduced motion. ===== */
 @media (prefers-reduced-motion: no-preference) {
@@ -104,3 +104,10 @@ body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:n
 .thanks svg{width:12px;height:12px;flex:none;color:var(--ek-accent)}
 .thanks:hover,.thanks:focus-visible{border-color:var(--ek-accent);color:var(--ek-accent);background:var(--ek-soft)}
 @media (prefers-reduced-motion:no-preference){.thanks{transition:border-color .2s,color .2s,background-color .2s,transform .15s}.thanks svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.thanks:hover svg{transform:scale(1.3)}.thanks:active{transform:scale(.96)}}
+
+/* ===== Related reading under an article. ===== */
+.ek-related{margin:56px 0 40px;padding-top:20px;border-top:1px solid var(--ek-border);font-family:var(--ek-font-body);line-height:1.45;text-align:left}
+.ek-related h2{margin:0 0 10px;padding:0;border:0;color:var(--ek-text);font:700 1.0625rem/1.3 var(--ek-font-display)}
+.ek-related ul{margin:0 -10px;padding:0;list-style:none}
+.ek-related li small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media print{.ek-related{display:none}}
