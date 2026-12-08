@@ -739,6 +739,8 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 @media (max-width:900px) { .ek-subnav { gap:18px; } }
 @media (max-width:600px) { .ek-subnav { gap:18px;padding:12px 0; } .ek-subnav a { font-size:11px; } }
 
+/* Buttons, form fields and menus: the shared kit, edited here and only here. The Hugo sites receive it inside ek-theme.css;
+   a page that does not load the whole theme (the landing page) loads this file with ek-tokens.css. */
 /* ---- Buttons and form fields: the shared kit. One button with a few variants, one set of fields. Use these on every site. ---- */
 .ek-btn { display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border:1px solid var(--ek-border);border-radius:999px;background:var(--ek-panel);color:var(--ek-text);font:600 13px/1 var(--ek-font-body,inherit);text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,color .15s ease,transform .15s ease; }
 .ek-btn:hover { border-color:var(--ek-accent);background:var(--ek-soft);text-decoration:none; }
@@ -783,7 +785,12 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 .ek-menu-item { display:block;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ek-text);font:500 13px/1.3 var(--ek-font-body,inherit);text-align:left;cursor:pointer;white-space:nowrap; }
 .ek-menu-item:hover,.ek-menu-item:focus-visible { background:var(--ek-soft);outline:none; }
 .ek-menu-item:focus-visible { box-shadow:inset 0 0 0 2px var(--ek-accent); }
-
+@media (max-width:600px) {
+  /* A menu opens full width under its toolbar, so it can never hang off the edge of the screen. */
+  .ek-menu { position:static; }
+  .ek-menu-list { left:0;right:0;min-width:0;max-height:70vh;overflow:auto; }
+  .ek-menu-item { padding:13px 12px;font-size:15px; }
+}
 /* 404 page and its game (shared/hugo/404.html, ek-404.js) */
 .ek-404 { display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:48px;align-items:center;padding:56px 0 72px; }
 .ek-404 h1 { margin:6px 0 0;font-size:var(--ek-fs-hero,clamp(2.4rem,5vw,3.45rem));font-weight:800;letter-spacing:-.04em;line-height:1.05; }
@@ -802,8 +809,7 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 @media (min-width:900px) { .ek-game-pad { display:none; } }
 @media (max-width:820px) { .ek-404 { grid-template-columns:1fr;gap:28px;padding:32px 0 56px; } }
 
-/* Phones: comfortable text sizes and tap targets, a footer that does not break words, an area switch that stays on one line,
-   and menus that open as a sheet at the bottom of the screen instead of hanging off the edge. */
+/* Phones: comfortable text sizes and tap targets, a footer that does not break words, an area switch that stays on one line. */
 @media (max-width:600px) {
   .eyebrow,.tag { font-size:11px; }
   .ek-subnav { gap:2px 18px;padding:6px 0; }
@@ -814,10 +820,6 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
   .ek-area { padding:0 10px;min-height:42px; }
   .ek-area-title { gap:6px;font-size:14px; }
   .ek-area:not([aria-current="page"]) .ek-area-count { display:none; }
-  /* A menu opens full width under its toolbar, so it can never hang off the edge of the screen. */
-  .ek-menu { position:static; }
-  .ek-menu-list { left:0;right:0;min-width:0;max-height:70vh;overflow:auto; }
-  .ek-menu-item { padding:13px 12px;font-size:15px; }
 }
 
 /* A live tool in an article (the "tool" shortcode and QuickRef's tool_embed). The tool reports its own height; the starting height is a guess. */
