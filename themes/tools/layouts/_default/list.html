@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "page-top.html" . }}
 <section class="hero list-hero"><p class="eyebrow">{{ if eq .Kind "taxonomy" }}Tags{{ else }}Tools{{ end }}</p><h1>{{ .Title }}</h1><p class="hero-description">{{ len .Pages }} {{ if eq .Kind "taxonomy" }}topics to explore.{{ else }}tools, ready when you need them.{{ end }}</p></section>
-<div class="library-toolbar" data-enhanced hidden><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input data-search type="search" aria-label="Search this collection" placeholder="Search…"><kbd>/</kbd></label><p class="result-count" data-results aria-live="polite"></p></div>
+<div class="library-toolbar" data-enhanced hidden><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8Z"/></svg><input data-search type="search" aria-label="Filter this collection" placeholder="Filter this list…"></label><p class="result-count" data-results aria-live="polite"></p></div>
 <section class="reference-group"><div class="reference-grid">{{ range .Pages.ByTitle }}{{ partial "tool-card.html" . }}{{ end }}</div></section>
-<div class="empty-state" data-empty hidden><h2>Nothing found.</h2><p>Try a different word.</p><button class="ek-btn ek-btn-quiet ek-btn-sm" data-reset type="button">Clear search →</button></div>
+<div class="empty-state" data-empty hidden><h2>Nothing found.</h2><p>Try a different word.</p><button class="ek-btn ek-btn-quiet ek-btn-sm" data-reset type="button">Clear filter →</button></div>
 {{ end }}

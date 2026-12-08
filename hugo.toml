@@ -27,9 +27,22 @@ theme = "tools"
     notAlternative = true
 
 [outputs]
-  home = ["HTML", "RSS", "JSON", "LLMS"]
+  home = ["HTML", "RSS", "JSON", "LLMS", "SEARCH"]
   section = ["HTML", "RSS"]
   page = ["HTML"]
 
 [services.rss]
   limit = -1
+
+[outputFormats.SEARCH]
+  mediaType = "application/json"
+  baseName = "search"
+  isPlainText = true
+  notAlternative = true
+
+# The header search reads /search.json from every site; this lets the local previews read each other.
+[server]
+  [[server.headers]]
+    for = "/search.json"
+    [server.headers.values]
+      Access-Control-Allow-Origin = "*"

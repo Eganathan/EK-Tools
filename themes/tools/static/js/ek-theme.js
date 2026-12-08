@@ -21,12 +21,6 @@
     adaptTheme();
     updateToggle();
   });
-  document.addEventListener('keydown', event => {
-    const field = document.querySelector('[data-search]');
-    if (event.key === '/' && field && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input, textarea, select, [contenteditable]')) {
-      event.preventDefault(); field.focus();
-    }
-  });
   if (matchMedia('(max-width: 900px)').matches) {
     document.querySelectorAll('.toc').forEach(toc => { toc.open = false; });
   }

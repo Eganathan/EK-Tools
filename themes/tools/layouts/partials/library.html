@@ -19,7 +19,7 @@
   </aside>
   <div class="library-content">
     <div class="library-toolbar" data-enhanced data-noun="{{ .noun }}" data-noun-one="{{ .nounOne }}" hidden>
-      <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input data-search type="search" aria-label="Search {{ .noun }}" placeholder="{{ .placeholder }}" autocomplete="off"><kbd>/</kbd></label>
+      <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8Z"/></svg><input data-search type="search" aria-label="Filter {{ .noun }}" placeholder="{{ .placeholder }}" autocomplete="off"></label>
       <p class="result-count" data-results aria-live="polite">{{ .total }} {{ .noun }}</p>
     </div>
     {{- range $index, $group := .groups }}
@@ -28,6 +28,6 @@
       <div class="reference-grid">{{ range $group.pages.ByTitle }}{{ partial "tool-card.html" . }}{{ end }}</div>
     </section>
     {{- end }}
-    <div class="empty-state" data-empty hidden><h2>No {{ .noun }} found.</h2><p>Try a different title, topic, or tag.</p><button class="ek-btn ek-btn-quiet ek-btn-sm" data-reset type="button">Clear search →</button></div>
+    <div class="empty-state" data-empty hidden><h2>No {{ .noun }} found.</h2><p>Try a different title, topic, or tag.</p><button class="ek-btn ek-btn-quiet ek-btn-sm" data-reset type="button">Clear filter →</button></div>
   </div>
 </div>

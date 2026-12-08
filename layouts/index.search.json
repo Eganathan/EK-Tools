@@ -1,0 +1,9 @@
+{{- /* Generated from EK-Design hugo/home.search.json. The list the header search reads. */ -}}
+{{- $pages := where .Site.RegularPages "Layout" "not in" (slice "search" "archives") -}}
+{{- $items := slice -}}
+{{- range $pages -}}
+  {{- $keys := delimit (union (.Params.tags | default slice) (.Params.categories | default slice)) " " -}}
+  {{- $about := .Description | default (.Summary | plainify) | plainify | htmlUnescape | truncate 140 | htmlUnescape -}}
+  {{- $items = $items | append (dict "t" .Title "u" .RelPermalink "d" $about "k" (printf "%s %s" $keys .Section) "x" (.Plain | htmlUnescape | truncate 5000 | htmlUnescape)) -}}
+{{- end -}}
+{{- $items | jsonify (dict "noHTMLEscape" true) -}}

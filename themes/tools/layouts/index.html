@@ -16,7 +16,7 @@
   "description" "Checklists, charts, flows and guided journeys, filled in from a link. A model can build the link and you open it, or you fill it in yourself. Every tool is also a plain function an agent can run."
   "meta" (slice (printf "%d tools" (len $tools)) "Filled in from a link" "Runs from the command line")
   "noun" "tools" "nounOne" "tool" "total" (len $tools)
-  "placeholder" "Search tools, topics, or tags…"
+  "placeholder" "Filter these tools…"
   "railLabel" "Categories" "railItems" $rail
   "railNote" (dict "title" "Build one page from many tools." "text" "Report Canvas puts a checklist, charts, tables and diagrams in one Markdown message and gives one link. Agents: see the guide on the Report Canvas page and in llms.txt." "link" "How to combine tools →" "href" ("/tools/report/#combine-several-tools-into-one-page" | relURL))
   "groups" $groups) }}
