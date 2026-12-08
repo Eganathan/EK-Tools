@@ -705,7 +705,8 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 @media (max-width:600px) {
   /* A menu opens full width under its toolbar, so it can never hang off the edge of the screen. */
   .ek-menu { position:static; }
-  .ek-menu-list { left:0;right:0;min-width:0;max-height:70vh;overflow:auto; }
+  /* top:auto leaves the list just under its button, wherever the button is. */
+  .ek-menu-list { top:auto;margin-top:6px;left:0;right:0;min-width:0;max-height:70vh;overflow:auto; }
   .ek-menu-item { padding:13px 12px;font-size:15px; }
 }
 /* 404 page and its game (shared/hugo/404.html, ek-404.js) */
