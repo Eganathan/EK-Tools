@@ -1,5 +1,13 @@
 {{- /* Generated from Command Center shared/site-theme/asset-url.html. Do not edit the copy.
-   Site-owned asset URL with a content hash, so a changed file is never served stale from the 10 minute Pages cache. */ -}}
+   Site-owned asset URL with a content hash, so a changed file is never served stale from the 10 minute Pages cache.
+   Published builds get a minified copy (name.min.<hash>.js) next to the original; the local preview keeps the readable file. */ -}}
 {{- $path := printf "themes/tools/static/%s" . -}}
 {{- $url := . | relURL -}}
-{{- if fileExists $path -}}{{- return printf "%s?v=%s" $url (substr (md5 (readFile $path)) 0 8) -}}{{- else -}}{{- return $url -}}{{- end -}}
+{{- if fileExists $path -}}
+  {{- if and hugo.IsProduction (in (slice ".js" ".css") (path.Ext .)) -}}
+    {{- $url = (resources.FromString . (readFile $path) | minify | fingerprint "md5").RelPermalink -}}
+  {{- else -}}
+    {{- $url = printf "%s?v=%s" $url (substr (md5 (readFile $path)) 0 8) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}
