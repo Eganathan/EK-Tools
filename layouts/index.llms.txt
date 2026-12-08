@@ -14,6 +14,7 @@ The human version of this section is {{ "how-links-work/" | absURL }}.
    The Present screen and saved images carry a small "Made with tools.eknath.dev" line; add `&credit=off` to leave it out.
    To show a result inside another page, embed the present link: `<iframe src="<link>&mode=present" width="100%" height="480" loading="lazy"></iframe>`.
 4. Optional text parameters on every tool (omit any you do not need): `title`, `description`, `summary`, `legend`, `note`.
+5. To save or print as soon as the link opens, add `&do=download&as=png` (or `as=svg`), or `&do=print`. Use it only when the user asked for a file; some browsers block it, and the buttons stay on the page.
 
 Example:
 

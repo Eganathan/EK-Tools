@@ -19,6 +19,18 @@ Every tool page lists its own parameters. Each tool also takes the ones below.
 
 In the page, **More** has a **View-only link** (`mode=present`) and an **Editable link** (`mode=edit`), and **Embed** copies an iframe of the view-only result.
 
+## Save or print from the link
+
+A link can ask for the file as soon as it opens. Add one of these after the tool's own values:
+
+| Add | What happens |
+|---|---|
+| `do=download&as=png` | Saves the result as a PNG (`as=png` can be left out) |
+| `do=download&as=svg` | Saves it as an SVG |
+| `do=print` | Opens the print dialog |
+
+It happens once: the page then removes it from the address, so a reload does not save again. It never happens inside another page's frame. Some browsers, especially those inside chat apps, block a download you did not click for; use the Download button there.
+
 ## Optional text
 
 Leave any of these out and nothing is drawn for it, so there is no empty heading or gap. Text is cut to a sensible length and shown as plain text, so markup in it is never run.

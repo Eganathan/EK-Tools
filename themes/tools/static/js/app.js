@@ -400,9 +400,10 @@ function drawMore(view) {
 // ---- compact links: long data is compressed (deflate) and put after #z= so it still fits in a chat message or an email ----
 // The compact-link code (with its size limits and its tests) is in compact.mjs; load it once, from next to this script.
 const SCRIPT_URL = document.currentScript?.src || new URL('js/app.js', document.baseURI).href;
-let compactModule = null, formatModule = null;
+let compactModule = null, formatModule = null, actionsModule = null;
 const compactCode = () => (compactModule ??= import(new URL('compact.mjs', SCRIPT_URL).href));
 const formatCode = () => (formatModule ??= import(new URL('format.mjs', SCRIPT_URL).href));
+const actionsCode = () => (actionsModule ??= import(new URL('actions.mjs', SCRIPT_URL).href));
 
 // A small line saying where the result was made. It is part of the figure, so images, the saved web page and Present carry it; the
 // normal page hides it. credit=off in the address leaves it out. A tool inside a report does not repeat it: the report has one.
@@ -720,7 +721,7 @@ async function start(form) {
   // Editing the address and pressing Enter, or the back button, changes only the fragment: no reload, so follow it here.
   window.addEventListener('hashchange', async () => {
     query = await readAddress();
-    write(query); creditOff = query.get('credit') === 'off'; setMode(modeOf(query)); update();
+    write(query); creditOff = query.get('credit') === 'off'; setMode(modeOf(query)); update(); runLinkAction();
   });
   form.querySelector('[data-copy-md]').addEventListener('click', () => last?.ok ? copy(toMarkdown(last), 'Markdown copied.') : say('Nothing to copy yet.'));
   // Download: every option works on what is on the screen now.
@@ -742,6 +743,18 @@ async function start(form) {
     if (kind === 'print') window.print();
   };
   form.addEventListener('click', event => { const b = event.target.closest?.('[data-dl]'); if (b) download(b.dataset.dl); });
+  // do=download / do=print in the link (actions.mjs). It uses the same code as the buttons, after the result has been drawn.
+  // The buttons stay on screen, for browsers that block a download nobody clicked for.
+  async function runLinkAction() {
+    const asked = query;
+    let action = null;
+    try { action = (await actionsCode()).linkAction(asked, { framed: window.parent !== window }); } catch { return; }
+    asked.delete('do'); asked.delete('as');
+    if (!action) return;
+    await document.fonts?.ready;
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await download(action.do === 'print' ? 'print' : action.as);
+  }
   const creditButton = form.querySelector('[data-credit]');
   const showCredit = () => { if (creditButton) creditButton.textContent = `Credit line: ${creditOff ? 'off' : 'on'}`; };
   creditButton?.addEventListener('click', () => { creditOff = !creditOff; showCredit(); update(); });
@@ -796,6 +809,7 @@ async function start(form) {
   // With nothing in the address, start from the example so the stage is never empty on first open.
   if (data.example_link && !names.some(name => query.get(name))) write(new URLSearchParams(data.example_link));
   update(); form.hidden = false;
+  runLinkAction();
   // Shown inside another page (the "tool" shortcode): tell that page how tall the result is, so the frame fits it.
   if (window.parent !== window && mode === 'present') {
     document.documentElement.classList.add('is-embedded');
