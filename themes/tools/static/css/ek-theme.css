@@ -335,7 +335,7 @@ kbd {
   overflow:auto;
   padding:46px 20px 20px;
   background:var(--code)!important;
-  color:#e2e8f0;
+  color:var(--ek-code-text);
   border:1px solid var(--border);
   border-radius:12px;
   margin:20px 0;
@@ -350,10 +350,10 @@ kbd {
   position:absolute;
   top:8px;
   right:10px;
-  border:1px solid #475569;
+  border:1px solid color-mix(in srgb, var(--ek-code-text) 30%, transparent);
   border-radius:5px;
-  background:#1e293b;
-  color:#e2e8f0;
+  background:color-mix(in srgb, var(--ek-code-text) 10%, var(--ek-code));
+  color:var(--ek-code-text);
   padding:3px 9px;
   font-size:11px
 }
@@ -562,8 +562,8 @@ kbd {
   }
   .hover-card:hover {
     transform:translateY(-3px);
-    border-color:rgba(96,165,250,.4);
-    box-shadow:0 12px 30px rgba(59,130,246,.09)
+    border-color:color-mix(in srgb, var(--ek-accent) 40%, transparent);
+    box-shadow:0 12px 30px color-mix(in srgb, var(--ek-accent) 9%, transparent)
   }
 }
 @media print {
