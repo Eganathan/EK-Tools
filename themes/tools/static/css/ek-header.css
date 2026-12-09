@@ -61,8 +61,7 @@ html::-webkit-scrollbar-thumb{background:var(--ek-border);border:3px solid var(-
   ::view-transition-old(root) { animation: ek-fade-out .14s ease both; }
   ::view-transition-new(root) { animation: ek-fade-in .24s ease both; }
 
-  /* Arrival: the page content eases in. This also covers arriving from another eknath.dev site, where the browser cannot cross-fade. */
-  main { animation: ek-rise .42s cubic-bezier(.2,.7,.2,1) both; }
+  /* No fade-in on arrival: content that starts invisible reads as a blink when moving between the sites. */
 
   /* Header micro-interactions */
   .ek-site-header .ek-site-nav a { transition: color .2s ease; }
@@ -80,7 +79,6 @@ html::-webkit-scrollbar-thumb{background:var(--ek-border);border:3px solid var(-
   }
   html.ek-theme-animating .ek-site-header .theme-toggle svg { animation: ek-spin .5s cubic-bezier(.2,.7,.2,1); }
 }
-@keyframes ek-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes ek-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ek-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ek-spin { from { transform: rotate(-90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
