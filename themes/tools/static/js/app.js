@@ -605,8 +605,8 @@ async function start(form) {
   const names = [...data.inputs.map(i => i.name), ...SLOTS.map(slot => slot.name)];
   const example = data.example_link ? `<button type="button" class="ek-btn ek-btn-sm" data-example>Reset to example</button>` : '';
   const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
-  const item = (attr, text) => `<button type="button" role="menuitem" class="ek-menu-item" ${attr}>${text}</button>`;
-  const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" role="menu" aria-label="${esc(label)}">${items}</div></details>`;
+  const item = (attr, text) => `<button type="button" class="ek-menu-item" ${attr}>${text}</button>`;
+  const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
   // Four outlined controls. Download: every file you can save. Embed: copies an iframe for another page (one action, no menu). Preview: only the result, large. More: the two links and the rarely used things.
@@ -893,8 +893,7 @@ async function start(form) {
   const menus = () => [...form.querySelectorAll('.ek-menu')];
   form.addEventListener('toggle', event => { if (event.target.open) menus().filter(m => m !== event.target).forEach(m => { m.open = false; }); }, true);
   form.addEventListener('click', event => { if (event.target.closest?.('.ek-menu-item')) menus().forEach(m => { m.open = false; }); });
-  document.addEventListener('click', event => { if (!event.target.closest?.('.ek-menu')) menus().forEach(m => { m.open = false; }); });
-  form.addEventListener('keydown', event => { if (event.key !== 'Escape') return; const open = menus().find(m => m.open); if (open) { open.open = false; open.querySelector('summary')?.focus(); } });
+  // Escape and a click outside are handled for every menu by the shared ek-theme.js.
   form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); event.currentTarget.textContent = pre.hidden ? 'Show the data a model receives' : 'Hide the data a model receives'; });
   form.querySelector('[data-example]')?.addEventListener('click', () => { query.problem = ''; write(new URLSearchParams(data.example_link)); update(); });
   form.querySelector('[data-clear]').addEventListener('click', () => { query.problem = ''; write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });

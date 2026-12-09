@@ -21,6 +21,16 @@
     adaptTheme();
     updateToggle();
   });
+  // Menus (details.ek-menu): Escape closes and returns to its button, a click elsewhere closes, and one is open at a time.
+  const openMenus = () => [...document.querySelectorAll('details.ek-menu[open]')];
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const menu = openMenus().find(m => m.contains(event.target)) || openMenus()[0];
+    if (!menu) return;
+    menu.open = false;
+    menu.querySelector('summary')?.focus();
+  });
+  document.addEventListener('click', event => openMenus().forEach(menu => { if (!menu.contains(event.target)) menu.open = false; }));
   if (matchMedia('(max-width: 900px)').matches) {
     document.querySelectorAll('.toc').forEach(toc => { toc.open = false; });
   }

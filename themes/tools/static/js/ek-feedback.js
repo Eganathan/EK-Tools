@@ -17,9 +17,16 @@
 `;
   let box, hideTimer, styled = false;
   const style = () => { if (styled) return; styled = true; const el = document.createElement('style'); el.textContent = STYLE; document.head.append(el); };
+  // The message area is on the page, empty, before there is anything to say: a screen reader announces changes to an
+  // area it already knows, and can miss one that arrives with its first message already in it.
+  const region = () => {
+    if (box) return;
+    box = document.createElement('div'); box.className = 'ek-toast'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+    document.body.append(box);
+  };
   const toast = (text, kind = 'ok') => {
     style();
-    if (!box) { box = document.createElement('div'); box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+    region();
     clearTimeout(hideTimer); box.className = `ek-toast is-${kind}`; box.textContent = text;
     void box.offsetWidth; box.classList.add('is-on');
     hideTimer = setTimeout(() => box.classList.remove('is-on'), kind === 'error' ? 4200 : 2400);
@@ -37,6 +44,7 @@
     try { await navigator.clipboard.writeText(text); } catch { toast(fail, 'error'); return false; }
     toast(done); flash(button, label); return true;
   };
+  style(); region();
   Object.assign(window, { ekToast: toast, ekFlash: flash, ekCopy: copy });
   document.addEventListener('click', event => {
     const button = event.target.closest?.('[data-ek-copy]'); if (!button) return;
