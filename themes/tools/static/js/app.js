@@ -507,13 +507,17 @@ function drawResult(result, nested = false) {
 // The same result as plain Markdown, to paste into a chat or a document.
 const toMarkdown = result => formatHelper.toMarkdown(result, (key, n) => { try { return localStorage.getItem(`ek-tools:journey:${key}:${n}`) ?? ''; } catch { return ''; } });
 
+// The styles an image of a result needs: one entry for each family of class names a result is drawn with.
+// A family left out loses its styling in the PNG or SVG only (hidden hover lines turned into black shapes), and a test checks this list.
+const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.sr-only)/;
+
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
 async function figureSvg(figure, stage) {
   const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
-  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.bc|\.lc|\.tr|\.jv|\.fd|\.sr-only)/.test(rule.cssText)).map(rule => rule.cssText).join('\n');
+  const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => RESULT_STYLES.test(rule.cssText)).map(rule => rule.cssText).join('\n');
   const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
   const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
   const inner = new XMLSerializer().serializeToString(copy);
