@@ -11,7 +11,6 @@
   const updateToggle = () => {
     const dark = document.documentElement.dataset.theme !== 'light';
     toggle?.setAttribute('aria-pressed', String(dark));
-    toggle?.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
   };
   updateToggle();
   window.addEventListener('ek-theme-change', () => { adaptTheme(); updateToggle(); });

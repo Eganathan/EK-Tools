@@ -741,6 +741,8 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
   .ek-area { padding:0 10px;min-height:42px; }
   .ek-area-title { gap:6px;font-size:14px; }
   .ek-area:not([aria-current="page"]) .ek-area-count { display:none; }
+  /* Four or more areas do not fit on one line beside the back button: two rows of two, all in reach. */
+  .ek-areas:has(.ek-area:nth-child(4)) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:26px; }
 }
 
 /* A live tool in an article (the "tool" shortcode and QuickRef's tool_embed). The tool reports its own height; the starting height is a guess. */
@@ -751,3 +753,17 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 @media (max-width:600px) { .ek-tool { padding:10px;border-radius:12px; } }
 @media (prefers-reduced-motion:reduce) { .ek-tool iframe { transition:none; } }
 @media print { .ek-tool iframe { display:none; } .ek-tool-head a { display:none; } }
+
+/* Headings break into even lines instead of leaving one word alone. */
+h1, h2, h3 { text-wrap:balance; }
+
+/* Contents lists: each link and the summary are at least 24 px tall, the WCAG 2.2 minimum target. */
+.toc summary { display:flex;align-items:center;min-height:24px; }
+.toc a { display:inline-block;padding-block:4px; }
+
+/* Windows high contrast and other forced-colour modes: indicators that rely on a background colour get a system colour, and every control keeps an edge. */
+@media (forced-colors: active) {
+  .ek-area, .ek-btn, .ek-back, .theme-toggle, .ek-search-open, .tag { border:1px solid ButtonText; }
+  .ek-area[aria-current="page"], .ek-site-nav a[aria-current="page"] { background:Highlight;color:HighlightText;forced-color-adjust:none; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline:3px solid Highlight;outline-offset:2px; }
+}
