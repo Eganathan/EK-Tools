@@ -545,7 +545,7 @@
 .qd-dot circle { fill:var(--ek-accent, #7a8dff);stroke:var(--ek-bg);stroke-width:2; }
 .qd-dot text { font:700 12px var(--ek-font-sans, system-ui);fill:var(--ek-bg);pointer-events:none; }
 .qd-dot.q1 circle { fill:var(--ek-ok,#4fd1a5); }
-.qd-dot.q2 circle { fill:#e9b44c; }
+.qd-dot.q2 circle { fill:var(--ek-warn,#e9b44c); }
 .qd-dot.q3 circle { fill:var(--ek-danger,#f0716f); }
 .qd-list { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
 .qd-list li { display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start; }
