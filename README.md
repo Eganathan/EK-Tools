@@ -1,5 +1,7 @@
 # EK Tools (tools.eknath.dev)
 
+Two areas, by how a tool works. **Link tools** take their input from the link (an AI or a person fills it); the rest of this README is about them. **Browser tools** work on a file you choose, on your device, and send nothing anywhere: remove location data, image to PDF, text to PDF, resize and compress images, and a QR code scanner. A browser tool is `content/tools/<id>.md` with `area: browser` and `browser_tool: <id>`, plus `static/browser/<id>/page.mjs` (exports `mount(root)`) and, for anything worth testing, a pure `logic.mjs` beside it. Shared helpers are in `static/browser/_shared/` (`ui.mjs` for the drop zone and canvas helpers, `pdf.mjs` for the PDF writer). Tests: `tests/browser.test.mjs` and `tests/pdf.test.mjs` (the PDF tests use poppler's `pdfinfo`, `pdftotext` and `pdftoppm` when installed).
+
 Tools: percentage calculator, palette, checklist, pie chart, bar chart, flow, guided journey, table viewer, decision matrix, timeline, reach matrix, capacity calculator, failure table, state machine, decision table, three-point estimate, a QR code and barcode maker, line chart, tree, Pretty JSON, site check, email header reader, and the **report**: a message (for example a model's summary at the end of a session) as one page, with the other tools embedded in it.
 
 Small tools that go with the articles on the other Eknath sites. A Hugo site that uses the shared theme from Command Center (generated files under `themes/tools/` and `layouts/` are copied by `npm run theme:sync` there; do not edit them here).

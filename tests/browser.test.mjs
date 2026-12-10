@@ -109,3 +109,56 @@ test('a PNG loses its text, Exif and time chunks and keeps the rest', () => {
   assert.equal(has(r.bytes, 'IHDR'), true);
   assert.equal(has(r.bytes, 'IEND'), true);
 });
+
+// ---- Resize, convert and compress: the arithmetic ----
+import { fitSize, outputType, searchQuality, outName } from '../static/browser/image-resize/logic.mjs';
+import { classify, parseWifi } from '../static/browser/qr-scanner/logic.mjs';
+
+test('fitSize: keep, longest side, percent and exact, never enlarging unless asked', () => {
+  assert.deepEqual(fitSize(4000, 3000, { mode: 'keep' }), { w: 4000, h: 3000, scaled: false });
+  assert.deepEqual(fitSize(4000, 3000, { mode: 'longest', side: 1600 }), { w: 1600, h: 1200, scaled: true });
+  assert.deepEqual(fitSize(3000, 4000, { mode: 'longest', side: 1000 }), { w: 750, h: 1000, scaled: true });
+  assert.deepEqual(fitSize(800, 600, { mode: 'longest', side: 1600 }), { w: 800, h: 600, scaled: false });          // not enlarged
+  assert.deepEqual(fitSize(800, 600, { mode: 'longest', side: 1600, enlarge: true }), { w: 1600, h: 1200, scaled: true });
+  assert.deepEqual(fitSize(1000, 500, { mode: 'percent', percent: 50 }), { w: 500, h: 250, scaled: true });
+  assert.deepEqual(fitSize(1000, 500, { mode: 'exact', width: 200 }), { w: 200, h: 100, scaled: true });           // one side keeps the shape
+  assert.deepEqual(fitSize(1000, 500, { mode: 'exact', width: 200, height: 200 }), { w: 200, h: 200, scaled: true });
+  assert.deepEqual(fitSize(10, 10, { mode: 'percent', percent: 1 }), { w: 1, h: 1, scaled: true });               // never zero
+});
+
+test('outputType keeps JPEG, PNG and WebP and turns the rest into JPEG', () => {
+  assert.equal(outputType('image/png', 'same'), 'image/png');
+  assert.equal(outputType('image/gif', 'same'), 'image/jpeg');
+  assert.equal(outputType('image/png', 'webp'), 'image/webp');
+  assert.equal(outName('holiday.photo.PNG', 'image/jpeg'), 'holiday.photo-small.jpg');
+});
+
+test('searchQuality finds the highest quality that fits the target, and says when nothing fits', async () => {
+  const size = q => Math.round(10000 * q * q);                       // grows with quality
+  const r = await searchQuality(async q => size(q), 4000);
+  assert.equal(r.reached, true);
+  assert.ok(r.size <= 4000 && r.size > 3500, `size ${r.size}`);
+  assert.deepEqual(await searchQuality(async q => size(q), 20000), { quality: 0.98, size: size(0.98), reached: true });
+  const none = await searchQuality(async q => size(q), 10);
+  assert.equal(none.reached, false);
+  assert.equal(none.quality, 0.05);
+});
+
+// ---- QR scanner: what a code holds ----
+test('classify names what a scanned code holds', () => {
+  assert.deepEqual(classify('https://eknath.dev/x?y=1'), { kind: 'link', label: 'Web link', detail: 'eknath.dev', href: 'https://eknath.dev/x?y=1' });
+  assert.equal(classify('mailto:me@example.com?subject=Hi').detail, 'me@example.com');
+  assert.equal(classify('tel:+911234567890').kind, 'phone');
+  assert.equal(classify('geo:12.97,77.59').kind, 'place');
+  assert.equal(classify('BEGIN:VCARD\nVERSION:3.0\nFN:Asha Rao\nEND:VCARD').detail, 'Asha Rao');
+  assert.equal(classify('upi://pay?pa=x@y').kind, 'other-link');
+  assert.equal(classify('javascript:alert(1)').kind, 'text');                 // never treated as a link to open
+  assert.equal(classify('just some words').kind, 'text');
+});
+
+test('Wi-Fi codes are read, including escaped characters and a missing password', () => {
+  assert.deepEqual(parseWifi('WIFI:T:WPA;S:Home\\;Net;P:pass\\:word;;'), { network: 'Home;Net', password: 'pass:word', security: 'WPA', hidden: false });
+  assert.deepEqual(parseWifi('WIFI:S:Cafe;T:nopass;;'), { network: 'Cafe', password: '', security: 'NOPASS', hidden: false });
+  assert.equal(parseWifi('WIFI:T:WPA;P:x;;'), null);
+  assert.equal(classify('WIFI:T:WPA;S:Home;P:abc;;').kind, 'wifi');
+});
