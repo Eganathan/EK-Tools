@@ -620,7 +620,7 @@ h1,h2,h3,.brand { font-family:var(--ek-font-display); }
 
 .brand small { font-family:var(--ek-font-body); }
 
-.theme-toggle { border-radius:var(--ek-radius-s);background:transparent; }
+.theme-toggle { border-radius:50%;background:transparent; }
 .hero { padding:64px 0 42px; }
 .hero h1,.hero .hero-title { font-weight:800;letter-spacing:-.055em;line-height:1.12; }
 .gradient-text { background:none;-webkit-text-fill-color:currentColor;color:var(--ek-accent); }
