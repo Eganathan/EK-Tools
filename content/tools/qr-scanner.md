@@ -2,6 +2,10 @@
 title: "QR code scanner"
 description: "Read a QR code or barcode from a picture or your camera and see what it holds, in plain words. Done on your device; nothing is uploaded."
 area: browser
+# Hidden for now: not in the home page, the lists or the search, but the page itself still works. Remove the next three lines to show the Browser tools area.
+_build:
+  list: never
+  render: always
 browser_tool: qr-scanner
 category: Browser tools
 tags: [tool, qr, privacy]

@@ -2,6 +2,10 @@
 title: "Image to PDF"
 description: "Put pictures into one PDF, in the order you choose, with the page size and margin you want. Done on your device; the pictures are never uploaded."
 area: browser
+# Hidden for now: not in the home page, the lists or the search, but the page itself still works. Remove the next three lines to show the Browser tools area.
+_build:
+  list: never
+  render: always
 browser_tool: image-to-pdf
 category: Browser tools
 tags: [tool, pdf, images]

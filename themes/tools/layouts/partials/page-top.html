@@ -12,8 +12,8 @@
 {{- $all := where .Site.RegularPages "Section" "tools" -}}
 {{- $browser := where $all "Params.area" "browser" -}}
 {{- $inBrowser := eq .Params.area "browser" -}}
-{{- $items := slice (dict "key" "link" "title" "Link tools" "href" ("/" | relURL) "count" (sub (len $all) (len $browser)) "current" (not $inBrowser)) -}}
+{{- $items := slice (dict "key" "link" "title" "Link tools" "href" ("/" | relURL) "count" (sub (len $all) (len $browser)) "current" (or (not $inBrowser) (not $browser))) -}}
 {{- if $browser }}{{ $items = $items | append (dict "key" "browser" "title" "Browser tools" "href" ("/#browser" | relURL) "count" (len $browser) "current" $inBrowser) }}{{ end -}}
 {{- $params := dict "label" "Tools" "items" $items -}}
-{{- if not .IsHome }}{{ $params = merge $params (dict "back" (cond $inBrowser (dict "href" ("/#browser" | relURL) "label" "All browser tools") (dict "href" ("/" | relURL) "label" "All tools"))) }}{{ end -}}
+{{- if not .IsHome }}{{ $params = merge $params (dict "back" (cond (and $inBrowser $browser) (dict "href" ("/#browser" | relURL) "label" "All browser tools") (dict "href" ("/" | relURL) "label" "All tools"))) }}{{ end -}}
 {{ partial "ek-area-switch.html" $params }}
