@@ -35,9 +35,9 @@
   --ek-space-9: 96px;
   /* Corners: four sizes and a pill. A thing inside a card uses the next size down. */
   --ek-radius-xs: 6px;
-  --ek-radius-s: 10px;
-  --ek-radius-m: 14px;
-  --ek-radius-l: 14px;
+  --ek-radius-s: 8px;
+  --ek-radius-m: 12px;
+  --ek-radius-l: 12px;
   --ek-radius-pill: var(--ek-radius-s); /* retired: controls use the standard 10px, not a capsule */
   --ek-radius-card: var(--ek-radius-m);
   /* Surfaces: soft depth instead of outlines. */
