@@ -8,7 +8,12 @@
   (dict "title" "Source" "href" $repo "external" true)
   (dict "title" "RSS" "href" ("/index.xml" | relURL)) -}}
 {{ partial "ek-subnav.html" (dict "label" "Tools menu" "items" $subnav) }}
-{{- $items := slice (dict "key" "tools" "title" "Tools" "href" ("/" | relURL) "count" (len (where .Site.RegularPages "Section" "tools")) "current" true) -}}
+{{- /* Two areas, by how a tool works. Link tools take their input from the link (an AI or a person fills it); Browser tools work on a file you choose, on your device. Each tool is in exactly one. The Browser area shows once it has a tool. */ -}}
+{{- $all := where .Site.RegularPages "Section" "tools" -}}
+{{- $browser := where $all "Params.area" "browser" -}}
+{{- $inBrowser := eq .Params.area "browser" -}}
+{{- $items := slice (dict "key" "link" "title" "Link tools" "href" ("/" | relURL) "count" (sub (len $all) (len $browser)) "current" (not $inBrowser)) -}}
+{{- if $browser }}{{ $items = $items | append (dict "key" "browser" "title" "Browser tools" "href" ("/#browser" | relURL) "count" (len $browser) "current" $inBrowser) }}{{ end -}}
 {{- $params := dict "label" "Tools" "items" $items -}}
-{{- if not .IsHome }}{{ $params = merge $params (dict "back" (dict "href" ("/" | relURL) "label" "All tools")) }}{{ end -}}
+{{- if not .IsHome }}{{ $params = merge $params (dict "back" (cond $inBrowser (dict "href" ("/#browser" | relURL) "label" "All browser tools") (dict "href" ("/" | relURL) "label" "All tools"))) }}{{ end -}}
 {{ partial "ek-area-switch.html" $params }}

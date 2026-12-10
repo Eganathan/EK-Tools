@@ -1,6 +1,8 @@
 {{ define "main" }}
 {{ partial "page-top.html" . }}
-{{ $tools := where .Site.RegularPages "Section" "tools" }}
+{{ $all := where .Site.RegularPages "Section" "tools" }}
+{{ $browserTools := where $all "Params.area" "browser" }}
+{{ $tools := where $all "Params.area" "ne" "browser" }}
 {{ $symbols := dict "planning" "▦" "charts-and-data" "▤" "design-and-decisions" "◇" "guides-and-reports" "✉" }}
 {{ $rail := slice (dict "title" "All tools" "href" "#all" "symbol" "⌘" "count" (len $tools) "current" true) }}
 {{ $groups := slice }}
@@ -10,7 +12,9 @@
   {{ $groups = $groups | append (dict "id" $id "title" .Key "pages" .Pages) }}
 {{ end }}
 <span id="all"></span>
+<div data-area-panel="link" data-title="Link tools · {{ .Site.Title }} · Eknath">
 {{ partial "library.html" (dict
+  "headingTag" "h1"
   "eyebrow" "The developer's tool shelf"
   "headline" "Open a link.<br><span class=\"gradient-text\">See the answer.</span>"
   "description" "Checklists, charts, flows and guided journeys, filled in from a link. A model can build the link and you open it, or you fill it in yourself. Every tool is also a plain function an agent can run."
@@ -20,4 +24,21 @@
   "railLabel" "Categories" "railItems" $rail
   "railNote" (dict "title" "Build one page from many tools." "text" "Report Canvas puts a checklist, charts, tables and diagrams in one Markdown message and gives one link. Agents: see the guide on the Report Canvas page and in llms.txt." "link" "How to combine tools →" "href" ("/tools/report/#combine-several-tools-into-one-page" | relURL))
   "groups" $groups) }}
+</div>
+{{ if $browserTools }}
+<div data-area-panel="browser" data-title="Browser tools · {{ .Site.Title }} · Eknath" id="browser" hidden>
+{{ partial "library.html" (dict
+  "headingTag" "h2"
+  "eyebrow" "Your files, on your device"
+  "headline" "Choose a file.<br><span class=\"gradient-text\">Nothing leaves your device.</span>"
+  "description" "Tools that work on a picture or a document you pick. The work happens in your browser, so the file is never uploaded, and the page still works with your connection off."
+  "meta" (slice (printf "%d tools" (len $browserTools)) "Files stay on your device" "No sign-in")
+  "noun" "tools" "nounOne" "tool" "total" (len $browserTools)
+  "placeholder" "Filter these tools…"
+  "railLabel" "Browser tools" "railItems" (slice (dict "title" "All browser tools" "href" "#browser" "symbol" "⌘" "count" (len $browserTools) "current" true))
+  "railNote" (dict "title" "Why in the browser?" "text" "A photo can carry where it was taken. These tools run on your device, so you never have to hand the file to anyone to clean it." "link" "Remove location data →" "href" ("/tools/remove-location-data/" | relURL))
+  "groups" (slice (dict "id" "browser-tools" "title" "Browser tools" "pages" $browserTools))) }}
+</div>
+{{ end }}
+<script src="{{ partial "asset-url.html" "js/browser.js" }}" defer></script>
 {{ end }}

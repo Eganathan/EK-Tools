@@ -1,9 +1,9 @@
 {{- /* Same library layout as QuickRef: hero, a left rail, a search bar and grouped cards.
        Parameters: eyebrow, headline (HTML), description, meta (slice), noun, nounOne, total, placeholder,
-       railLabel, railItems (title, href, symbol, count, current), railNote (title, text, link, href), groups (id, title, pages). */ -}}
+       headingTag (h1 by default, h2 for an area that is not the main one), railLabel, railItems (title, href, symbol, count, current), railNote (title, text, link, href), groups (id, title, pages). */ -}}
 <section class="hero">
   <p class="eyebrow">{{ .eyebrow }}</p>
-  <h1>{{ .headline | safeHTML }}</h1>
+  {{ if eq (.headingTag | default "h1") "h1" }}<h1>{{ .headline | safeHTML }}</h1>{{ else }}<h2>{{ .headline | safeHTML }}</h2>{{ end }}
   <p class="hero-description">{{ .description }}</p>
   <p class="hero-meta">{{ range .meta }}<span>{{ . }}</span>{{ end }}</p>
 </section>

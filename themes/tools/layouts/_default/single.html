@@ -1,6 +1,21 @@
 {{ define "main" }}
 {{ partial "page-top.html" . }}
 {{ $repo := .Site.Params.repository }}
+{{ if .Params.browser_tool }}
+{{- /* A browser tool: the article on the left; on the right a page that works on a file you choose, on your device (static/browser/<id>/page.mjs). */ -}}
+<section class="sim{{ if .Params.wide }} is-wide{{ end }}">
+  <header class="sim-head"><p class="eyebrow">{{ with .Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ .Title }}</h1>{{ with .Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
+  <div class="sim-article">
+    <div class="prose">{{ .Content }}</div>
+    <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ .File.Path }}" target="_blank" rel="noopener">Raw ↗</a></p>
+  </div>
+  <aside class="sim-side" aria-label="The tool">
+    <div class="file-tool" data-browser-tool="{{ .Params.browser_tool }}" data-page="{{ printf "/browser/%s/page.mjs" .Params.browser_tool | relURL }}"><p class="tool-loading">Loading the tool…</p></div>
+    <noscript><p class="sim-noscript">This tool needs JavaScript, because it works on your file in the browser.</p></noscript>
+  </aside>
+</section>
+<script src="{{ partial "asset-url.html" "js/browser.js" }}" defer></script>
+{{ else }}
 {{ with .Params.tool }}
 {{- /* A tool page: the article on the left, always open; the tool on the right and in view while you read. */ -}}
 <section class="sim{{ if $.Params.wide }} is-wide{{ end }}">
@@ -19,5 +34,6 @@
   <header class="article-header panel">{{ with .Section }}<p class="eyebrow">{{ . | title }}</p>{{ end }}<h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p></header>
   <div class="article-layout"><div class="article-body panel prose">{{ .Content }}</div>{{ if gt (len .Fragments.Headings) 0 }}<details class="toc" open><summary>On this page</summary>{{ .TableOfContents }}</details>{{ end }}</div>
 </article>
+{{ end }}
 {{ end }}
 {{ end }}
