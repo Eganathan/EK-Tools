@@ -3,32 +3,32 @@
 .library-layout {
   display:grid;
   grid-template-columns:220px minmax(0,1fr);
-  gap:var(--ek-space-7);
+  gap:34px;
   align-items:start
 }
 .collections {
   position:sticky;
   top:24px;
-  padding:var(--ek-space-5) var(--ek-space-3)
+  padding:22px 14px
 }
 .rail-label {
-  font-size:var(--ek-fs-label);
+  font-size:10px;
   text-transform:uppercase;
-  letter-spacing:.1em;
+  letter-spacing:.14em;
   color:var(--muted);
   padding:0 12px 16px
 }
 .collections nav {
   display:grid;
-  gap:var(--ek-space-1)
+  gap:5px
 }
 .collections nav a {
   display:flex;
   align-items:center;
   gap:10px;
-  padding:12px;
-  border-radius:var(--ek-radius-s);
-  font-size:var(--ek-fs-small);
+  padding:10px;
+  border-radius:9px;
+  font-size:12px;
   color:var(--muted)
 }
 .collections nav a:hover {
@@ -42,7 +42,7 @@
 }
 .collections nav .count {
   margin-left:auto;
-  font-size:var(--ek-fs-label)
+  font-size:10px
 }
 .collection-symbol {
   font:15px ui-monospace,SFMono-Regular,monospace;
@@ -60,13 +60,13 @@
   font-family:inherit
 }
 .rail-note p {
-  font-size:var(--ek-fs-meta);
-  line-height:1.8;
+  font-size:11px;
+  line-height:1.9;
   color:var(--muted);
   margin:10px 0 18px
 }
 .rail-note a {
-  font-size:var(--ek-fs-meta)
+  font-size:10px
 }
 .library-content {
   min-width:0
@@ -75,30 +75,30 @@
   display:flex;
   gap:18px;
   align-items:center;
-  margin-bottom:var(--ek-space-6)
+  margin-bottom:30px
 }
 .library-toolbar .search-box {
   flex:1
 }
 .library-toolbar .result-count {
   white-space:nowrap;
-  font-size:var(--ek-fs-meta)
+  font-size:11px
 }
 .reference-group {
-  margin-bottom:var(--ek-space-8);
+  margin-bottom:36px;
   scroll-margin-top:24px
 }
 .reference-grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:var(--ek-space-5)
+  gap:14px
 }
 .reference-card {
   display:flex;
   flex-direction:column;
-  padding:calc(var(--ek-space-5) + 4px);
+  padding:22px;
   color:var(--text);
-  border-radius:var(--ek-radius-m);
+  border-radius:14px;
   min-width:0
 }
 .reference-card:hover {
@@ -107,11 +107,11 @@
 .reference-card-heading {
   display:flex;
   align-items:start;
-  gap:var(--ek-space-4);
-  margin-bottom:var(--ek-space-3)
+  gap:16px;
+  margin-bottom:10px
 }
 .reference-card-heading h3 {
-  font-size:var(--ek-fs-h3);
+  font-size:16px;
   letter-spacing:-.02em;
   overflow-wrap:anywhere
 }
@@ -121,16 +121,16 @@
   font-size:15px
 }
 .reference-card p {
-  font-size:var(--ek-fs-small);
-  line-height:1.7;
+  font-size:13px;
+  line-height:1.85;
   color:var(--muted);
-  margin-bottom:var(--ek-space-5)
+  margin-bottom:20px
 }
 .reference-card .tag-list {
   margin-top:auto
 }
 .list-hero {
-  padding:0 0 var(--ek-space-7)
+  padding:0 0 32px
 }
 .list-hero+.library-toolbar {
   max-width:700px
@@ -152,7 +152,7 @@
     padding-inline:8px
   }
   .reference-card {
-    padding:var(--ek-space-5)
+    padding:18px
   }
   .library-toolbar {
     align-items:stretch;
@@ -193,14 +193,14 @@
     grid-template-columns:minmax(0,1fr)
   }
   .reference-card {
-    padding:var(--ek-space-5)
+    padding:20px
   }
   .reference-card-heading h3 {
-    font-size:17px
+    font-size:16px
   }
   .reference-card p {
-    font-size:var(--ek-fs-small);
-    margin-bottom:var(--ek-space-4)
+    font-size:12px;
+    margin-bottom:16px
   }
   .section-heading h2 {
     font-size:18px
@@ -213,10 +213,10 @@
   white-space:nowrap;
   flex-shrink:0
 }
-.collections { border-radius:var(--ek-radius-card);background:transparent;box-shadow:none; }
-.reference-card { border-radius:var(--ek-radius-card); }
+.collections { border-radius:var(--ek-radius-card,12px);background:transparent;box-shadow:none; }
+.reference-card { border-radius:var(--ek-radius-card,12px); }
 .reference-card-heading h3 { font-weight:700; }
-.rail-note a { font-size:var(--ek-fs-meta); }
+.rail-note a { font-size:11px; }
 
 /* Moving between References and Skills: keep the header and the area switch still, cross-fade only the content */
 @view-transition { navigation: auto; }
@@ -226,8 +226,8 @@
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }
 
 /* One rhythm under the area bar on every page: collection heroes match the home hero, articles get a gap */
-.ek-areabar + .list-hero { padding-top: var(--ek-space-8); }
-.ek-areabar + article { margin-top: var(--ek-space-6); }
+.ek-areabar + .list-hero { padding-top: 64px; }
+.ek-areabar + article { margin-top: 28px; }
 
 /* Switching areas on the landing page: a quick fade, no navigation */
 @media (prefers-reduced-motion: no-preference) {
@@ -236,4 +236,4 @@
 }
 
 /* Slim secondary menu above the area bar */
-.ek-subnav + .ek-areabar { margin-top: var(--ek-space-5); }
+.ek-subnav + .ek-areabar { margin-top: 22px; }

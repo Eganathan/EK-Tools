@@ -8,11 +8,11 @@
   --ek-font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ek-font-display: Manrope, "DM Sans", sans-serif;
   /* Type scale shared by every eknath.dev site. Values mirror ek-theme.css; use these instead of ad-hoc pixel sizes. */
-  --ek-fs-micro: 11px;
-  --ek-fs-label: 12px;
-  --ek-fs-meta: 13px;
-  --ek-fs-small: 14px;
-  --ek-fs-body: 16px;
+  --ek-fs-micro: 10px;
+  --ek-fs-label: 11px;
+  --ek-fs-meta: 12px;
+  --ek-fs-small: 13px;
+  --ek-fs-body: 15px;
   --ek-fs-h4: 16px;
   --ek-fs-h3: 18px;
   --ek-fs-h2-section: 20px;
@@ -23,26 +23,7 @@
   --ek-shell: 1184px;
   --ek-fs-hero: clamp(2.5rem, 4.3vw, 3.45rem);
   --ek-fs-footer: 13px;
-  /* Space: one scale, used for padding, gaps and the distance between sections. */
-  --ek-space-1: 4px;
-  --ek-space-2: 8px;
-  --ek-space-3: 12px;
-  --ek-space-4: 16px;
-  --ek-space-5: 24px;
-  --ek-space-6: 32px;
-  --ek-space-7: 48px;
-  --ek-space-8: 72px;
-  --ek-space-9: 96px;
-  /* Corners: four sizes and a pill. A thing inside a card uses the next size down. */
-  --ek-radius-xs: 8px;
-  --ek-radius-s: 12px;
-  --ek-radius-m: 20px;
-  --ek-radius-l: 28px;
-  --ek-radius-pill: 999px;
-  --ek-radius-card: var(--ek-radius-m);
-  /* Surfaces: soft depth instead of outlines. */
-  --ek-shadow-soft: 0 10px 30px rgba(60, 40, 20, .06);
-  --ek-edge: color-mix(in srgb, var(--ek-border) 45%, transparent);
+  --ek-radius-card: 12px;
   --ek-lh-body: 1.7;
   --ek-lh-prose: 1.9;
   --ek-bg: #f5f7fa;
@@ -62,7 +43,7 @@
   --ek-soft: #eef2f8;
   --ek-code: #101827;
   --ek-code-text: #e2e8f0;
-  --ek-shadow: var(--ek-shadow-soft);
+  --ek-shadow: 0 10px 30px rgba(23, 32, 51, .04);
   --ek-green: #4f6650;
   --ek-amber: #90601d;
   /* Status colours for text, borders and fills that carry meaning. Measured at 4.5:1 or more on every surface, in both themes. */
@@ -111,8 +92,7 @@
   --ek-field-border: #667693;
   --ek-soft: #1d2a3e;
   --ek-code: #0b111d;
-  --ek-shadow: 0 14px 36px rgba(0, 0, 0, .22);
-  --ek-shadow-soft: 0 14px 36px rgba(0, 0, 0, .22);
+  --ek-shadow: none;
   --ek-green: #b1caa8;
   --ek-amber: #dfc18b;
   --ek-ok: #4fd1a5;
@@ -122,7 +102,7 @@
 }
 @media (max-width: 600px) {
   :root {
-    --ek-fs-body: 15px;
+    --ek-fs-body: 14px;
     --ek-fs-h3: 17px;
     --ek-fs-h2: 21px;
   }
