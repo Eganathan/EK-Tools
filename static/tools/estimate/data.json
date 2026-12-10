@@ -1,0 +1,64 @@
+{
+ "tool": "estimate",
+ "title": "Estimate (three-point)",
+ "primary": "rows",
+ "inputs": [
+  {
+   "name": "rows",
+   "type": "textarea",
+   "label": "Tasks: Task | best | likely | worst",
+   "hint": "One per line, in the same unit. The best case can be no more than the likely, and the likely no more than the worst.",
+   "rows": 6,
+   "insert": [
+    {
+     "label": "Next cell |",
+     "text": " | ",
+     "at": "caret"
+    }
+   ],
+   "check": [
+    {
+     "kind": "cells",
+     "sep": "|",
+     "min": 4,
+     "use": "needs four cells: Login screen | 2 | 3 | 6"
+    }
+   ]
+  },
+  {
+   "name": "unit",
+   "type": "text",
+   "label": "Unit",
+   "hint": "days by default."
+  }
+ ],
+ "example_link": "?title=How+long+will+it+take%3F&unit=days&rows=Login+screen+%7C+2+%7C+3+%7C+6%0ASync+%7C+5+%7C+8+%7C+15%0ATests+%7C+2+%7C+3+%7C+5",
+ "cli_example": "rows='Login | 2 | 3 | 6'",
+ "examples": [
+  {
+   "input": {
+    "rows": "Login | 2 | 3 | 6\nSync | 5 | 8 | 15"
+   },
+   "ids": [
+    "Login",
+    "Sync"
+   ]
+  },
+  {
+   "input": {
+    "rows": "A | 4 | 2 | 6"
+   },
+   "ids": [
+    "A"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "rows": "A | x | 2 | 6"
+   },
+   "ok": false,
+   "ids": []
+  }
+ ]
+}

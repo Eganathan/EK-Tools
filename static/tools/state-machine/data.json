@@ -1,0 +1,92 @@
+{
+ "tool": "state-machine",
+ "title": "State machine",
+ "primary": "moves",
+ "inputs": [
+  {
+   "name": "moves",
+   "type": "textarea",
+   "label": "Moves: From -> To: event",
+   "hint": "One per line. A state is created the first time it is named.",
+   "rows": 6,
+   "check": [
+    {
+     "kind": "cells",
+     "sep": "->",
+     "min": 2,
+     "use": "needs an arrow: Draft -> Review: submit"
+    }
+   ]
+  },
+  {
+   "name": "start",
+   "type": "text",
+   "label": "Start state",
+   "hint": "The first state written if left empty."
+  },
+  {
+   "name": "end",
+   "type": "text",
+   "label": "Final states",
+   "hint": "Comma separated. If empty, every state with no way out counts as final."
+  }
+ ],
+ "example_link": "?title=Life+of+an+order&moves=Placed+-%3E+Paid%3A+pay%0APlaced+-%3E+Cancelled%3A+cancel%0APaid+-%3E+Shipped%3A+ship%0APaid+-%3E+Refunded%3A+refund%0AShipped+-%3E+Delivered%3A+deliver%0AShipped+-%3E+Lost%3A+lose&start=Placed&end=Delivered%2C+Cancelled%2C+Refunded%2C+Lost",
+ "cli_example": "moves='A -> B: go\\nB -> C: go'",
+ "examples": [
+  {
+   "input": {
+    "moves": "Draft -> Review: submit\nReview -> Published: approve\nReview -> Draft: reject"
+   },
+   "ids": [
+    "Draft",
+    "Review",
+    "Published"
+   ],
+   "summary": "3 states, 3 moves; every state is reachable and every non-final state has a way out"
+  },
+  {
+   "input": {
+    "moves": "A -> B: go\nB -> C: go\nB -> D: go\nE -> A: back",
+    "start": "A",
+    "end": "C"
+   },
+   "ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "details": [
+    "start",
+    "in between",
+    "final",
+    "dead end",
+    "unreachable"
+   ],
+   "summary": "5 states, 4 moves; 3 to look at: E is unreachable; D has no way out and is not final; B on \"go\" goes to C or D"
+  },
+  {
+   "input": {
+    "moves": "A -> B: x\nA -> C: x"
+   },
+   "ids": [
+    "A",
+    "B",
+    "C"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "moves": "nothing here"
+   },
+   "ok": false,
+   "ids": []
+  }
+ ],
+ "embeds": {
+  "diagram": "spec"
+ }
+}

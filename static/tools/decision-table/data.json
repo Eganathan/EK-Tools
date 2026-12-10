@@ -1,0 +1,79 @@
+{
+ "tool": "decision-table",
+ "title": "Decision table",
+ "primary": "rows",
+ "inputs": [
+  {
+   "name": "rows",
+   "type": "textarea",
+   "label": "Rules: first line names the conditions and the outcome",
+   "hint": "Then one rule per line with Y, N or - (either) for each condition. For example: Paid | In stock | Outcome, then Y | Y | Ship.",
+   "rows": 7,
+   "insert": [
+    {
+     "label": "Next cell |",
+     "text": " | ",
+     "at": "caret"
+    }
+   ],
+   "check": [
+    {
+     "kind": "cells",
+     "sep": "|",
+     "min": 3,
+     "use": "needs at least two conditions and an outcome: Paid | In stock | Outcome"
+    }
+   ]
+  }
+ ],
+ "example_link": "?title=Can+we+ship+it%3F&rows=Paid+%7C+In+stock+%7C+Address+known+%7C+Outcome%0AY+%7C+Y+%7C+Y+%7C+Ship%0AY+%7C+Y+%7C+N+%7C+Ask+for+the+address%0AY+%7C+N+%7C+-+%7C+Back-order%0AN+%7C+-+%7C+-+%7C+Hold",
+ "cli_example": "rows='Paid | Stock | Out\\nY | Y | Ship\\nN | - | Hold'",
+ "examples": [
+  {
+   "input": {
+    "rows": "Paid | In stock | Outcome\nY | Y | Ship\nY | N | Back-order\nN | - | Hold"
+   },
+   "ids": [
+    "YY",
+    "YN",
+    "N-"
+   ],
+   "summary": "3 rules over 2 conditions: every one of the 4 combinations has exactly one outcome"
+  },
+  {
+   "input": {
+    "rows": "Paid | In stock | Outcome\nY | Y | Ship\nY | N | Back-order"
+   },
+   "ids": [
+    "YY",
+    "YN",
+    "NY (missing)",
+    "NN (missing)"
+   ],
+   "details": [
+    "Ship",
+    "Back-order",
+    "no rule",
+    "no rule"
+   ]
+  },
+  {
+   "input": {
+    "rows": "A | B | Outcome\nY | - | Go\n- | Y | Stop\nN | N | Wait"
+   },
+   "ids": [
+    "Y-",
+    "-Y",
+    "NN"
+   ],
+   "notes": 0
+  },
+  {
+   "input": {
+    "rows": "only one line"
+   },
+   "ok": false,
+   "ids": []
+  }
+ ]
+}

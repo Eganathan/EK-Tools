@@ -120,6 +120,9 @@ A complete example:
 - What changed between an old and a new text (a config, code, a response): `diff`. For long texts, give only the changed part and a few lines around it
 - Which parts talk to which, and whether it is proven: `reach-matrix`
 - What can fail and how it is handled: `failure-table`
+- The states of something and the moves between them, checked for dead ends: `state-machine`
+- Yes/no conditions and the outcome for every combination, checked for gaps and conflicts: `decision-table`
+- How long it will take, with a best, likely and worst case: `estimate`
 - Dated milestones: `timeline`
 - Numbers changing over months, versions or sprints: `line-chart`
 - Things inside other things (folders, a work breakdown, who reports to whom): `tree`

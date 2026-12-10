@@ -27,7 +27,10 @@
   "line-chart": "data",
   "tree": "lines",
   "prettyjson": "json",
-  "email-headers": "headers"
+  "email-headers": "headers",
+  "state-machine": "moves",
+  "decision-table": "rows",
+  "estimate": "rows"
  },
  "inputs": [
   {
