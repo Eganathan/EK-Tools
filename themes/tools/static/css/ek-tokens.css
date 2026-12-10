@@ -23,7 +23,22 @@
   --ek-shell: 1184px;
   --ek-fs-hero: clamp(2.5rem, 4.3vw, 3.45rem);
   --ek-fs-footer: 13px;
-  --ek-radius-card: 12px;
+  /* Corners: four sizes and a pill, nothing else (circles for dots use 50%). Something inside a card uses the next size down. */
+  --ek-radius-xs: 6px;
+  --ek-radius-s: 10px;
+  --ek-radius-m: 12px;
+  --ek-radius-l: 16px;
+  --ek-radius-pill: 999px;
+  --ek-radius-card: var(--ek-radius-m);
+  /* Space: one scale for gaps, padding and margins. */
+  --ek-space-1: 4px;
+  --ek-space-2: 8px;
+  --ek-space-3: 12px;
+  --ek-space-4: 16px;
+  --ek-space-5: 24px;
+  --ek-space-6: 32px;
+  --ek-space-7: 48px;
+  --ek-space-8: 72px;
   --ek-lh-body: 1.7;
   --ek-lh-prose: 1.9;
   --ek-bg: #f5f7fa;
