@@ -107,5 +107,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "Several lines",
+   "note": "A header row names the lines.",
+   "link": "title=Visits%20by%20month&data=Month%20%7C%20Blog%20%7C%20Tools%0AJul%20%7C%20120%20%7C%2040%0AAug%20%7C%20150%20%7C%2065%0ASep%20%7C%20140%20%7C%2090%0AOct%20%7C%20190%20%7C%20160"
+  },
+  {
+   "label": "One line",
+   "note": "Name=value pairs on one line.",
+   "link": "title=Builds%20per%20week&data=W1%3D12%2C%20W2%3D18%2C%20W3%3D15%2C%20W4%3D22&unit=builds"
+  },
+  {
+   "label": "Axis fitted to the values",
+   "note": "A small change in big numbers, made visible.",
+   "link": "title=Uptime&data=Mon%3D99.1%2C%20Tue%3D99.4%2C%20Wed%3D98.7%2C%20Thu%3D99.6&unit=%25&from=data"
+  }
  ]
 }

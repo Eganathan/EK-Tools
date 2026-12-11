@@ -205,5 +205,27 @@
    ],
    "notes": 1
   }
+ ],
+ "samples": [
+  {
+   "label": "One column (the default)",
+   "note": "Removed lines in red, added lines in green.",
+   "link": "title=What%20changed%20in%20the%20config%3F&before=port%3A%208080%0Atimeout%3A%2030%0Aretries%3A%203%0Alog%3A%20info%0Acache%3A%20on&after=port%3A%208443%0Atimeout%3A%2030%0Aretries%3A%205%0Alog%3A%20info%0Acache%3A%20on%0Atls%3A%20true"
+  },
+  {
+   "label": "Side by side",
+   "note": "Old on the left, new on the right.",
+   "link": "title=What%20changed%20in%20the%20config%3F&before=port%3A%208080%0Atimeout%3A%2030%0Aretries%3A%203%0Alog%3A%20info%0Acache%3A%20on&after=port%3A%208443%0Atimeout%3A%2030%0Aretries%3A%205%0Alog%3A%20info%0Acache%3A%20on%0Atls%3A%20true&layout=split"
+  },
+  {
+   "label": "Both texts in one box",
+   "note": "Paste the old text, a line with only ===, then the new text.",
+   "link": "title=One%20box&both=port%3A%208080%0Atimeout%3A%2030%0Aretries%3A%203%0Alog%3A%20info%0Acache%3A%20on%0A%3D%3D%3D%0Aport%3A%208443%0Atimeout%3A%2030%0Aretries%3A%205%0Alog%3A%20info%0Acache%3A%20on%0Atls%3A%20true"
+  },
+  {
+   "label": "Only the changes",
+   "note": "Lines around a change set to 0.",
+   "link": "title=Only%20the%20changes&before=port%3A%208080%0Atimeout%3A%2030%0Aretries%3A%203%0Alog%3A%20info%0Acache%3A%20on&after=port%3A%208443%0Atimeout%3A%2030%0Aretries%3A%205%0Alog%3A%20info%0Acache%3A%20on%0Atls%3A%20true&context=0"
+  }
  ]
 }

@@ -162,5 +162,22 @@
    ],
    "notes": 2
   }
+ ],
+ "samples": [
+  {
+   "label": "Largest first (the default)",
+   "note": "The tallest bar goes on top.",
+   "link": "title=Todos%20per%20project&data=Core%3D12%0ADocs%3D5%0ASite%3D8%0ATools%3D15&unit=todos"
+  },
+  {
+   "label": "Sorted by name",
+   "note": "A to Z, whatever the size.",
+   "link": "title=Todos%20per%20project&data=Core%3D12%0ADocs%3D5%0ASite%3D8%0ATools%3D15&unit=todos&sort=name"
+  },
+  {
+   "label": "In the order you wrote them",
+   "note": "Keep your own order, for a ranking you made.",
+   "link": "title=Steps%20by%20time&data=Plan%3D3%0ABuild%3D12%0ATest%3D5%0AShip%3D1&unit=days&sort=none"
+  }
  ]
 }

@@ -709,5 +709,27 @@
    }
   }
  ],
- "primary": "steps"
+ "primary": "steps",
+ "samples": [
+  {
+   "label": "High-level design, at step 3",
+   "note": "A ready journey with steps 1 and 2 done.",
+   "link": "preset=hld&at=3&done=1%2C2"
+  },
+  {
+   "label": "Problem solving",
+   "note": "A different ready journey, starting at the first step.",
+   "link": "preset=problem-solving"
+  },
+  {
+   "label": "Technical writing, three steps done",
+   "note": "See what is left.",
+   "link": "preset=technical-writing&done=1%2C2%2C3"
+  },
+  {
+   "label": "Your own steps",
+   "note": "Title | Do | Output | Guard on each line.",
+   "link": "title=Ship%20a%20fix&steps=Reproduce%20%7C%20Make%20it%20fail%20on%20purpose%20%7C%20A%20failing%20test%20%7C%20No%20test%3A%20ask%0AFix%20%7C%20Change%20the%20smallest%20thing%20%7C%20A%20passing%20test%20%7C%20Other%20tests%20still%20pass%0AShip%20%7C%20Merge%20and%20watch%20%7C%20A%20note%20of%20the%20result%20%7C%20Nothing%20broken%20in%20the%20first%20hour&at=1"
+  }
+ ]
 }

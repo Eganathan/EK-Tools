@@ -695,3 +695,7 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .ek-cell-l { font-size:11px;font-weight:600;color:var(--ek-muted);letter-spacing:.02em; }
 /* On a phone the tool matters more than the menus: the sub-menu steps aside on an edit-first page. */
 @media (max-width:640px) { body:has(.sim.is-edit) .ek-subnav { display:none; } }
+
+/* A result that is wider than its box scrolls inside it, and a shadow at the edge shows that there is more. */
+.tb-wrap { background:linear-gradient(to right,var(--ek-surface) 30%,transparent) 0 0,linear-gradient(to left,var(--ek-surface) 30%,transparent) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.45),transparent) 0 0,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.45),transparent) 100% 0;background-repeat:no-repeat;background-size:36px 100%,36px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll; }
+.tb-wrap:focus-visible { outline:2px solid var(--ek-accent);outline-offset:2px; }

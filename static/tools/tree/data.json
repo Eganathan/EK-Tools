@@ -103,5 +103,17 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "Folder list (the default)",
+   "note": "Indent what is inside the line above; text after # is a note.",
+   "link": "title=Project%20layout&lines=src%0A%20%20components%20%23%20shared%0A%20%20%20%20Button.kt%0A%20%20%20%20Card.kt%0A%20%20screens%0A%20%20%20%20Home.kt%0Atests"
+  },
+  {
+   "label": "Boxes joined by lines",
+   "note": "Who reports to whom, or any breakdown.",
+   "link": "title=Who%20reports%20to%20whom&lines=Founder%0A%20%20Engineering%0A%20%20%20%20Backend%20lead%0A%20%20%20%20Mobile%20lead%0A%20%20Design%0A%20%20%20%20Brand%20designer&style=boxes"
+  }
  ]
 }

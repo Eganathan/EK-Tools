@@ -292,5 +292,42 @@
    "ok": false
   }
  ],
- "primary": "a"
+ "primary": "a",
+ "samples": [
+  {
+   "label": "What is A% of B?",
+   "note": "20% of 150: a discount.",
+   "link": "title=Discount&a=20&b=150"
+  },
+  {
+   "label": "A is what % of B?",
+   "note": "30 out of 120.",
+   "link": "a=30&b=120&mode=whatpercent"
+  },
+  {
+   "label": "A is B% of what number?",
+   "note": "15 is 25% of what?",
+   "link": "a=15&b=25&mode=ofwhat"
+  },
+  {
+   "label": "Percentage change from A to B",
+   "note": "From 80 to 100.",
+   "link": "a=80&b=100&mode=change"
+  },
+  {
+   "label": "A increased by B%",
+   "note": "200 plus 15%.",
+   "link": "a=200&b=15&mode=increase"
+  },
+  {
+   "label": "A decreased by B%",
+   "note": "200 minus 15%.",
+   "link": "a=200&b=15&mode=decrease"
+  },
+  {
+   "label": "Percentage difference between A and B",
+   "note": "How far apart 80 and 100 are, without a direction.",
+   "link": "a=80&b=100&mode=difference"
+  }
+ ]
 }

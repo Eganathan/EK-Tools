@@ -135,5 +135,27 @@
    ],
    "summary": "3 nodes, 2 edges"
   }
+ ],
+ "samples": [
+  {
+   "label": "Left to right, sketch look (the default)",
+   "note": "Boxes in groups, with labelled arrows.",
+   "link": "title=Request%20path&spec=group%20Edge%3A%20Browser%2C%20CDN%0Agroup%20Core%3A%20API%2C%20Auth%2C%20DB%2C%20Queue%0ABrowser%20-%3E%20CDN%3A%20HTTPS%0ACDN%20-%3E%20API%3A%20miss%0AAPI%20-%3E%20Auth%3A%20verify%20token%0AAPI%20-%3E%20DB%3A%20read%2Fwrite%0AAPI%20--%3E%20Queue%3A%20async%20job"
+  },
+  {
+   "label": "Top down",
+   "note": "The same diagram, running down the page.",
+   "link": "title=Request%20path&spec=group%20Edge%3A%20Browser%2C%20CDN%0Agroup%20Core%3A%20API%2C%20Auth%2C%20DB%2C%20Queue%0ABrowser%20-%3E%20CDN%3A%20HTTPS%0ACDN%20-%3E%20API%3A%20miss%0AAPI%20-%3E%20Auth%3A%20verify%20token%0AAPI%20-%3E%20DB%3A%20read%2Fwrite%0AAPI%20--%3E%20Queue%3A%20async%20job&direction=td"
+  },
+  {
+   "label": "Clean look",
+   "note": "Plain boxes instead of the hand-drawn look.",
+   "link": "title=Request%20path&spec=group%20Edge%3A%20Browser%2C%20CDN%0Agroup%20Core%3A%20API%2C%20Auth%2C%20DB%2C%20Queue%0ABrowser%20-%3E%20CDN%3A%20HTTPS%0ACDN%20-%3E%20API%3A%20miss%0AAPI%20-%3E%20Auth%3A%20verify%20token%0AAPI%20-%3E%20DB%3A%20read%2Fwrite%0AAPI%20--%3E%20Queue%3A%20async%20job&style=clean"
+  },
+  {
+   "label": "Both ways and dashed arrows",
+   "note": "Use <-> for both ways and --> for dashed.",
+   "link": "title=Sync&spec=Phone%20%3C-%3E%20Server%3A%20sync%0AServer%20--%3E%20Phone%3A%20push%20notice%0APhone%20-%3E%20Server%3A%20upload"
+  }
  ]
 }

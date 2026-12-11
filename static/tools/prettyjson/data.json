@@ -124,5 +124,27 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "Two levels open (the default)",
+   "note": "Check it is valid and see its shape.",
+   "link": "title=A%20tool%20entry&json=%7B%22name%22%3A%20%22Aliasly%22%2C%20%22version%22%3A%20%220.3.0%22%2C%20%22tags%22%3A%20%5B%22cli%22%2C%20%22go%22%5D%2C%20%22links%22%3A%20%7B%22site%22%3A%20%22https%3A%2F%2Fexample.com%22%7D%2C%20%22user%22%3A%20%7B%22addresses%22%3A%20%5B%7B%22city%22%3A%20%22Pune%22%2C%20%22zip%22%3A%20%22411001%22%7D%2C%20%7B%22city%22%3A%20%22Goa%22%2C%20%22zip%22%3A%20%22403001%22%7D%5D%7D%7D"
+  },
+  {
+   "label": "Top level only",
+   "note": "Everything closed except the first level.",
+   "link": "title=A%20tool%20entry&json=%7B%22name%22%3A%20%22Aliasly%22%2C%20%22version%22%3A%20%220.3.0%22%2C%20%22tags%22%3A%20%5B%22cli%22%2C%20%22go%22%5D%2C%20%22links%22%3A%20%7B%22site%22%3A%20%22https%3A%2F%2Fexample.com%22%7D%2C%20%22user%22%3A%20%7B%22addresses%22%3A%20%5B%7B%22city%22%3A%20%22Pune%22%2C%20%22zip%22%3A%20%22411001%22%7D%2C%20%7B%22city%22%3A%20%22Goa%22%2C%20%22zip%22%3A%20%22403001%22%7D%5D%7D%7D&open=1"
+  },
+  {
+   "label": "Everything open",
+   "note": "Every level expanded.",
+   "link": "title=A%20tool%20entry&json=%7B%22name%22%3A%20%22Aliasly%22%2C%20%22version%22%3A%20%220.3.0%22%2C%20%22tags%22%3A%20%5B%22cli%22%2C%20%22go%22%5D%2C%20%22links%22%3A%20%7B%22site%22%3A%20%22https%3A%2F%2Fexample.com%22%7D%2C%20%22user%22%3A%20%7B%22addresses%22%3A%20%5B%7B%22city%22%3A%20%22Pune%22%2C%20%22zip%22%3A%20%22411001%22%7D%2C%20%7B%22city%22%3A%20%22Goa%22%2C%20%22zip%22%3A%20%22403001%22%7D%5D%7D%7D&open=all"
+  },
+  {
+   "label": "Show one part",
+   "note": "Give a path such as user.addresses[0].city.",
+   "link": "title=One%20city&json=%7B%22name%22%3A%20%22Aliasly%22%2C%20%22version%22%3A%20%220.3.0%22%2C%20%22tags%22%3A%20%5B%22cli%22%2C%20%22go%22%5D%2C%20%22links%22%3A%20%7B%22site%22%3A%20%22https%3A%2F%2Fexample.com%22%7D%2C%20%22user%22%3A%20%7B%22addresses%22%3A%20%5B%7B%22city%22%3A%20%22Pune%22%2C%20%22zip%22%3A%20%22411001%22%7D%2C%20%7B%22city%22%3A%20%22Goa%22%2C%20%22zip%22%3A%20%22403001%22%7D%5D%7D%7D&path=user.addresses%5B0%5D.city"
+  }
  ]
 }

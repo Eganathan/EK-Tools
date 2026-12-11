@@ -253,12 +253,12 @@ function drawMore(view) {
     const head = view.columns.map((c, i) => `<th scope="col"${c.numeric ? ' class="is-num"' : ''}>${view.sortable ? `<button type="button" class="tb-sort" data-sort="${esc(c.name)}">${esc(c.name)}${view.sort?.col === i ? (view.sort.desc ? ' ▼' : ' ▲') : ''}</button>` : esc(c.name)}</th>`).join('') + (view.flagText ? '<th scope="col"><span class="sr-only">Check</span></th>' : '');
     const body = view.rows.map((r, k) => `<tr${view.flags?.[k] ? ' class="is-flag"' : ''}>${r.map((v, i) => `<td${view.columns[i]?.numeric ? ' class="is-num"' : ''}>${esc(v) || (view.flags?.[k] && i === r.length - 1 ? '<em>none</em>' : '')}</td>`).join('')}${view.flagText ? `<td>${view.flags?.[k] ? `<span class="tb-flag">${esc(view.flagText)}</span>` : ''}</td>` : ''}</tr>`).join('');
     const totals = Object.keys(view.totals ?? {}).length ? `<tfoot><tr>${view.columns.map((c, i) => `<td${c.numeric ? ' class="is-num"' : ''}>${i === 0 && !(c.name in view.totals) ? 'Total' : c.name in view.totals ? esc(view.totals[c.name]) : ''}</td>`).join('')}</tr></tfoot>` : '';
-    return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${totals}</table>${view.count !== view.of ? `<p class="tool-hintline">Showing ${view.count} of ${view.of} rows</p>` : ''}</div>`;
+    return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${totals}</table>${view.count !== view.of ? `<p class="tool-hintline">Showing ${view.count} of ${view.of} rows</p>` : ''}</div>`;
   }
   if (view.type === 'matrix') {
     const head = view.criteria.map(c => `<th scope="col" class="is-num">${esc(c.name)}<small>weight ${c.weight}${c.invert ? ' · lower is better' : ''}</small></th>`).join('');
     const rows = view.options.map(o => `<tr class="${o.rank === 1 ? 'is-top' : ''}"><th scope="row"><span class="dm-rank">${o.rank}</span>${esc(o.name)}</th>${o.scores.map((sc, i) => `<td class="is-num">${esc(sc)}<small>${esc(o.points[i])}</small></td>`).join('')}<td class="dm-total"><strong>${o.percent}%</strong><span class="bar-track"><span class="bar-fill" style="width:${o.percent}%"></span></span></td></tr>`).join('');
-    return `<div class="tool-view tb-wrap"><table class="tb dm"><thead><tr><th scope="col">Option</th>${head}<th scope="col">Score</th></tr></thead><tbody>${rows}</tbody></table><p class="tool-hintline">Each cell shows the score and, small, its points (weight × score; for lower-is-better criteria the score is turned around first). Score = total points ÷ ${esc(view.scale * view.weightSum)} (the best possible).</p></div>`;
+    return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb dm"><thead><tr><th scope="col">Option</th>${head}<th scope="col">Score</th></tr></thead><tbody>${rows}</tbody></table><p class="tool-hintline">Each cell shows the score and, small, its points (weight × score; for lower-is-better criteria the score is turned around first). Score = total points ÷ ${esc(view.scale * view.weightSum)} (the best possible).</p></div>`;
   }
   if (view.type === 'timeline') {
     const items = view.events.map(e => `<li class="tl-${e.state}">${e.gapDays ? `<span class="tl-gap">+${e.gapDays} day${e.gapDays === 1 ? '' : 's'}</span>` : ''}<span class="tl-date">${esc(e.label)}</span><span class="tl-dot" aria-hidden="true">${e.done ? '✓' : ''}</span><span class="tl-body"><strong>${esc(e.title)}</strong>${e.note ? `<em>${esc(e.note)}</em>` : ''}${e.state === 'overdue' ? '<span class="tl-tag">overdue</span>' : e.state === 'today' ? '<span class="tl-tag is-now">today</span>' : ''}</span></li>`).join('');
@@ -269,11 +269,11 @@ function drawMore(view) {
     const mark = { yes: '✓', no: '✕', unproven: '?' };
     const head = view.parts.map(p => `<th scope="col">${esc(p)}</th>`).join('');
     const rows = view.parts.map(a => `<tr><th scope="row">${esc(a)}</th>${view.parts.map(b => { if (a === b) return '<td class="rm-self"></td>'; const c = find(a, b); return c ? `<td class="rm-${c.state}" title="${esc(`${a} → ${b}: ${c.state}${c.how ? ` (${c.how})` : ''}`)}"><span aria-label="${c.state}">${mark[c.state]}</span>${c.how ? `<small>${esc(c.how)}</small>` : ''}</td>` : '<td class="rm-none"></td>'; }).join('')}</tr>`).join('');
-    return `<div class="tool-view tb-wrap"><table class="tb rm"><thead><tr><th scope="col"><span class="rm-corner">caller ↓ · callee →</span></th>${head}</tr></thead><tbody>${rows}</tbody></table><ul class="tool-key" aria-label="Legend"><li class="rm-yes">✓ proven</li><li class="rm-no">✕ impossible</li><li class="rm-unproven">? unproven</li><li class="rm-none-key">– not written down</li></ul></div>`;
+    return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb rm"><thead><tr><th scope="col"><span class="rm-corner">caller ↓ · callee →</span></th>${head}</tr></thead><tbody>${rows}</tbody></table><ul class="tool-key" aria-label="Legend"><li class="rm-yes">✓ proven</li><li class="rm-no">✕ impossible</li><li class="rm-unproven">? unproven</li><li class="rm-none-key">– not written down</li></ul></div>`;
   }
   if (view.type === 'facts') {
     const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
-    return `<div class="tool-view tb-wrap"><table class="tb"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Value</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Value</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   if (view.type === 'stats') {
     const cards = view.items.map(i => `<li class="st-card is-${i.status}"><span class="st-label">${esc(i.label)}</span><strong class="st-val">${esc(i.value)}</strong>${i.note ? `<span class="st-note">${esc(i.note)}</span>` : ''}</li>`).join('');
@@ -282,7 +282,7 @@ function drawMore(view) {
   if (view.type === 'compare') {
     const head = view.options.map((opt, idx) => `<th scope="col" class="${idx === view.highlight ? 'cm-best' : ''}">${esc(opt)}${idx === view.highlight ? ' <span class="cm-badge">preferred</span>' : ''}</th>`).join('');
     const body = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, idx) => `<td class="${idx === view.highlight ? 'cm-best' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('');
-    return `<div class="tool-view tb-wrap"><table class="tb cm"><thead><tr><th scope="col">${esc(view.aspectLabel)}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+    return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb cm"><thead><tr><th scope="col">${esc(view.aspectLabel)}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
   if (view.type === 'quadrant') {
     // A square plot, x to the right and y upward. Dots carry a number; the list under the plot has the names, so dots that sit close do not hide each other.
@@ -325,7 +325,7 @@ function drawMore(view) {
   }
   if (view.type === 'lookup') {
     const rows = view.rows.map(r => `<tr class="${r.hit ? 'lk-hit' : ''}"><th scope="row">${esc(r.maxLabel)}${r.hit ? ' <span class="lk-badge">match</span>' : ''}</th><td><strong>${esc(r.answer)}</strong></td><td class="tb-formula">${esc(r.note || '')}</td></tr>`).join('');
-    return `<div class="tool-view tb-wrap"><table class="tb lk"><thead><tr><th scope="col">Up to</th><th scope="col">Answer</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb lk"><thead><tr><th scope="col">Up to</th><th scope="col">Answer</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   if (view.type === 'percent') {
     const rows = view.rows.map(r => `<tr${r.main ? ' class="is-main"' : ''}><th scope="row">${esc(r.question)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
@@ -606,7 +606,8 @@ async function start(form) {
   const example = data.example_link ? `<button type="button" class="ek-btn ek-btn-sm" data-example>Reset to example</button>` : '';
   const btn = (attr, text, title) => `<button type="button" class="ek-btn ek-btn-sm" ${attr} title="${esc(title)}">${text}</button>`;
   const item = (attr, text) => `<button type="button" class="ek-menu-item" ${attr}>${text}</button>`;
-  const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" aria-label="${esc(label)}">${items}</div></details>`;
+  const MENU_TITLES = { Download: 'Save the result as a picture, a web page or a file', More: 'Links to this result, the text version and the data' };
+  const menu = (label, items, keep) => `<details class="ek-menu"${keep ? ' data-keep' : ''}><summary class="ek-btn ek-btn-sm" title="${esc(MENU_TITLES[label] ?? label)}"><span>${label}</span><span class="ek-caret" aria-hidden="true"></span></summary><div class="ek-menu-list" aria-label="${esc(label)}">${items}</div></details>`;
   // The tool is two things: the stage (the result, large) and the controls (small).
   const wide = !!form.closest('.sim.is-wide');
   // Four outlined controls. Download: every file you can save. Embed: copies an iframe for another page (one action, no menu). Preview: only the result, large. More: the two links and the rarely used things.
@@ -614,7 +615,7 @@ async function start(form) {
   const moreItems = item('data-copy-present', 'View-only link') + item('data-copy-edit', 'Editable link') + item('data-copy-md', 'Text as Markdown') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives') + item('data-credit', 'Credit line: on');
   const editFirst = !!form.closest('.sim.is-edit');
   form.innerHTML = `<details class="sim-controls"${editFirst ? ' open' : ''}><summary>${editFirst ? 'Your input' : 'Edit this view'}</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-undo disabled title="Put back what was there a moment ago">Undo</button><button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
-    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Download', downloadItems, true)}${btn('data-dl="embed"', 'Embed', 'Copy an iframe that shows this result on another page')}${btn('data-present aria-pressed="false"', 'Preview', 'Show only the result, large')}${menu('More', moreItems)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div><p class="sim-fullpage"><a data-fullpage href="#">Open the full page, with the article</a></p>`;
+    + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Download', downloadItems, true)}${btn('data-dl="embed"', 'Embed', 'Copy an iframe that shows this result on another page')}${btn('data-present aria-pressed="false"', 'Result only', 'Show only the result, large, with nothing else on the page')}${menu('More', moreItems)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div><p class="sim-fullpage"><a data-fullpage href="#">Open the full page, with the article</a></p>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   setMode(mode);
   let last = null, lastAt = null;
