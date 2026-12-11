@@ -23,7 +23,8 @@
      "min": 3,
      "use": "needs at least two conditions and an outcome: Paid | In stock | Outcome"
     }
-   ]
+   ],
+   "editor": "decision-table"
   }
  ],
  "example_link": "?title=Can+we+ship+it%3F&rows=Paid+%7C+In+stock+%7C+Address+known+%7C+Outcome%0AY+%7C+Y+%7C+Y+%7C+Ship%0AY+%7C+Y+%7C+N+%7C+Ask+for+the+address%0AY+%7C+N+%7C+-+%7C+Back-order%0AN+%7C+-+%7C+-+%7C+Hold",

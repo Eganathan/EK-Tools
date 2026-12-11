@@ -18,7 +18,7 @@
 {{ else }}
 {{ with .Params.tool }}
 {{- /* A tool page: the article on the left, always open; the tool on the right and in view while you read. */ -}}
-<section class="sim{{ if $.Params.wide }} is-wide{{ end }}">
+<section class="sim{{ if and $.Params.wide (not $.Params.edit_first) }} is-wide{{ end }}{{ if $.Params.edit_first }} is-edit{{ end }}">
     <header class="sim-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ $.Title }}</h1>{{ with $.Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
   <div class="sim-article">
     <div class="prose">{{ $.Content }}</div>

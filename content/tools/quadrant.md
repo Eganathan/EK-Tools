@@ -2,6 +2,7 @@
 title: "Quadrant: a 2x2 grid"
 description: "Place items on a 2x2 grid by two scores, such as effort against impact, with a name for each of the four areas."
 tool: quadrant
+edit_first: true
 category: Design and decisions
 tags: [tool, design]
 wide: true

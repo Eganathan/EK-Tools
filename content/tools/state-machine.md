@@ -2,6 +2,7 @@
 title: "State machine"
 description: "The states of a thing and the moves between them, drawn, with unreachable states, dead ends and conflicting moves flagged."
 tool: state-machine
+edit_first: true
 category: Design and decisions
 tags: [tool, design]
 wide: true

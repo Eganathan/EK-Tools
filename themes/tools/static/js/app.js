@@ -612,7 +612,8 @@ async function start(form) {
   // Four outlined controls. Download: every file you can save. Embed: copies an iframe for another page (one action, no menu). Preview: only the result, large. More: the two links and the rarely used things.
   const downloadItems = item('data-dl="png"', 'Image (PNG)') + item('data-dl="svg"', 'Image (SVG)') + (data.tool === 'diagram' ? item('data-dl="excalidraw"', 'Excalidraw (.excalidraw)') : '') + item('data-dl="html"', 'Web page (HTML)') + item('data-dl="md"', 'Markdown file') + item('data-dl="json"', 'Data (JSON)') + item('data-dl="print"', 'Print or save as PDF') + item('data-fit', 'Fit PDF on one page: off');
   const moreItems = item('data-copy-present', 'View-only link') + item('data-copy-edit', 'Editable link') + item('data-copy-md', 'Text as Markdown') + item('data-toggle-json aria-pressed="false"', 'Show the data a model receives') + item('data-credit', 'Credit line: on');
-  form.innerHTML = `<details class="sim-controls"><summary>Edit this view</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
+  const editFirst = !!form.closest('.sim.is-edit');
+  form.innerHTML = `<details class="sim-controls"${editFirst ? ' open' : ''}><summary>${editFirst ? 'Your input' : 'Edit this view'}</summary><div class="sim-fields">${data.inputs.map(field).join('')}${optional}<p class="sim-buttons ek-btns">${example}<button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-undo disabled title="Put back what was there a moment ago">Undo</button><button type="button" class="ek-btn ek-btn-quiet ek-btn-sm" data-clear>Clear</button></p></div></details>`
     + `<div class="sim-stage"><div class="sim-bar" role="toolbar" aria-label="Result actions">${menu('Download', downloadItems, true)}${btn('data-dl="embed"', 'Embed', 'Copy an iframe that shows this result on another page')}${btn('data-present aria-pressed="false"', 'Preview', 'Show only the result, large')}${menu('More', moreItems)}<span class="tool-copied" role="status"></span><button type="button" class="ek-btn ek-btn-sm" data-edit hidden>Edit</button></div><div class="tool-out" aria-live="polite"></div><pre class="sim-json" hidden></pre></div><p class="sim-fullpage"><a data-fullpage href="#">Open the full page, with the article</a></p>`;
   const out = form.querySelector('.tool-out'), pre = form.querySelector('.sim-json'), copied = form.querySelector('.tool-copied');
   setMode(mode);
@@ -681,32 +682,65 @@ async function start(form) {
       columns: [{ key: 'part', label: 'Part', hint: 'Chat webhook', half: true }, { key: 'fails', label: 'What fails', hint: 'times out', half: true }, { key: 'effect', label: 'Effect', hint: 'message is lost', half: true }, { key: 'handling', label: 'Handling', hint: 'retry, then log', half: true }],
       parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return { part: c[0] ?? '', fails: c[1] ?? '', effect: c[2] ?? '', handling: c.slice(3).join(' | ') }; },
       format: r => (r.part || r.fails) ? [r.part, r.fails, r.effect, r.handling].join(' | ').replace(/(\s\|\s)+$/, '') : ''
+    },
+    estimate: {
+      add: 'Add a task',
+      columns: [{ key: 'task', label: 'Task', hint: 'Login screen', grow: true }, { key: 'best', label: 'Best', hint: '2' }, { key: 'likely', label: 'Likely', hint: '3' }, { key: 'worst', label: 'Worst', hint: '6' }],
+      parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return { task: c[0] ?? '', best: c[1] ?? '', likely: c[2] ?? '', worst: c[3] ?? '' }; },
+      format: r => (r.task || r.best || r.likely || r.worst) ? [r.task, r.best, r.likely, r.worst].join(' | ') : ''
+    },
+    'state-machine': {
+      add: 'Add a move',
+      columns: [{ key: 'from', label: 'From state', hint: 'Draft' }, { key: 'event', label: 'Event', hint: 'submit' }, { key: 'to', label: 'To state', hint: 'Review' }],
+      parse(line) { const m = /^(.+?)\s*(?:->|→)\s*(.+?)\s*(?::|\|)\s*(.*)$/.exec(bullet(line)) || /^(.+?)\s*(?:->|→)\s*(.+)$/.exec(bullet(line)); return m ? { from: m[1].trim(), event: (m[3] ?? '').trim(), to: m[2].trim() } : { from: bullet(line), event: '', to: '' }; },
+      format: r => (r.from || r.to) ? `${r.from} -> ${r.to}${r.event ? `: ${r.event}` : ''}` : ''
+    },
+    // The first line names the conditions and the outcome; every other line is a rule with Yes, No or Either for each condition.
+    'decision-table': {
+      add: 'Add a rule', header: true,
+      extra: [{ attr: 'data-addcond', label: '+ Add a condition' }],
+      columns: [],
+      setup(text) {
+        const first = String(text).split('\n').map(l => l.trim()).find(Boolean) ?? '';
+        const n = Math.max(2, first.split('|').length - 1), YN = [['Y', 'Yes'], ['N', 'No'], ['-', 'Either']];
+        const names = first.split('|').map(x => x.trim());
+        this.columns = [...Array.from({ length: n }, (_, i) => ({ key: `c${i}`, label: names[i] || `Condition ${i + 1}`, showLabel: true, hint: ['Paid', 'In stock', 'Address known'][i] ?? `Condition ${i + 1}`, options: YN, half: true })), { key: 'out', label: 'Outcome', hint: 'Ship', grow: true }];
+      },
+      blank() { return Object.fromEntries(this.columns.map(c => [c.key, c.options ? '-' : ''])); },
+      parse(line, i) {
+        const c = bullet(line).split('|').map(x => x.trim()), row = {};
+        this.columns.forEach((col, k) => { const v = k === this.columns.length - 1 ? c.slice(k).join(' | ') : (c[k] ?? ''); row[col.key] = i === 0 || !col.options ? v : (/^(y|yes|true|1|✓)$/i.test(v) ? 'Y' : /^(n|no|false|0|✕)$/i.test(v) ? 'N' : /^(-|\*|any|either)$/i.test(v) ? '-' : v); });
+        return row;
+      },
+      format: r => { const cells = Object.keys(r).filter(k => /^c\d+$|^out$/.test(k)).sort((a, b) => (a === 'out') - (b === 'out') || a.slice(1) - b.slice(1)).map(k => r[k] ?? ''); return cells.some(v => v && v !== '-') || cells.length ? cells.join(' | ') : ''; }
     }
   };
   const rowEditors = data.inputs.filter(i => i.editor && ROW_FORMATS[i.editor]).map(i => ({ input: i, fmt: ROW_FORMATS[i.editor], el: () => form.elements[i.name], box: form.querySelector(`[data-rows="${i.name}"]`) }));
-  const rowHtml = (fmt, row, n) => `<div class="ek-row" data-n="${n}" data-raw="${esc(row.__raw ?? '')}">${fmt.columns.map(c => {
+  const rowHtml = (fmt, row, n) => `<div class="ek-row${fmt.header && n === 0 ? ' is-head' : ''}" data-n="${n}" data-head="${fmt.header && n === 0 ? '1' : ''}" data-raw="${esc(row.__raw ?? '')}">${(fmt.header && n === 0 ? fmt.columns.map(c => ({ ...c, options: null, hint: c.key === 'out' ? 'Outcome' : c.hint })) : fmt.columns).map(c => {
     const label = `${esc(c.label)}, row ${n + 1}`, v = row[c.key] ?? '';
     const control = c.options
       ? `<select class="ek-select" data-key="${c.key}" aria-label="${label}">${c.options.map(([val, text]) => `<option value="${esc(val)}"${v === val ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`
       : `<input class="ek-input" data-key="${c.key}" type="text" value="${esc(v)}" placeholder="${esc(c.hint ?? '')}" title="${esc(v)}" aria-label="${label}" autocomplete="off">`;
-    return `<span class="ek-cell${c.wide ? ' is-wide' : ''}${c.grow ? ' is-grow' : ''}${c.half ? ' is-half' : ''}">${control}</span>`;
-  }).join('')}<button type="button" class="ek-btn ek-btn-sm ek-btn-quiet ek-row-x" data-rowdel="${n}" aria-label="Remove row ${n + 1}">×</button></div>`;
-  const rowsFromDom = ed => [...ed.box.querySelectorAll('.ek-row')].map(r => ({ ...Object.fromEntries([...r.querySelectorAll('[data-key]')].map(c => [c.dataset.key, c.value])), __raw: r.dataset.raw }));
+    const vis = c.showLabel && !(fmt.header && n === 0) ? `<small class="ek-cell-l">${esc(c.label)}</small>` : '';
+    return `<span class="ek-cell${c.wide ? ' is-wide' : ''}${c.grow ? ' is-grow' : ''}${c.half ? ' is-half' : ''}">${vis}${control}</span>`;
+  }).join('')}${fmt.header && n === 0 ? '' : `<button type="button" class="ek-btn ek-btn-sm ek-btn-quiet ek-row-x" data-rowdel="${n}" aria-label="Remove row ${n + 1}">×</button>`}</div>`;
+  const rowsFromDom = ed => [...ed.box.querySelectorAll('.ek-row')].map(r => ({ ...Object.fromEntries([...r.querySelectorAll('[data-key]')].map(c => [c.dataset.key, c.value])), __raw: r.dataset.raw, __head: r.dataset.head }));
   // A row you have not changed keeps the line exactly as it was written, so opening Rows never rewrites your text.
-  const sameRow = (ed, row) => row.__raw && ed.fmt.columns.every(c => (ed.fmt.parse(row.__raw)[c.key] ?? '') === (row[c.key] ?? ''));
+  const sameRow = (ed, row) => row.__raw && ed.fmt.columns.every(c => (ed.fmt.parse(row.__raw, row.__head ? 0 : undefined)[c.key] ?? '') === (row[c.key] ?? ''));
   const lineOf = (ed, row) => sameRow(ed, row) ? row.__raw.trim() : ed.fmt.format(row);
   const rowsToText = (ed, rows) => rows.map(r => lineOf(ed, r)).filter(Boolean).join('\n');
   const drawRows = (ed, rows) => {
-    ed.box.innerHTML = `${rows.map((r, n) => rowHtml(ed.fmt, r, n)).join('')}<p class="ek-rows-add"><button type="button" class="ek-btn ek-btn-sm" data-rowadd>+ ${esc(ed.fmt.add)}</button></p>`;
+    ed.box.innerHTML = `${rows.map((r, n) => rowHtml(ed.fmt, r, n)).join('')}<p class="ek-rows-add"><button type="button" class="ek-btn ek-btn-sm" data-rowadd>+ ${esc(ed.fmt.add)}</button>${(ed.fmt.extra ?? []).map(x => ` <button type="button" class="ek-btn ek-btn-sm" ${x.attr}>${esc(x.label)}</button>`).join('')}</p>`;
   };
   // Show the rows for what the text says now. Skipped while you are typing in a row, so the cursor stays where it is.
   const syncRows = () => {
     for (const ed of rowEditors) {
       if (ed.box.hidden || ed.box.contains(document.activeElement)) continue;
       const text = String(ed.el().value ?? '');
+      ed.fmt.setup?.(text);
       if (ed.box.childElementCount && rowsToText(ed, rowsFromDom(ed)) === text.split('\n').map(l => l.trim()).filter(Boolean).join('\n')) continue;
-      const rows = text.split('\n').filter(l => l.trim()).map(l => ({ ...ed.fmt.parse(l), __raw: l }));
-      drawRows(ed, rows.length ? rows : [Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]);
+      const rows = text.split('\n').filter(l => l.trim()).map((l, i) => ({ ...ed.fmt.parse(l, i), __raw: l, __head: ed.fmt.header && i === 0 ? '1' : '' }));
+      drawRows(ed, rows.length ? rows : [ed.fmt.blank ? ed.fmt.blank() : Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]);
     }
   };
   const setRowMode = (ed, mode, remember) => {
@@ -724,13 +758,28 @@ async function start(form) {
     field.addEventListener('click', event => {
       const m = event.target.closest?.('[data-rowmode]'); if (m) { setRowMode(ed, m.dataset.rowmode, true); return; }
       if (!ed.box.contains(event.target)) return;
+      const cond = event.target.closest('[data-addcond]');
+      if (cond) {
+        // A new condition: a column in every rule (Either, so nothing changes yet) and a new name in the header.
+        const lines = String(ed.el().value ?? '').split('\n').map(l => l.trim()).filter(Boolean);
+        const next = lines.map((l, i) => { const c = l.split('|').map(x => x.trim()); const out = c.pop(); return [...c, i === 0 ? `Condition ${c.length + 1}` : '-', out].join(' | '); });
+        ed.el().value = next.join('\n'); ed.el().dispatchEvent(new Event('input', { bubbles: true })); syncRows();
+        ed.box.querySelector('.ek-row.is-head .ek-cell:nth-last-child(2) input, .ek-row.is-head [data-key]:nth-last-of-type(2)')?.focus();
+        return;
+      }
       const del = event.target.closest('[data-rowdel]'), add = event.target.closest('[data-rowadd]'); if (!del && !add) return;
-      const rows = rowsFromDom(ed); if (del) rows.splice(Number(del.dataset.rowdel), 1); else rows.push(Object.fromEntries(ed.fmt.columns.map(c => [c.key, ''])));
-      drawRows(ed, rows.length ? rows : [Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]); pushRows(ed);
+      const rows = rowsFromDom(ed); if (del) rows.splice(Number(del.dataset.rowdel), 1); else rows.push(ed.fmt.blank ? ed.fmt.blank() : Object.fromEntries(ed.fmt.columns.map(c => [c.key, ''])));
+      drawRows(ed, rows.length ? rows : [ed.fmt.blank ? ed.fmt.blank() : Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]); pushRows(ed);
       ed.el().dispatchEvent(new Event('input', { bubbles: true }));
       ed.box.querySelector(add ? '.ek-row:last-of-type [data-key]' : '[data-key]')?.focus();
     });
-    const edit = event => { if (event.target.matches?.('[data-key]')) { if (event.target.tagName === 'INPUT') event.target.title = event.target.value; pushRows(ed); } };
+    const edit = event => {
+      if (!event.target.matches?.('[data-key]')) return;
+      if (event.target.tagName === 'INPUT') event.target.title = event.target.value;
+      const head = event.target.closest('.ek-row.is-head');
+      if (head) { const at = [...head.querySelectorAll('[data-key]')].indexOf(event.target); ed.box.querySelectorAll('.ek-row:not(.is-head)').forEach(r => { const l = r.querySelectorAll('.ek-cell-l')[at]; if (l) l.textContent = event.target.value || `Condition ${at + 1}`; }); }
+      pushRows(ed);
+    };
     ed.box.addEventListener('input', edit); ed.box.addEventListener('change', edit);
     let saved = ''; try { saved = localStorage.getItem(`ek-tools:editor:${data.tool}`) ?? ''; } catch { /* storage blocked */ }
     setRowMode(ed, saved === 'text' ? 'text' : 'rows', false);
@@ -780,6 +829,7 @@ async function start(form) {
   });
   // What was looked up, for a tool that goes to the network. It is used only while the domain still matches.
   let looked = null;
+  const undo = { stack: [], now: null, at: 0, busy: false };
   const update = () => {
     checkLines(); syncRows();
     const input = read(), hasValues = names.some(name => query.get(name));
@@ -791,6 +841,9 @@ async function start(form) {
     { const card = out.querySelector('.jr-card'), at = last.view?.type === 'journey' ? last.view.at : null; if (card && lastAt !== null && at !== lastAt) card.classList.add('is-enter'); lastAt = at; }
     pre.textContent = JSON.stringify(last, null, 2);
     writeAddress(link(input, mode), input, mode, pushNext); pushNext = false;
+    { const snap = JSON.stringify(input), btn = form.querySelector('[data-undo]');
+      if (!undo.busy && undo.now !== null && snap !== undo.now) { if (Date.now() - undo.at > 700) undo.stack.push(undo.now); undo.at = Date.now(); }
+      undo.now = snap; if (btn) btn.disabled = !undo.stack.length; }
     form.querySelector('[data-edit]').hidden = mode !== 'present';
     form.querySelector('[data-present]').setAttribute('aria-pressed', String(mode === 'present'));
     form.querySelector('[data-fullpage]').href = link(input, '');
@@ -897,6 +950,13 @@ async function start(form) {
   form.querySelector('[data-toggle-json]').addEventListener('click', event => { pre.hidden = !pre.hidden; event.currentTarget.setAttribute('aria-pressed', String(!pre.hidden)); event.currentTarget.textContent = pre.hidden ? 'Show the data a model receives' : 'Hide the data a model receives'; });
   form.querySelector('[data-example]')?.addEventListener('click', () => { query.problem = ''; write(new URLSearchParams(data.example_link)); update(); });
   form.querySelector('[data-clear]').addEventListener('click', () => { query.problem = ''; write(new URLSearchParams()); update(); form.querySelector('input,textarea')?.focus(); });
+  // Undo: put back the values from before the last change. Changes typed within a moment of each other count as one.
+  form.querySelector('[data-undo]')?.addEventListener('click', () => {
+    const before = undo.stack.pop(); if (!before) return;
+    const values = new Map(Object.entries(JSON.parse(before)).map(([k, v]) => [k, Array.isArray(v) ? v.join(',') : v]));
+    undo.busy = true; query.problem = ''; write(values); update(); undo.busy = false; undo.at = 0;
+    const btn = form.querySelector('[data-undo]'); if (btn) btn.disabled = !undo.stack.length;
+  });
   // Guided journey: the buttons only change the "at" and "done" inputs, so the address always says where you are.
   const numberList = text => String(text ?? '').split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isInteger);
   const field2 = name => form.elements[name];

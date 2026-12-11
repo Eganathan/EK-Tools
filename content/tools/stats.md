@@ -2,6 +2,7 @@
 title: "Scorecard: headline numbers at a glance"
 description: "Turn a handful of key numbers and status pills into a scorecard strip, from a link."
 tool: stats
+edit_first: true
 category: Charts and data
 tags: [tool, status, report]
 ---

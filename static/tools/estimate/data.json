@@ -23,7 +23,8 @@
      "min": 4,
      "use": "needs four cells: Login screen | 2 | 3 | 6"
     }
-   ]
+   ],
+   "editor": "estimate"
   },
   {
    "name": "unit",

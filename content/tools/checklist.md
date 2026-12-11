@@ -2,6 +2,7 @@
 title: "Checklist: what is done and what is pending"
 description: "Show any list with items ticked as done or left pending, from a link. A model fills the link; you open it and see the result."
 tool: checklist
+edit_first: true
 category: Planning
 tags: [tool, planning, checklist]
 ---

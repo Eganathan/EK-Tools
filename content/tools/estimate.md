@@ -2,6 +2,7 @@
 title: "Estimate (three-point)"
 description: "A best, likely and worst case for each task, with the expected total, the spread and a number to plan for."
 tool: estimate
+edit_first: true
 category: Planning
 tags: [tool, planning]
 wide: true

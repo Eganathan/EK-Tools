@@ -16,7 +16,8 @@
      "min": 2,
      "use": "needs an arrow: Draft -> Review: submit"
     }
-   ]
+   ],
+   "editor": "state-machine"
   },
   {
    "name": "start",
