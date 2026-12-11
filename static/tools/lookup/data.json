@@ -8,7 +8,8 @@
    "type": "textarea",
    "label": "Ranges: Max | Answer | Note",
    "hint": "One per line, e.g. 100 | O(n^2) | brute force. Supports 50k, 10^5, and > for anything higher.",
-   "rows": 6
+   "rows": 6,
+   "editor": "lookup"
   },
   {
    "name": "value",

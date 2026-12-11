@@ -7,7 +7,8 @@
    "name": "data",
    "type": "textarea",
    "label": "Values: one name=number per line",
-   "hint": "For example: Core=12, Docs=5, Site=8. Commas, percent signs and k/m are fine."
+   "hint": "For example: Core=12, Docs=5, Site=8. Commas, percent signs and k/m are fine.",
+   "editor": "bar-chart"
   },
   {
    "name": "sort",

@@ -695,10 +695,94 @@ async function start(form) {
       parse(line) { const m = /^(.+?)\s*(?:->|→)\s*(.+?)\s*(?::|\|)\s*(.*)$/.exec(bullet(line)) || /^(.+?)\s*(?:->|→)\s*(.+)$/.exec(bullet(line)); return m ? { from: m[1].trim(), event: (m[3] ?? '').trim(), to: m[2].trim() } : { from: bullet(line), event: '', to: '' }; },
       format: r => (r.from || r.to) ? `${r.from} -> ${r.to}${r.event ? `: ${r.event}` : ''}` : ''
     },
+    'bar-chart': {
+      add: 'Add a bar',
+      columns: [{ key: 'name', label: 'Name', hint: 'Core', grow: true }, { key: 'value', label: 'Value', hint: '12' }],
+      split: t => (t.includes('\n') ? t.split('\n') : t.split(/\s*[,;]\s*(?=[^=,;]*=)/)),
+      parse(line) { const m = /^(.*?)\s*[=:]\s*(.+)$/.exec(bullet(line)); return m ? { name: m[1].trim(), value: m[2].trim() } : { name: bullet(line), value: '' }; },
+      format: r => (r.name || r.value) ? `${r.name}=${r.value}` : ''
+    },
+    flow: {
+      add: 'Add a step',
+      columns: [{ key: 'step', label: 'Step', hint: 'Build', wide: true }],
+      split: t => (t.includes('\n') ? t.split('\n') : t.split(/\s*(?:->|→|,|;)\s*/)),
+      parse(line) { return { step: bullet(line) }; },
+      format: r => r.step ?? ''
+    },
+    timeline: {
+      add: 'Add an event',
+      columns: [{ key: 'state', label: 'State', options: [['', 'Open'], ['x', 'Done']] }, { key: 'date', label: 'Date', hint: '2026-12-20' }, { key: 'title', label: 'Event', hint: 'Report tool', grow: true }, { key: 'note', label: 'Note (optional)', hint: 'for the automation', wide: true }],
+      parse(line) { let raw = bullet(line), state = ''; const m = /^\[\s*([^\]]*?)\s*\]\s*(.*)$/.exec(raw); if (m) { state = /^[xX✓✔]$/.test(m[1]) ? 'x' : ''; raw = m[2]; } const c = raw.split('|').map(x => x.trim()); return { state, date: c[0] ?? '', title: c[1] ?? '', note: c.slice(2).join(' | ') }; },
+      format: r => (r.date || r.title) ? `${r.state === 'x' ? '[x] ' : ''}${[r.date, r.title, ...(r.note ? [r.note] : [])].join(' | ')}` : ''
+    },
+    'reach-matrix': {
+      add: 'Add a link',
+      columns: [{ key: 'from', label: 'From', hint: 'Build server', half: true }, { key: 'to', label: 'To', hint: 'Chat', half: true }, { key: 'state', label: 'Proven?', options: [['unproven', 'Unproven'], ['yes', 'Yes'], ['no', 'No']] }, { key: 'how', label: 'How (optional)', hint: 'HTTPS call tested', grow: true }],
+      parse(line) { const m = /^(.+?)\s*(?:->|→)\s*(.+?)\s*(?:\|\s*(.*))?$/.exec(bullet(line)); if (!m) return { from: bullet(line), to: '', state: 'unproven', how: '' }; const c = (m[3] ?? '').split('|').map(x => x.trim()); return { from: m[1].trim(), to: m[2].trim(), state: ['yes', 'no', 'unproven'].includes((c[0] ?? '').toLowerCase()) ? c[0].toLowerCase() : 'unproven', how: c.slice(1).join(' | ') }; },
+      format: r => (r.from || r.to) ? `${r.from} -> ${r.to} | ${r.state || 'unproven'}${r.how ? ` | ${r.how}` : ''}` : ''
+    },
+    sequence: {
+      add: 'Add a message',
+      columns: [{ key: 'from', label: 'From', hint: 'Browser', half: true }, { key: 'kind', label: 'Kind', options: [['->', 'Call'], ['-->', 'Reply']] }, { key: 'to', label: 'To', hint: 'API', half: true }, { key: 'text', label: 'Message', hint: 'GET /profile', wide: true }],
+      parse(line) { const m = /^(.+?)\s*(-->|->)\s*(.+?)\s*(?::\s*(.*))?$/.exec(bullet(line)); return m ? { from: m[1].trim(), kind: m[2], to: m[3].trim(), text: (m[4] ?? '').trim() } : { from: bullet(line), kind: '->', to: '', text: '' }; },
+      format: r => (r.from || r.to) ? `${r.from} ${r.kind || '->'} ${r.to}${r.text ? `: ${r.text}` : ''}` : ''
+    },
+    lookup: {
+      add: 'Add a range',
+      columns: [{ key: 'max', label: 'Up to', hint: '10^5' }, { key: 'answer', label: 'Answer', hint: 'O(n log n)', grow: true }, { key: 'note', label: 'Note (optional)', hint: 'sorting, heap or sweep', wide: true }],
+      parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return { max: c[0] ?? '', answer: c[1] ?? '', note: c.slice(2).join(' | ') }; },
+      format: r => (r.max || r.answer) ? [r.max, r.answer, ...(r.note ? [r.note] : [])].join(' | ') : ''
+    },
+    journey: {
+      add: 'Add a step',
+      columns: [{ key: 'title', label: 'Step', hint: 'Frame', wide: true }, { key: 'do', label: 'What to do', hint: 'Write the goal in one sentence', wide: true }, { key: 'output', label: 'What it produces', hint: 'The sentence', half: true }, { key: 'guard', label: 'Check before moving on', hint: 'No trigger: ask', half: true }],
+      parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return { title: c[0] ?? '', do: c[1] ?? '', output: c[2] ?? '', guard: c.slice(3).join(' | ') }; },
+      format: r => r.title ? [r.title, r.do, r.output, r.guard].join(' | ').replace(/(\s\|\s)+$/, '') : ''
+    },
+    diagram: {
+      add: 'Add an arrow',
+      columns: [{ key: 'from', label: 'From', hint: 'Browser', half: true }, { key: 'arrow', label: 'Arrow', options: [['->', 'Arrow'], ['-->', 'Dashed'], ['<->', 'Both ways']] }, { key: 'to', label: 'To', hint: 'API', half: true }, { key: 'label', label: 'Label (optional)', hint: 'HTTPS', wide: true }],
+      parse(line) { const m = /^(.+?)\s*(<->|-->|->)\s*(.+?)\s*(?::\s*(.*))?$/.exec(bullet(line)); return m ? { from: m[1].trim(), arrow: m[2], to: m[3].trim(), label: (m[4] ?? '').trim() } : { from: bullet(line), arrow: '->', to: '', label: '' }; },
+      format: r => !(r.from || r.to) ? '' : (!r.to ? r.from : `${r.from} ${r.arrow || '->'} ${r.to}${r.label ? `: ${r.label}` : ''}`)
+    },
+    // Criteria, one per line: a name and a weight; a leading "-" means lower is better.
+    'decision-criteria': {
+      add: 'Add a criterion',
+      columns: [{ key: 'name', label: 'Criterion', hint: 'Setup speed', grow: true }, { key: 'weight', label: 'Weight', hint: '3' }, { key: 'dir', label: 'Better when', options: [['', 'Higher'], ['-', 'Lower']] }],
+      split: t => (t.includes('\n') ? t.split('\n') : t.split(/\s*[,;]\s*/)),
+      parse(line) { const m = /^(-?)\s*(.*?)\s+(\d+(?:\.\d+)?)$/.exec(bullet(line)); return m ? { name: m[2].trim(), weight: m[3], dir: m[1] } : { name: bullet(line).replace(/^-/, '').trim(), weight: '', dir: bullet(line).startsWith('-') ? '-' : '' }; },
+      format: r => r.name ? `${r.dir === '-' ? '-' : ''}${r.name}${r.weight ? ` ${r.weight}` : ''}` : ''
+    },
+    // Options: a name and one score for each criterion above. The columns follow the criteria.
+    'decision-options': {
+      add: 'Add an option',
+      columns: [],
+      setup(text, form) {
+        const names = (String(form.elements.criteria?.value ?? '').includes('\n') ? String(form.elements.criteria.value).split('\n') : String(form.elements.criteria?.value ?? '').split(/\s*[,;]\s*/)).map(x => x.trim().replace(/^-/, '').replace(/\s+\d+(?:\.\d+)?$/, '').trim()).filter(Boolean);
+        this.names = names.length ? names : ['Criterion 1'];
+        this.columns = [{ key: 'name', label: 'Option', hint: 'Telegram bot', grow: true }, ...this.names.map((n, i) => ({ key: `s${i}`, label: n, showLabel: true, hint: '0 to 10' }))];
+      },
+      blank() { return Object.fromEntries(this.columns.map(c => [c.key, ''])); },
+      parse(line) { const m = /^(.*?)\s*:\s*(.*)$/.exec(bullet(line)); const name = m ? m[1].trim() : bullet(line), scores = m ? m[2].split(',').map(x => x.trim()) : []; return { name, ...Object.fromEntries(this.columns.slice(1).map((c, i) => [c.key, scores[i] ?? ''])) }; },
+      format(r) { const keys = Object.keys(r).filter(k => /^s\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1)); return r.name ? `${r.name}: ${keys.map(k => r[k] ?? '').join(', ')}` : ''; }
+    },
+    // The first line names the aspect and the options; every other line is a row of text.
+    compare: {
+      add: 'Add a row', header: true,
+      extra: [{ label: '+ Add an option', focusFromEnd: 0, run: lines => lines.map((l, i) => [...l.split('|').map(x => x.trim()), i === 0 ? `Option ${l.split('|').length}` : ''].join(' | ')) }],
+      columns: [],
+      setup(text) {
+        const first = String(text).split('\n').map(l => l.trim()).find(Boolean) ?? '', names = first.split('|').map(x => x.trim()), n = Math.max(3, names.length);
+        this.columns = Array.from({ length: n }, (_, i) => ({ key: `c${i}`, label: names[i] || (i ? `Option ${i}` : 'Aspect'), hint: i ? 'text' : 'Setup', showLabel: true, half: true }));
+      },
+      blank() { return Object.fromEntries(this.columns.map(c => [c.key, ''])); },
+      parse(line) { const c = bullet(line).split('|').map(x => x.trim()); return Object.fromEntries(this.columns.map((col, k) => [col.key, c[k] ?? ''])); },
+      format: r => { const cells = Object.keys(r).filter(k => /^c\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1)).map(k => r[k] ?? ''); return cells.some(Boolean) ? cells.join(' | ') : ''; }
+    },
     // The first line names the conditions and the outcome; every other line is a rule with Yes, No or Either for each condition.
     'decision-table': {
       add: 'Add a rule', header: true,
-      extra: [{ attr: 'data-addcond', label: '+ Add a condition' }],
+      extra: [{ label: '+ Add a condition', focusFromEnd: 1, run: lines => lines.map((l, i) => { const c = l.split('|').map(x => x.trim()); const out = c.pop(); return [...c, i === 0 ? `Condition ${c.length + 1}` : '-', out].join(' | '); }) }],
       columns: [],
       setup(text) {
         const first = String(text).split('\n').map(l => l.trim()).find(Boolean) ?? '';
@@ -715,6 +799,7 @@ async function start(form) {
       format: r => { const cells = Object.keys(r).filter(k => /^c\d+$|^out$/.test(k)).sort((a, b) => (a === 'out') - (b === 'out') || a.slice(1) - b.slice(1)).map(k => r[k] ?? ''); return cells.some(v => v && v !== '-') || cells.length ? cells.join(' | ') : ''; }
     }
   };
+  ROW_FORMATS['pie-chart'] = ROW_FORMATS['bar-chart'];
   const rowEditors = data.inputs.filter(i => i.editor && ROW_FORMATS[i.editor]).map(i => ({ input: i, fmt: ROW_FORMATS[i.editor], el: () => form.elements[i.name], box: form.querySelector(`[data-rows="${i.name}"]`) }));
   const rowHtml = (fmt, row, n) => `<div class="ek-row${fmt.header && n === 0 ? ' is-head' : ''}" data-n="${n}" data-head="${fmt.header && n === 0 ? '1' : ''}" data-raw="${esc(row.__raw ?? '')}">${(fmt.header && n === 0 ? fmt.columns.map(c => ({ ...c, options: null, hint: c.key === 'out' ? 'Outcome' : c.hint })) : fmt.columns).map(c => {
     const label = `${esc(c.label)}, row ${n + 1}`, v = row[c.key] ?? '';
@@ -730,16 +815,18 @@ async function start(form) {
   const lineOf = (ed, row) => sameRow(ed, row) ? row.__raw.trim() : ed.fmt.format(row);
   const rowsToText = (ed, rows) => rows.map(r => lineOf(ed, r)).filter(Boolean).join('\n');
   const drawRows = (ed, rows) => {
-    ed.box.innerHTML = `${rows.map((r, n) => rowHtml(ed.fmt, r, n)).join('')}<p class="ek-rows-add"><button type="button" class="ek-btn ek-btn-sm" data-rowadd>+ ${esc(ed.fmt.add)}</button>${(ed.fmt.extra ?? []).map(x => ` <button type="button" class="ek-btn ek-btn-sm" ${x.attr}>${esc(x.label)}</button>`).join('')}</p>`;
+    ed.box.innerHTML = `${rows.map((r, n) => rowHtml(ed.fmt, r, n)).join('')}<p class="ek-rows-add"><button type="button" class="ek-btn ek-btn-sm" data-rowadd>+ ${esc(ed.fmt.add)}</button>${(ed.fmt.extra ?? []).map((x, i) => ` <button type="button" class="ek-btn ek-btn-sm" data-extra="${i}">${esc(x.label)}</button>`).join('')}</p>`;
   };
   // Show the rows for what the text says now. Skipped while you are typing in a row, so the cursor stays where it is.
   const syncRows = () => {
     for (const ed of rowEditors) {
       if (ed.box.hidden || ed.box.contains(document.activeElement)) continue;
       const text = String(ed.el().value ?? '');
-      ed.fmt.setup?.(text);
-      if (ed.box.childElementCount && rowsToText(ed, rowsFromDom(ed)) === text.split('\n').map(l => l.trim()).filter(Boolean).join('\n')) continue;
-      const rows = text.split('\n').filter(l => l.trim()).map((l, i) => ({ ...ed.fmt.parse(l, i), __raw: l, __head: ed.fmt.header && i === 0 ? '1' : '' }));
+      ed.fmt.setup?.(text, form);
+      const sig = JSON.stringify(ed.fmt.columns.map(c => `${c.key}:${c.label}`)), lines = ed.fmt.split ? ed.fmt.split(text) : text.split('\n');
+      if (ed.box.childElementCount && ed.sig === sig && rowsToText(ed, rowsFromDom(ed)) === lines.map(l => l.trim()).filter(Boolean).join('\n')) continue;
+      ed.sig = sig;
+      const rows = lines.filter(l => l.trim()).map((l, i) => ({ ...ed.fmt.parse(l, i), __raw: l, __head: ed.fmt.header && i === 0 ? '1' : '' }));
       drawRows(ed, rows.length ? rows : [ed.fmt.blank ? ed.fmt.blank() : Object.fromEntries(ed.fmt.columns.map(c => [c.key, '']))]);
     }
   };
@@ -758,13 +845,12 @@ async function start(form) {
     field.addEventListener('click', event => {
       const m = event.target.closest?.('[data-rowmode]'); if (m) { setRowMode(ed, m.dataset.rowmode, true); return; }
       if (!ed.box.contains(event.target)) return;
-      const cond = event.target.closest('[data-addcond]');
-      if (cond) {
-        // A new condition: a column in every rule (Either, so nothing changes yet) and a new name in the header.
-        const lines = String(ed.el().value ?? '').split('\n').map(l => l.trim()).filter(Boolean);
-        const next = lines.map((l, i) => { const c = l.split('|').map(x => x.trim()); const out = c.pop(); return [...c, i === 0 ? `Condition ${c.length + 1}` : '-', out].join(' | '); });
-        ed.el().value = next.join('\n'); ed.el().dispatchEvent(new Event('input', { bubbles: true })); syncRows();
-        ed.box.querySelector('.ek-row.is-head .ek-cell:nth-last-child(2) input, .ek-row.is-head [data-key]:nth-last-of-type(2)')?.focus();
+      const extra = event.target.closest('[data-extra]');
+      if (extra) {
+        // A button the format brings with it (for example a new condition, a column in every row).
+        const spec = ed.fmt.extra[Number(extra.dataset.extra)], lines = String(ed.el().value ?? '').split('\n').map(l => l.trim()).filter(Boolean);
+        ed.el().value = spec.run(lines).join('\n'); ed.el().dispatchEvent(new Event('input', { bubbles: true })); syncRows();
+        const heads = ed.box.querySelectorAll('.ek-row.is-head [data-key]'); heads[heads.length - 1 - (spec.focusFromEnd ?? 0)]?.focus();
         return;
       }
       const del = event.target.closest('[data-rowdel]'), add = event.target.closest('[data-rowadd]'); if (!del && !add) return;

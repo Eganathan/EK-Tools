@@ -2,6 +2,7 @@
 title: "Palette from one colour"
 description: "Pick one colour and get a Material-style palette: tonal ramps, partner colours, harmonies and light and dark role colours with contrast checks, from a link."
 tool: palette
+edit_first: true
 category: Design and decisions
 tags: [tool, colour, design, palette]
 ---

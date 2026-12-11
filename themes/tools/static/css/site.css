@@ -683,7 +683,9 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .sim.is-edit .sim-controls { order:0;overflow:visible;max-height:none; }
 .sim.is-edit .sim-fields { max-height:none;overflow:visible; }
 .sim.is-edit .sim-stage { order:1;position:sticky;top:88px;max-height:calc(100vh - 110px);overflow:auto; }
-@media (max-width:980px) { .sim.is-edit .tool { grid-template-columns:minmax(0,1fr); } .sim.is-edit .sim-stage { position:static;max-height:none; } }
+@media (max-width:980px) { .sim.is-edit .tool { grid-template-columns:minmax(0,1fr); } .sim.is-edit .sim-stage { position:relative;max-height:none; } }
+/* The screen-reader-only summary inside a result must be clipped by its own box, or on a narrow screen it widens the whole page. */
+.tb-wrap,.sim-stage { position:relative; }
 .sim-present .sim.is-edit .tool { display:block; }
 .sim-present .sim.is-edit .sim-stage { position:static;max-height:none;overflow:visible; }
 .ek-row.is-head { background:var(--ek-panel); }

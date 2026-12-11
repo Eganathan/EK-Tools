@@ -2,6 +2,7 @@
 title: "Flow: steps in order"
 description: "Draw steps in order as boxes and arrows, with an optional loop back, from a link."
 tool: flow
+edit_first: true
 category: Planning
 tags: [tool, planning, flow]
 ---

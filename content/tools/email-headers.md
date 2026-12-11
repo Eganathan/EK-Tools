@@ -2,6 +2,7 @@
 title: "Email header reader"
 description: "Paste a message’s headers to see who sent it, whether the sender checks passed and where it was delayed."
 tool: email-headers
+edit_first: true
 category: Charts and data
 tags: [tool, web]
 ---

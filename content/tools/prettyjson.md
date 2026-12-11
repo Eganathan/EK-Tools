@@ -2,6 +2,7 @@
 title: "Pretty JSON"
 description: "Check that JSON is valid, open and close it as a tree, and show one part of it."
 tool: prettyjson
+edit_first: true
 category: Charts and data
 tags: [tool, data]
 ---

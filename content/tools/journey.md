@@ -2,6 +2,7 @@
 title: "Guided journey: one step at a time"
 description: "Walk through a method one step at a time: what to do, what to produce, and a check before you move on. Pick a ready journey or write your own."
 tool: journey
+edit_first: true
 category: Guides and reports
 wide: true
 tags: [tool, guide, journey]

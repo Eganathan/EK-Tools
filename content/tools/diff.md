@@ -2,6 +2,7 @@
 title: "Diff: what changed between two texts"
 description: "Show what changed between an old and a new text, line by line, with the changed places marked."
 tool: diff
+edit_first: true
 category: Design and decisions
 tags: [tool, design]
 wide: true

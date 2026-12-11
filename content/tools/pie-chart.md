@@ -2,6 +2,7 @@
 title: "Pie chart from a few numbers"
 description: "Turn a few numbers into a pie chart with shares and a legend, from a link."
 tool: pie-chart
+edit_first: true
 category: Charts and data
 tags: [tool, planning, chart]
 ---

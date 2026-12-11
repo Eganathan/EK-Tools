@@ -13,7 +13,8 @@
      "text": " -> ",
      "at": "caret"
     }
-   ]
+   ],
+   "editor": "flow"
   },
   {
    "name": "loop",

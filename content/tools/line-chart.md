@@ -2,6 +2,7 @@
 title: "Line chart"
 description: "See how numbers change over months, versions or sprints, with one or several lines."
 tool: line-chart
+edit_first: true
 category: Charts and data
 tags: [tool, charts]
 ---

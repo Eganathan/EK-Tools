@@ -2,6 +2,7 @@
 title: "Comparison: options side by side"
 description: "Compare two to five options—or before and after—across attributes, from a link."
 tool: compare
+edit_first: true
 category: Design and decisions
 tags: [tool, comparison, decision]
 ---

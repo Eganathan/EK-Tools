@@ -6,7 +6,8 @@
    "name": "data",
    "type": "textarea",
    "label": "Values: one name=number per line, or separated by commas",
-   "hint": "For example: Done=5, Pending=3, Blocked=1. Percent signs and spaces are fine. Write 1000, or use one value per line, for thousands."
+   "hint": "For example: Done=5, Pending=3, Blocked=1. Percent signs and spaces are fine. Write 1000, or use one value per line, for thousands.",
+   "editor": "pie-chart"
   }
  ],
  "example_link": "?title=Todos+by+state&data=Done%3D5%0APending%3D3%0ABlocked%3D1",

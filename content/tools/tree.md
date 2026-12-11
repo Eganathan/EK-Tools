@@ -2,6 +2,7 @@
 title: "Tree"
 description: "A folder structure, a breakdown or who reports to whom, drawn from indented lines."
 tool: tree
+edit_first: true
 category: Design and decisions
 tags: [tool, structure]
 ---

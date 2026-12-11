@@ -30,7 +30,8 @@
      "text": "group Name: A, B",
      "at": "line"
     }
-   ]
+   ],
+   "editor": "diagram"
   },
   {
    "name": "direction",

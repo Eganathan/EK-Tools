@@ -24,14 +24,16 @@
       "meaning": "Lower is better for this criterion"
      }
     ]
-   }
+   },
+   "editor": "decision-criteria"
   },
   {
    "name": "options",
    "type": "textarea",
    "label": "Options: one per line, a score for each criterion",
    "hint": "For example: Webhook: 8, 6, 4. Scores are 0 to 10 unless you change the scale.",
-   "rows": 5
+   "rows": 5,
+   "editor": "decision-options"
   },
   {
    "name": "scale",

@@ -14,7 +14,8 @@
    "type": "textarea",
    "rows": 5,
    "label": "Your own steps (optional)",
-   "hint": "One step per line: Title | Do | Output | Guard. Separate several things to do with ;"
+   "hint": "One step per line: Title | Do | Output | Guard. Separate several things to do with ;",
+   "editor": "journey"
   },
   {
    "name": "at",

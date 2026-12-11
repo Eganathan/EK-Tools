@@ -29,7 +29,8 @@
       "meaning": "The event is done"
      }
     ]
-   }
+   },
+   "editor": "timeline"
   },
   {
    "name": "today",

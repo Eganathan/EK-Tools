@@ -2,6 +2,7 @@
 title: "Timeline"
 description: "Dated milestones in a row, with what is done, what is next and what is overdue."
 tool: timeline
+edit_first: true
 category: Planning
 tags: [tool, timeline]
 ---

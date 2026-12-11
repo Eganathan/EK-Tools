@@ -2,6 +2,7 @@
 title: "Sequence diagram: calls in order"
 description: "Turn ordered actor-to-actor calls and replies into a sequence diagram, from a link."
 tool: sequence
+edit_first: true
 category: Design and decisions
 tags: [tool, sequence, design]
 ---

@@ -2,6 +2,7 @@
 title: "Site check"
 description: "A domain’s public details in plain words: DNS records, email protection, registrar and expiry."
 tool: site-check
+edit_first: true
 category: Charts and data
 tags: [tool, web]
 ---

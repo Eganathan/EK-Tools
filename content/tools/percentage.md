@@ -2,6 +2,7 @@
 title: "Percentage calculator"
 description: "Two numbers in, every common percentage answer out: what is A% of B, A is what % of B, change, increase, decrease and difference, with the working shown."
 tool: percentage
+edit_first: true
 category: Charts and data
 tags: [tool, calculator, percentage, maths]
 wide: true

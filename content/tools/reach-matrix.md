@@ -2,6 +2,7 @@
 title: "Reach matrix"
 description: "Which parts can really talk to each other: proven, impossible or unproven."
 tool: reach-matrix
+edit_first: true
 category: Design and decisions
 tags: [tool, design]
 wide: true
