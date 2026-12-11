@@ -6,6 +6,17 @@
 {{- $full := printf "/tools/%s/#%s&mode=edit" $id $q -}}
 {{- $present := printf "/tools/%s/#%s&mode=present" $id $q -}}
 {{- $rows := slice (dict "label" "Result only" "note" "large, for a report or a screenshot" "path" $present) (dict "label" "Editable tool" "note" "the tool alone: change the values and watch the result" "path" $full) -}}
+{{- if $d.samples }}
+{{- /* A tool with several modes lists one sample for each, so a visitor can open the one they want. */ -}}
+<ul class="ex-links">
+{{- range $d.samples }}
+{{- $path := printf "/tools/%s/#%s&mode=edit" $id (strings.TrimPrefix "?" .link) }}
+  <li><span class="ex-text"><strong>{{ .label }}</strong><span>{{ .note }}</span></span>
+  <a class="ek-btn ek-btn-sm" href="{{ $path | relURL }}">Open ↗</a>
+  <button type="button" class="ek-btn ek-btn-icon ex-copy" data-copy-url="{{ $path }}" aria-label="Copy the link: {{ .label | lower }}" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-icon"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-done"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
+{{- end }}
+</ul>
+{{- else }}
 <ul class="ex-links">
 {{- range $rows }}
   <li><span class="ex-text"><strong>{{ .label }}</strong><span>{{ .note }}</span></span>
@@ -13,3 +24,4 @@
   <button type="button" class="ek-btn ek-btn-icon ex-copy" data-copy-url="{{ .path }}" aria-label="Copy the link: {{ .label | lower }}" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-icon"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ex-copy-done"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></li>
 {{- end }}
 </ul>
+{{- end }}

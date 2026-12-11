@@ -25,6 +25,8 @@ for (const name of names) {
     assert.equal(data.tool, name);
     assert.ok(data.title && Array.isArray(data.inputs) && data.inputs.length && Array.isArray(data.examples) && data.examples.length);
   });
+  // A tool with several modes lists a sample for each: every one must open a working result.
+  for (const s of data.samples ?? []) test(`${name}: sample "${s.label}" works`, () => { assert.ok(s.label && s.note && s.link); assert.equal(run(data, Object.fromEntries(new URLSearchParams(s.link)), host).ok, true); });
   for (const [i, ex] of data.examples.entries()) {
     test(`${name}: example ${i + 1} ${JSON.stringify(ex.input)}`, () => {
       const r = run(data, ex.input, host);

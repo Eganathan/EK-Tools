@@ -193,5 +193,52 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "QR code: a web address",
+   "note": "Scan to open a page.",
+   "link": "text=https%3A%2F%2Ftools.eknath.dev&title=Scan%20to%20open"
+  },
+  {
+   "label": "QR code: Wi-Fi details",
+   "note": "Guests scan it to join. The password here is made up.",
+   "link": "text=WIFI%3AT%3AWPA%3BS%3ACafe%20Guest%3BP%3Awelcome123%3B%3B&title=Join%20our%20Wi-Fi"
+  },
+  {
+   "label": "Code 128: an order number",
+   "note": "Letters, digits and symbols. The most flexible bar code.",
+   "link": "type=code128&text=ORDER-2026-000123&title=Order%20label"
+  },
+  {
+   "label": "EAN-13: a product number",
+   "note": "Twelve digits in, the check digit is worked out for you.",
+   "link": "type=ean13&text=590123412345"
+  },
+  {
+   "label": "EAN-8: a small product",
+   "note": "Seven digits in, for small packs.",
+   "link": "type=ean8&text=9638507"
+  },
+  {
+   "label": "UPC-A: a North American product",
+   "note": "Eleven digits in; the check digit is added.",
+   "link": "type=upca&text=03600029145"
+  },
+  {
+   "label": "Code 39: an asset tag",
+   "note": "Capitals, digits, space and a few symbols.",
+   "link": "type=code39&text=EK-DESIGN%201"
+  },
+  {
+   "label": "ITF: a carton (ITF-14)",
+   "note": "Digits only, in pairs.",
+   "link": "type=itf&text=00012345600012"
+  },
+  {
+   "label": "Check a number you already have",
+   "note": "Tells you whether the last digit is right.",
+   "link": "type=check&text=4006381333931"
+  }
  ]
 }
