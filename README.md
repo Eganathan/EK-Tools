@@ -72,3 +72,4 @@ The registry for agents is `/index.json`: every tool with its page, logic, data 
 
 - The article is complete without JavaScript: the form is hidden until it runs, and the table below it has the same answers.
 - Add a tool only when three articles need it. Each new tool needs examples in its `data.json`.
+- A new tool follows the [Tool Spec](https://qref.eknath.dev/specs/tool-spec/) (numbered rules and a checklist) and the [Writing a Tool](https://qref.eknath.dev/skills/writing-a-tool/) skill (the order of work). A tool with several modes needs a `samples` entry for each; a list-like input needs a row editor; a page turns on the edit-first layout with `edit_first: true`.
