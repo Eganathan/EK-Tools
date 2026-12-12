@@ -757,3 +757,15 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tp--hero .tp-props { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .tp--hero .tp-props > div { border-top:0;border-bottom:1px solid var(--ek-border); }
 @media (max-width:760px) { .tp--hero .tp-props { grid-template-columns:minmax(0,1fr); } }
+
+/* Calmer sample card: the card is the only box; the result sits inside it with no second border, no blank gap and no edge shadows. */
+.sample-frame iframe { border:0;background:transparent;border-top:1px solid var(--ek-border);border-radius:0; }
+.is-embedded body,.is-embedded { background:transparent; }
+.is-embedded main { padding-top:0 !important;padding-bottom:0 !important; }
+.is-embedded .sim.is-play,.is-embedded .sim.is-play .sim-side { margin:0;padding:0; }
+.is-embedded .sim-stage { padding:12px 0 0 !important; }
+.is-embedded .tool-fig-title { font-size:1.2rem !important;margin:0 0 6px !important; }
+.is-embedded .tb-wrap,.sim-present .tb-wrap { background:none; }
+.sample-card { padding:16px 16px 14px; }
+.is-embedded,.is-embedded body { background:var(--ek-surface) !important; }
+.is-embedded body::before,.is-embedded body::after,.is-embedded main::before,.is-embedded main::after { display:none !important; }
