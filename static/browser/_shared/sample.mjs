@@ -14,3 +14,19 @@ export async function makeSamplePicture({ width = 640, height = 420 } = {}) {
   x.fillStyle = '#12203a'; x.font = `700 ${Math.round(height * 0.14)}px sans-serif`; x.textBaseline = 'top'; x.fillText('SAMPLE →', width * 0.14, height * 0.12);
   return new File([await canvasBlob(c, 'image/png')], 'sample.png', { type: 'image/png' });
 }
+
+// A sample PDF the page makes itself (B-10): five pages, each with a big number and its name, page 3 sideways, so a split, a reorder,
+// a rotation or a stamp can be seen at a glance. The library is passed in because it is loaded only when needed.
+export async function makeSamplePdf(L) {
+  const d = await L.PDFDocument.create(), f = await d.embedFont(L.StandardFonts.HelveticaBold), n = await d.embedFont(L.StandardFonts.Helvetica);
+  const colours = [[0.9, 0.22, 0.27], [0.11, 0.31, 0.85], [0.24, 0.54, 0.31], [0.85, 0.55, 0.1], [0.45, 0.25, 0.7]];
+  d.setTitle('Sample PDF'); d.setAuthor('tools.eknath.dev');
+  for (let i = 0; i < 5; i++) {
+    const [w, h] = i === 2 ? [842, 595] : [595, 842], p = d.addPage([w, h]);
+    p.drawRectangle({ x: 0, y: h - 90, width: w, height: 90, color: L.rgb(...colours[i]) });
+    p.drawText(`Sample page ${i + 1}`, { x: 40, y: h - 58, size: 30, font: f, color: L.rgb(1, 1, 1) });
+    p.drawText(String(i + 1), { x: w / 2 - 60, y: h / 2 - 60, size: 220, font: f, color: L.rgb(...colours[i]), opacity: 0.85 });
+    p.drawText(i === 2 ? 'This page is sideways (landscape).' : 'This is a sample page, made in your browser.', { x: 40, y: 50, size: 14, font: n, color: L.rgb(0.2, 0.2, 0.2) });
+  }
+  return new File([await d.save()], 'sample.pdf', { type: 'application/pdf' });
+}
