@@ -57,9 +57,3 @@
     for (const f of document.querySelectorAll('[data-sample-card] iframe')) if (f.contentWindow === e.source) f.style.height = `${Math.max(220, Math.min(560, e.data.height))}px`;
   });
 })();
-
-// Trying layouts side by side: ?layout=hero puts the sample on top, full width.
-(() => {
-  const tp = document.querySelector('.tp'); if (!tp) return;
-  if (new URLSearchParams(location.search).get('layout') === 'hero') tp.classList.add('tp--hero');
-})();

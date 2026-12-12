@@ -3,10 +3,8 @@ title: "Decision table"
 description: "Yes/no conditions and the outcome for each combination, with the combinations no rule covers and the rules that disagree flagged."
 tool: decision-table
 page_style: playground
-edit_first: true
 category: Design and decisions
 tags: [tool, design, testing]
-wide: true
 ---
 
 ## What this is for

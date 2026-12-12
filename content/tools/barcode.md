@@ -3,7 +3,6 @@ title: "QR code and barcode"
 description: "Make a QR code, Code 128, Code 39, EAN-13, EAN-8, UPC-A or ITF barcode from a link, with the check digit worked out, and save it as PNG or SVG."
 tool: barcode
 page_style: playground
-edit_first: true
 category: Design and decisions
 tags: [tool, qr, barcode, label, generator]
 ---

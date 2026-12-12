@@ -6,6 +6,10 @@ Tools: percentage calculator, palette, checklist, pie chart, bar chart, flow, gu
 
 Small tools that go with the articles on the other Eknath sites. A Hugo site that uses the shared theme from Command Center (generated files under `themes/tools/` and `layouts/` are copied by `npm run theme:sync` there; do not edit them here).
 
+## A link tool has two pages
+
+Its own page, `/tools/<id>/` (the article, a properties table, a sample card with Edit, Preview and Copy, related tools and topics), and a playground, `/tools/<id>/play/` (the tool alone, input open beside the result). The own page comes from `content/tools/<id>.md` with `page_style: playground`; the playground is a small stub, `content/play/<id>.md`, with `tool: <id>` and `url: /tools/<id>/play/`. The stubs are not listed, searched or in the sitemap. Old links (`/tools/<id>/#data=…` or `?name=value`) pass straight on to the playground. `tests/pages.test.mjs` fails if a tool lacks its stub. Samples come from `samples` in the tool's `data.json` (one dropdown), or from `example_link` for a tool with one mode.
+
 ## A tool is three files
 
 ```

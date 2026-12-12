@@ -2,10 +2,9 @@
 title: "Percentage calculator"
 description: "Two numbers in, every common percentage answer out: what is A% of B, A is what % of B, change, increase, decrease and difference, with the working shown."
 tool: percentage
-edit_first: true
+page_style: playground
 category: Charts and data
 tags: [tool, calculator, percentage, maths]
-wide: true
 ---
 
 ## What this is for
@@ -27,10 +26,6 @@ wide: true
 | Percentage difference between A and B | two values, neither is "the original" | \|A − B\| ÷ ((A + B) ÷ 2) × 100 |
 
 When a question has no answer (for example, a percentage of 0), the page says why instead of showing a wrong number.
-
-## Try it
-
-{{< example-links "percentage" >}}
 
 ## Inputs
 

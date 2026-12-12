@@ -17,7 +17,6 @@
 <script src="{{ partial "asset-url.html" "js/browser.js" }}" defer></script>
 {{ else }}
 {{ with .Params.tool }}
-{{ if eq $.Params.page_style "playground" }}
 {{- /* A tool's own page: what it is, its properties, related tools and the article; on the right a sample with three actions (edit in the playground, preview, copy). The tool itself lives in the playground. */ -}}
 {{ $d := readFile (printf "static/tools/%s/data.json" .) | transform.Unmarshal }}
 {{ $samples := slice }}
@@ -25,6 +24,10 @@
 {{ if not $samples }}{{ $samples = slice (dict "label" "Example" "note" "" "link" (strings.TrimPrefix "?" ($d.example_link | default ""))) }}{{ end }}
 {{ $play := printf "/tools/%s/play/" . | relURL }}
 {{ $related := first 3 (where (where (where $.Site.RegularPages "Section" "tools") "Params.category" $.Params.category) "Title" "ne" $.Title) }}
+<script>
+  /* A link made before the playground existed (/tools/<id>/#data=… or ?name=value) opens the playground with the same data. */
+  (function () { var q = location.search.replace(/[?&]layout=[^&]*/, ''); if (location.hash.length > 1 || q.length > 1) location.replace('{{ $play }}' + (q.length > 1 ? (q.charAt(0) === '?' ? q : '?' + q.replace(/^&/, '')) : '') + location.hash); })();
+</script>
 <section class="tp">
   <div class="tp-main">
     <header class="tp-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ $.Title }}</h1>{{ with $.Description }}<p class="tp-desc">{{ . }}</p>{{ end }}</header>
@@ -58,20 +61,6 @@
   </aside>
 </section>
 <script src="{{ partial "asset-url.html" "js/browser.js" }}" defer></script>
-{{ else }}
-{{- /* A tool page: the article on the left, always open; the tool on the right and in view while you read. */ -}}
-<section class="sim{{ if and $.Params.wide (not $.Params.edit_first) }} is-wide{{ end }}{{ if $.Params.edit_first }} is-edit{{ end }}">
-    <header class="sim-head"><p class="eyebrow">{{ with $.Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ $.Title }}</h1>{{ with $.Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
-  <div class="sim-article">
-    <div class="prose">{{ $.Content }}</div>
-    <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Raw ↗</a></p>
-  </div>
-  <aside class="sim-side" aria-label="The tool">
-    <form class="tool" data-tool="{{ . }}" data-logic="{{ printf "/tools/%s/logic.mjs" . | relURL }}" data-data="{{ printf "/tools/%s/data.json" . | relURL }}" hidden><p class="tool-loading">Loading the tool…</p></form>
-    <noscript><p class="sim-noscript">The tool needs JavaScript. The article has the same information, and the tool can also be run from the command line.</p></noscript>
-  </aside>
-</section>
-{{ end }}
 {{ else }}
 <article>
   <header class="article-header panel">{{ with .Section }}<p class="eyebrow">{{ . | title }}</p>{{ end }}<h1>{{ .Title }}</h1><p class="description">{{ .Description }}</p></header>

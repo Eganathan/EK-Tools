@@ -2,9 +2,8 @@
 title: "Guided journey: one step at a time"
 description: "Walk through a method one step at a time: what to do, what to produce, and a check before you move on. Pick a ready journey or write your own."
 tool: journey
-edit_first: true
+page_style: playground
 category: Guides and reports
-wide: true
 tags: [tool, guide, journey]
 ---
 
@@ -21,10 +20,6 @@ Ready journeys come from the skills on QuickRef:
 - **Writing a Technical Article**: from a source to a page a stranger can follow, in 11 steps.
 
 Or write your own steps, one per line: `Title | Do | Output | Guard`. Separate several things to do with `;`.
-
-## Try it
-
-{{< example-links "journey" >}}
 
 ## Inputs
 

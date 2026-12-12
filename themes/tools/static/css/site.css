@@ -742,22 +742,6 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .sample-note:empty { display:none; }
 @media (max-width:640px) { body:has(.tp) .ek-subnav { display:none; } }
 
-/* Layout B (a candidate): the sample is the first thing under the title, full width; the properties and related tools follow. */
-.tp.tp--hero { grid-template-columns:minmax(0,1fr);gap:16px; }
-.tp--hero .tp-main { display:contents; }
-.tp--hero .tp-head { order:0; }
-.tp--hero .tp-side { order:1;position:static; }
-.tp--hero .tp-props { order:2;margin:8px 0; }
-.tp--hero .tp-related { order:3; }
-.tp--hero .tp-article { order:4; }
-.tp--hero .sim-edit { order:5; }
-.tp--hero .sample-card { padding:18px 20px; }
-.tp--hero .sample-frame iframe { height:380px; }
-.tp--hero .sample-actions { max-width:520px; }
-.tp--hero .tp-props { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.tp--hero .tp-props > div { border-top:0;border-bottom:1px solid var(--ek-border); }
-@media (max-width:760px) { .tp--hero .tp-props { grid-template-columns:minmax(0,1fr); } }
-
 /* Calmer sample card: the card is the only box; the result sits inside it with no second border, no blank gap and no edge shadows. */
 .sample-frame iframe { border:0;background:transparent;border-top:1px solid var(--ek-border);border-radius:0; }
 .is-embedded body,.is-embedded { background:transparent; }
@@ -777,4 +761,3 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tp-related,.tp-topics { margin:32px 0 0; }
 .tp-topics h2 { font-size:1.1rem;margin:0 0 10px; }
 .tp-topics .tag-list { list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px; }
-.tp--hero .tp-article { order:3; } .tp--hero .tp-related { order:4; } .tp--hero .tp-topics { order:5; } .tp--hero .sim-edit { order:6; }

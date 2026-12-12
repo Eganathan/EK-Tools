@@ -1,0 +1,35 @@
+// Every link tool has two pages: its own page (information and a sample) and a playground. This keeps the pair in step:
+// a tool without a playground stub, or a stub pointing at the wrong address, fails here instead of becoming a dead link.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const front = text => text.match(/^---\n([\s\S]*?)\n---/)[1];
+const field = (fm, key) => (fm.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm')) ?? [])[1];
+const articles = readdirSync(path.join(root, 'content/tools')).filter(f => f.endsWith('.md') && f !== '_index.md')
+  .map(f => ({ file: f, fm: front(readFileSync(path.join(root, 'content/tools', f), 'utf8')) })).filter(a => field(a.fm, 'tool'));
+const toolIds = readdirSync(path.join(root, 'static/tools'), { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_')).map(d => d.name);
+
+test('every tool in static/tools has an article and every article names a tool that exists', () => {
+  assert.deepEqual(articles.map(a => field(a.fm, 'tool')).sort(), toolIds.sort());
+});
+for (const a of articles) {
+  const id = field(a.fm, 'tool');
+  test(`${id}: its own page turns on the two-page layout`, () => {
+    assert.equal(field(a.fm, 'page_style'), 'playground', `${a.file} lacks page_style: playground`);
+    assert.ok(!/^## Try it/m.test(readFileSync(path.join(root, 'content/tools', a.file), 'utf8')), 'the sample card replaces the "Try it" list');
+  });
+  test(`${id}: has a playground stub at /tools/${id}/play/`, () => {
+    const stub = path.join(root, 'content/play', `${id}.md`);
+    assert.ok(existsSync(stub), `content/play/${id}.md is missing`);
+    const fm = front(readFileSync(stub, 'utf8'));
+    assert.equal(field(fm, 'tool'), id);
+    assert.equal(field(fm, 'url'), `/tools/${id}/play/`);
+  });
+}
+test('no playground stub is left without a tool', () => {
+  const stubs = readdirSync(path.join(root, 'content/play')).filter(f => f.endsWith('.md') && f !== '_index.md').map(f => f.replace(/\.md$/, ''));
+  for (const s of stubs) assert.ok(toolIds.includes(s), `content/play/${s}.md has no tool`);
+});

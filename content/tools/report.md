@@ -2,10 +2,9 @@
 title: "Report Canvas"
 description: "A message as a page: Markdown with checklists, charts, tables and the other tools inside it."
 tool: report
-edit_first: true
+page_style: playground
 category: Guides and reports
 tags: [tool, report]
-wide: true
 ---
 
 ## What this is for
@@ -86,10 +85,6 @@ curl -s https://tools.eknath.dev/cli.mjs | node - report summary.md --present --
 It prints one short link. Send that link to Telegram or email. The data after `#` stays in the recipient's browser and is never sent to a server; the page needs no account. To add this to a Claude Code automation, run the command at the end of a session, for example from a hook, and post the link.
 
 For the code that compresses a long link, see the agent guide, [/llms.txt](/llms.txt).
-
-## Try it
-
-{{< example-links "report" >}}
 
 ## Inputs
 

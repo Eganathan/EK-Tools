@@ -2,7 +2,7 @@
 title: "Palette from one colour"
 description: "Pick one colour and get a Material-style palette: tonal ramps, partner colours, harmonies and light and dark role colours with contrast checks, from a link."
 tool: palette
-edit_first: true
+page_style: playground
 category: Design and decisions
 tags: [tool, colour, design, palette]
 ---
@@ -23,10 +23,6 @@ Click a swatch to copy its hex value.
 - **CSS variables** you can paste into a stylesheet.
 
 **A note on accuracy.** Material's own tools measure hue and chroma with a model called CAM16. This tool uses OKLCH, which is close but not the same, so a hex value can differ a little from Material Theme Builder. Tone is true lightness (CIE L*).
-
-## Try it
-
-{{< example-links "palette" >}}
 
 ## Inputs
 

@@ -2,10 +2,9 @@
 title: "State machine"
 description: "The states of a thing and the moves between them, drawn, with unreachable states, dead ends and conflicting moves flagged."
 tool: state-machine
-edit_first: true
+page_style: playground
 category: Design and decisions
 tags: [tool, design]
-wide: true
 ---
 
 ## What this is for
@@ -19,10 +18,6 @@ wide: true
 - **Unreachable:** nothing leads to the state from the start.
 - **Dead end:** a state with no way out that you did not mark as final.
 - **Conflict:** the same event in the same state leads to two different states.
-
-## Try it
-
-{{< example-links "state-machine" >}}
 
 ## Inputs
 

@@ -2,10 +2,9 @@
 title: "Estimate (three-point)"
 description: "A best, likely and worst case for each task, with the expected total, the spread and a number to plan for."
 tool: estimate
-edit_first: true
+page_style: playground
 category: Planning
 tags: [tool, planning]
-wide: true
 ---
 
 ## What this is for
@@ -20,10 +19,6 @@ wide: true
 - **Spread** for a task = (worst − best) ÷ 6.
 - The total spread adds the task spreads as squares and takes the root, because some errors cancel out.
 - **Plan for** = expected + 1.645 × spread: about 19 times in 20, the work finishes by then. It is an estimate of an estimate, so treat it as a guide.
-
-## Try it
-
-{{< example-links "estimate" >}}
 
 ## Inputs
 

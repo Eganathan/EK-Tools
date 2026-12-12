@@ -2,7 +2,7 @@
 title: "Range lookup: match a number to its bracket"
 description: "Enter a number like 50k or 10^5 and highlight the matching threshold row, from a link."
 tool: lookup
-edit_first: true
+page_style: playground
 category: Charts and data
 tags: [tool, lookup, planning]
 ---
@@ -12,10 +12,6 @@ tags: [tool, lookup, planning]
 **Use it** when a reference table maps numeric thresholds to answers—such as time-complexity bounds by input size, rate-limit tiers, or sizing brackets.
 
 **Skip it** when you want to filter arbitrary text rows; use the table viewer.
-
-## Try it
-
-{{< example-links "lookup" >}}
 
 ## Inputs
 
