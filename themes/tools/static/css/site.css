@@ -796,3 +796,8 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 @media (max-width:560px){ .tt-row { grid-template-columns:1fr auto; } .tt-row > span:first-child { grid-column:1 / -1; } }
 
 .ft-field textarea[rows="3"],.ft-field textarea[rows="4"],.ft-field textarea[rows="5"],.ft-field textarea[rows="6"] { min-height:0; }
+
+.tt-row code { white-space:pre-wrap; }
+
+.ft-opts label,.ft-field { min-width:0;max-width:100%; }
+.ft-opts select,.ft-opts input[type=text],.ft-opts input[type=number],.ft-opts input[type=password] { max-width:100%;min-width:0; }

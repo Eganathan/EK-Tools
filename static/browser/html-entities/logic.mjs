@@ -1,0 +1,17 @@
+// HTML entities, both ways. Escaping makes text safe to put in a page; unescaping turns &amp; and &#169; back into characters.
+// Named entities: the common ones (a few hundred of the 2,000+ in HTML). Numeric ones (&#169; and &#xA9;) always work.
+export const meta = { id: 'html-entities', access: 'open', sample: { mode: 'escape', input: '<a href="x">Tom & Jerry\'s café © 2026</a>' }, inputs: [
+  { name: 'mode', label: 'What to do', type: 'select', default: 'escape', options: [['escape', 'Escape (make safe for HTML)'], ['escapeall', 'Escape, and turn every non-ASCII character into a number'], ['unescape', 'Unescape']] },
+  { name: 'input', label: 'Input', type: 'textarea', rows: 6, placeholder: 'Type or paste here' }] };
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®', trade: '™', hellip: '…', mdash: '—', ndash: '–', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', euro: '€', pound: '£', yen: '¥', cent: '¢', sect: '§', para: '¶', deg: '°', plusmn: '±', times: '×', divide: '÷', middot: '·', bull: '•', laquo: '«', raquo: '»', iexcl: '¡', iquest: '¿', micro: 'µ', frac12: '½', frac14: '¼', frac34: '¾', sup1: '¹', sup2: '²', sup3: '³', larr: '←', rarr: '→', uarr: '↑', darr: '↓', harr: '↔', hearts: '♥', infin: '∞', ne: '≠', le: '≤', ge: '≥', asymp: '≈', radic: '√', sum: '∑', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', pi: 'π', sigma: 'σ', omega: 'ω', Omega: 'Ω', lambda: 'λ', mu: 'μ', agrave: 'à', aacute: 'á', acirc: 'â', atilde: 'ã', auml: 'ä', aring: 'å', aelig: 'æ', ccedil: 'ç', egrave: 'è', eacute: 'é', ecirc: 'ê', euml: 'ë', igrave: 'ì', iacute: 'í', icirc: 'î', iuml: 'ï', ntilde: 'ñ', ograve: 'ò', oacute: 'ó', ocirc: 'ô', otilde: 'õ', ouml: 'ö', oslash: 'ø', ugrave: 'ù', uacute: 'ú', ucirc: 'û', uuml: 'ü', yacute: 'ý', yuml: 'ÿ', szlig: 'ß', Agrave: 'À', Aacute: 'Á', Acirc: 'Â', Atilde: 'Ã', Auml: 'Ä', Aring: 'Å', AElig: 'Æ', Ccedil: 'Ç', Egrave: 'È', Eacute: 'É', Ecirc: 'Ê', Euml: 'Ë', Ntilde: 'Ñ', Ouml: 'Ö', Oslash: 'Ø', Uuml: 'Ü', thinsp: ' ', ensp: ' ', emsp: ' ', zwj: '‍', zwnj: '‌', shy: '­' };
+const REVERSE = Object.fromEntries(Object.entries(NAMED).filter(([k]) => ['amp', 'lt', 'gt', 'quot'].includes(k)).map(([k, v]) => [v, k]));
+export const escapeHtml = (s, all = false) => [...String(s)].map(ch => { const c = ch.codePointAt(0); if (REVERSE[ch]) return `&${REVERSE[ch]};`; if (ch === "'") return '&#39;'; return all && c > 126 ? `&#${c};` : ch; }).join('');
+export const unescapeHtml = s => String(s).replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (m, e) => {
+  if (e[0] === '#') { const c = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return c > 0 && c <= 0x10ffff && !(c >= 0xd800 && c <= 0xdfff) ? String.fromCodePoint(c) : '�'; }
+  return NAMED[e] ?? m;
+});
+export function run({ mode = 'escape', input = '' } = {}) {
+  if (!String(input).length) return { ok: true, summary: 'Write something to convert.', outputs: [] };
+  if (mode === 'unescape') { const out = unescapeHtml(input), left = (out.match(/&[a-z][a-z0-9]*;/gi) ?? []).length; return { ok: true, summary: 'Unescaped.', outputs: [{ label: 'Text', value: out }], notes: left ? [`${left} name${left === 1 ? ' is' : 's are'} not in the list of common entities and ${left === 1 ? 'was' : 'were'} left as written.`] : [] }; }
+  return { ok: true, summary: 'Escaped.', outputs: [{ label: 'HTML', value: escapeHtml(input, mode === 'escapeall') }] };
+}
