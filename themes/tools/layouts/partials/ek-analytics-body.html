@@ -1,6 +1,0 @@
-{{- /* The part of Google Tag Manager that goes at the start of the body: for visitors with JavaScript off. Only when params.gtmId is set, in a
-       production build. The rest is in ek-analytics.html. */ -}}
-{{- $gtm := site.Params.gtmId -}}
-{{- if and $gtm hugo.IsProduction (findRE `^GTM-[A-Z0-9]{4,10}$` $gtm) -}}
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtm }}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
-{{- end -}}

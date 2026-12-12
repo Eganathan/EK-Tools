@@ -54,10 +54,8 @@
   <script src="{{ partial "asset-url.html" "js/ek-search.js" }}" defer></script>
   <script src="{{ partial "asset-url.html" "js/ek-feedback.js" }}" defer></script>
   <script src="{{ partial "asset-url.html" "js/app.js" }}" defer></script>
-  {{ partial "ek-analytics.html" . }}
 </head>
 <body>
-  {{ partial "ek-analytics-body.html" . }}
   {{ partial "ek-header.html" . }}
   <main id="main" class="shell">{{ block "main" . }}{{ end }}</main>
   {{ partial "ek-footer.html" . }}
