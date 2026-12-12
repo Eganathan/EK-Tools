@@ -3,6 +3,7 @@ title: "Lock a PDF with a password"
 description: "Protect a PDF so it needs a password to open."
 area: browser
 browser_tool: lock-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

@@ -3,6 +3,7 @@ title: "Temperature converter"
 description: "Convert between Celsius, Fahrenheit, Kelvin, Rankine and Réaumur."
 area: browser
 browser_tool: temperature-converter
+group: numbers
 category: Browser tools
 tags: [tool, text]
 wide: true

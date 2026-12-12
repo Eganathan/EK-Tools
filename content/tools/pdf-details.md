@@ -3,6 +3,7 @@ title: "Edit PDF details"
 description: "See and change the title, author, subject and keywords stored in a PDF, or remove them."
 area: browser
 browser_tool: pdf-details
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

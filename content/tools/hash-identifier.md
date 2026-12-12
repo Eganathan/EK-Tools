@@ -3,6 +3,7 @@ title: "Hash identifier"
 description: "Paste a hash and see what it could be, from its length, its characters and any prefix."
 area: browser
 browser_tool: hash-identifier
+group: security
 category: Browser tools
 tags: [tool, security]
 wide: true

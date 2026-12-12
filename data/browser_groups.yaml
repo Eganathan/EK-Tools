@@ -1,0 +1,21 @@
+# The groups of the Browser tools area, in the order they are shown. A tool belongs to one group (front matter: group: <id>); a group with no tools is not shown.
+- id: pictures
+  title: Pictures
+  symbol: "▣"
+  blurb: Resize, crop, turn, convert and clean photos, and read QR codes.
+- id: pdf
+  title: PDF
+  symbol: "▤"
+  blurb: Make, join, split, mark, lock and unlock PDFs.
+- id: security
+  title: Security
+  symbol: "◈"
+  blurb: Hashes, passwords, tokens and keys, worked out on your device.
+- id: text
+  title: Text and encoding
+  symbol: "✎"
+  blurb: Base64, URLs, HTML, case, bytes and characters.
+- id: numbers
+  title: Numbers and colour
+  symbol: "∑"
+  blurb: Number bases, roman numerals, colours and temperatures.

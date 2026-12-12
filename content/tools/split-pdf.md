@@ -3,6 +3,7 @@ title: "Split a PDF"
 description: "Cut a PDF into single pages, equal parts or page ranges."
 area: browser
 browser_tool: split-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

@@ -3,6 +3,7 @@ title: "Colour converter and contrast checker"
 description: "Convert a colour between hex, RGB and HSL, and see how well black and white text read on it."
 area: browser
 browser_tool: color-converter
+group: numbers
 category: Browser tools
 tags: [tool, text]
 wide: true

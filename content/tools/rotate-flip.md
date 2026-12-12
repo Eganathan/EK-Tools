@@ -3,6 +3,7 @@ title: "Rotate and flip images"
 description: "Turn pictures a quarter turn at a time, or mirror them."
 area: browser
 browser_tool: rotate-flip
+group: pictures
 category: Browser tools
 tags: [tool, images]
 wide: true

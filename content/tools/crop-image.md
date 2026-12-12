@@ -3,6 +3,7 @@ title: "Crop images"
 description: "Cut pictures to a shape such as a square or 16:9, or to an exact box."
 area: browser
 browser_tool: crop-image
+group: pictures
 category: Browser tools
 tags: [tool, images]
 wide: true

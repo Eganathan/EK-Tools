@@ -801,3 +801,10 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 
 .ft-opts label,.ft-field { min-width:0;max-width:100%; }
 .ft-opts select,.ft-opts input[type=text],.ft-opts input[type=number],.ft-opts input[type=password] { max-width:100%;min-width:0; }
+
+/* Groups on the /browser/ index: a row of jump links, then each group with a line about it. */
+.tp-chips { display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 28px; }
+.tp-chips .tag { display:inline-flex;gap:6px;align-items:center;padding:5px 12px;font-size:13px;text-decoration:none; }
+.tp-chips .count { color:var(--ek-muted); }
+.reference-group[id^="b-"] { scroll-margin-top:96px;margin-bottom:36px; }
+.reference-group[id^="b-"] > .tp-desc { margin:-6px 0 16px; }

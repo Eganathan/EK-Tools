@@ -3,6 +3,7 @@ title: "Password and token generator"
 description: "Make strong random passwords, tokens, hex strings and PINs, on your device."
 area: browser
 browser_tool: password-generator
+group: security
 category: Browser tools
 tags: [tool, security]
 wide: true

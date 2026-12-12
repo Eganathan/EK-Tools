@@ -15,7 +15,7 @@
     links.forEach(l => (l.dataset.area === known ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
     const title = panels.find(p => !p.hidden)?.dataset.title; if (title) document.title = title;
   };
-  const fromAddress = () => (location.hash === '#browser' ? 'browser' : 'link');
+  const fromAddress = () => { const h = location.hash.slice(1), el = h && document.getElementById(h); return h === 'browser' || (el && el.closest('[data-area-panel="browser"]')) ? 'browser' : 'link'; };   // #browser, or a group inside it, opens the Browser panel
   links.forEach(l => l.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -24,8 +24,9 @@
     show(key);
   }));
   addEventListener('popstate', () => show(fromAddress()));
-  addEventListener('hashchange', () => show(fromAddress()));
-  show(fromAddress());
+  const jump = () => { const h = location.hash.slice(1), el = h && h !== 'browser' && document.getElementById(h); if (el) el.scrollIntoView(); };   // the group was hidden when the browser first tried to scroll to it
+  addEventListener('hashchange', () => { show(fromAddress()); jump(); });
+  show(fromAddress()); jump();
 })();
 
 // A tool's own page: a sample with three actions. The sample is the playground in result-only mode inside a frame; Edit opens the

@@ -3,6 +3,7 @@ title: "Hash generator and checker"
 description: "Get the MD5, SHA-1, SHA-2 and SHA-3 hashes, CRC-32 and NTLM of text or a file, with HMAC and a box to check a hash you were given."
 area: browser
 browser_tool: hash-generator
+group: security
 category: Browser tools
 tags: [tool, security]
 wide: true

@@ -3,6 +3,7 @@ title: "Crop PDF pages"
 description: "Cut margins off the pages of a PDF."
 area: browser
 browser_tool: crop-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

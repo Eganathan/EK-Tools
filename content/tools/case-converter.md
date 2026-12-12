@@ -3,6 +3,7 @@ title: "Case converter"
 description: "See text in every style at once: camelCase, snake_case, kebab-case, Title Case and more."
 area: browser
 browser_tool: case-converter
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

@@ -1,6 +1,6 @@
 ---
 title: "Browser tools"
-description: "Tools that work on a file you choose, on your device. Nothing is uploaded: the page reads the file, does the work and offers the result for download."
+description: "Tools that work on a file or some text you give them, on your device. Nothing is uploaded: the page does the work and shows or offers the result."
 url: /browser/
 type: browser-index
 # Reached by its address, not listed: it is left out of the home page, the lists, the search and the sitemap while the area is hidden.

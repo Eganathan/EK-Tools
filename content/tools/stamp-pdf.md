@@ -3,6 +3,7 @@ title: "Watermark or stamp a PDF"
 description: "Put text such as DRAFT, CONFIDENTIAL or a name on the pages of a PDF."
 area: browser
 browser_tool: stamp-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

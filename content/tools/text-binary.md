@@ -3,6 +3,7 @@ title: "Text to binary, hex and decimal"
 description: "See the bytes of text in binary, hex, decimal or octal, and turn bytes back into text."
 area: browser
 browser_tool: text-binary
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

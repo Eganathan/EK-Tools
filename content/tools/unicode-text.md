@@ -3,6 +3,7 @@ title: "Unicode character inspector"
 description: "See the code point, the bytes and the kind of every character in a text."
 area: browser
 browser_tool: unicode-text
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

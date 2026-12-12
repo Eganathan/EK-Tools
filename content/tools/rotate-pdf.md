@@ -3,6 +3,7 @@ title: "Rotate PDF pages"
 description: "Turn all or some pages of a PDF by a quarter turn."
 area: browser
 browser_tool: rotate-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

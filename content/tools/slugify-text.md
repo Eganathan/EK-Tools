@@ -3,6 +3,7 @@ title: "Slug generator"
 description: "Turn a title into a clean, URL-friendly slug."
 area: browser
 browser_tool: slugify-text
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

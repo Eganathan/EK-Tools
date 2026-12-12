@@ -1,0 +1,13 @@
+{{- /* The groups of the Browser tools area, for the home panel and the /browser/ index. Input: the list of browser tool pages. Returns: a list of (id, title, symbol, blurb, pages), in the order of data/browser_groups.yaml; groups with no tools are left out, and a tool with an unknown group is shown last so that it is never lost (a test also fails on it). */ -}}
+{{- $tools := . -}}
+{{- $groups := slice -}}
+{{- $known := slice -}}
+{{- range site.Data.browser_groups -}}
+  {{- $known = $known | append .id -}}
+  {{- $pages := where $tools "Params.group" .id -}}
+  {{- if $pages }}{{ $groups = $groups | append (dict "id" (printf "b-%s" .id) "title" .title "symbol" .symbol "blurb" .blurb "pages" $pages) }}{{ end -}}
+{{- end -}}
+{{- $other := slice -}}
+{{- range $tools }}{{ if not (in $known .Params.group) }}{{ $other = $other | append . }}{{ end }}{{ end -}}
+{{- if $other }}{{ $groups = $groups | append (dict "id" "b-other" "title" "More" "symbol" "↗" "blurb" "" "pages" $other) }}{{ end -}}
+{{- return $groups -}}

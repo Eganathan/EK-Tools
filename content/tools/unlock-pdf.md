@@ -3,6 +3,7 @@ title: "Unlock a PDF"
 description: "Remove the password from a PDF you can already open, and save a copy without it."
 area: browser
 browser_tool: unlock-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

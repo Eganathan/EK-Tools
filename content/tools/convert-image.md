@@ -3,6 +3,7 @@ title: "Convert images"
 description: "Change pictures between JPEG, PNG and WebP, and choose the quality."
 area: browser
 browser_tool: convert-image
+group: pictures
 category: Browser tools
 tags: [tool, images]
 wide: true

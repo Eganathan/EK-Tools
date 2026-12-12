@@ -3,6 +3,7 @@ title: "Merge PDFs"
 description: "Join several PDFs into one, in the order you choose."
 area: browser
 browser_tool: merge-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

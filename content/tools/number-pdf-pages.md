@@ -3,6 +3,7 @@ title: "Add page numbers to a PDF"
 description: "Put page numbers on the pages of a PDF, in the style and place you choose."
 area: browser
 browser_tool: number-pdf-pages
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

@@ -3,6 +3,7 @@ title: "NATO phonetic alphabet speller"
 description: "Spell a name or a code out with Alfa, Bravo, Charlie."
 area: browser
 browser_tool: nato-alphabet
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

@@ -3,6 +3,7 @@ title: "Remove location data"
 description: "Take the hidden details out of a photo before you share it: where it was taken, the camera and the time."
 area: browser
 browser_tool: remove-location-data
+group: pictures
 category: Browser tools
 tags: [tool, privacy, images]
 wide: true

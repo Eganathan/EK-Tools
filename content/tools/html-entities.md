@@ -3,6 +3,7 @@ title: "HTML entity escape and unescape"
 description: "Make text safe for HTML, or turn &amp; and &#169; back into characters."
 area: browser
 browser_tool: html-entities
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

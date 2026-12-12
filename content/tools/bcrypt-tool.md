@@ -3,6 +3,7 @@ title: "Bcrypt hash generator and checker"
 description: "Make a bcrypt hash of a password, or check whether a password matches a bcrypt hash."
 area: browser
 browser_tool: bcrypt-tool
+group: security
 category: Browser tools
 tags: [tool, security]
 wide: true

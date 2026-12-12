@@ -3,6 +3,7 @@ title: "Add text to images"
 description: "Write a caption, a credit or a repeated watermark on pictures."
 area: browser
 browser_tool: add-text-to-image
+group: pictures
 category: Browser tools
 tags: [tool, images]
 wide: true

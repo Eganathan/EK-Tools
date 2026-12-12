@@ -4,10 +4,13 @@
 <section class="tp-head" style="margin:8px 0 24px">
   <p class="eyebrow">Your files, on your device</p>
   <h1 style="margin:0;font-size:var(--ek-fs-h1-article);font-weight:800;letter-spacing:-.035em;line-height:1.1">{{ .Title }}</h1>
-  <p class="tp-desc">{{ .Description }}{{ if not .Params.credits }} A photo can carry where it was taken: these tools run on your device, so you never have to hand the file to anyone to clean it.{{ end }}</p>
+  <p class="tp-desc">{{ .Description }}{{ if not .Params.credits }} These tools run on your device, so you never have to hand a file, a password or a token to anyone.{{ end }}</p>
 </section>
-{{ if .Params.credits }}<div class="tp-desc">{{ .Content }}</div>{{ else }}<div class="reference-grid">
-  {{- range .Params.tools }}{{ with site.GetPage (printf "/tools/%s" .) }}{{ partial "tool-card.html" . }}{{ end }}{{ end }}
-</div>
+{{ if .Params.credits }}<div class="tp-desc">{{ .Content }}</div>{{ else }}
+{{- $listed := slice }}{{ range .Params.tools }}{{ with site.GetPage (printf "/tools/%s" .) }}{{ $listed = $listed | append . }}{{ end }}{{ end }}
+{{- $groups := partial "browser-groups.html" $listed }}
+<nav class="tp-chips" aria-label="Groups">{{ range $groups }}<a class="tag" href="#{{ .id }}">{{ .title }} <span class="count">{{ len .pages }}</span></a>{{ end }}</nav>
+{{ range $groups }}<section class="reference-group" id="{{ .id }}"><div class="section-heading"><h2>{{ .title }}</h2><span class="count">{{ len .pages }}</span></div>{{ with .blurb }}<p class="tp-desc">{{ . }}</p>{{ end }}
+  <div class="reference-grid">{{ range .pages.ByTitle }}{{ partial "tool-card.html" . }}{{ end }}</div></section>{{ end }}
 <p class="tp-desc" style="margin-top:28px"><a href="{{ "/browser/credits/" | relURL }}">Credits: the third-party code these tools use</a></p>{{ end }}
 {{ end }}

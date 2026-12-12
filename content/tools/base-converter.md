@@ -3,6 +3,7 @@ title: "Number base converter"
 description: "Convert a whole number between binary, octal, decimal, hexadecimal and any base up to 36."
 area: browser
 browser_tool: base-converter
+group: numbers
 category: Browser tools
 tags: [tool, text]
 wide: true

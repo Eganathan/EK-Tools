@@ -3,6 +3,7 @@ title: "URL encoder and decoder"
 description: "Percent-encode text for a web address, or decode %20-style text back."
 area: browser
 browser_tool: url-encoder
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

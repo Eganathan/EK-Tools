@@ -3,6 +3,7 @@ title: "Roman numeral converter"
 description: "Turn numbers into Roman numerals and back."
 area: browser
 browser_tool: roman-numerals
+group: numbers
 category: Browser tools
 tags: [tool, text]
 wide: true

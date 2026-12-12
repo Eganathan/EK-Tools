@@ -3,6 +3,7 @@ title: "Base64 encoder and decoder"
 description: "Turn text into Base64 and back, in the standard or the URL-safe form."
 area: browser
 browser_tool: base64-text
+group: text
 category: Browser tools
 tags: [tool, text]
 wide: true

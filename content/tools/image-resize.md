@@ -3,6 +3,7 @@ title: "Resize and compress images"
 description: "Make pictures smaller: change the size, the file type or the quality, or aim for a file size."
 area: browser
 browser_tool: image-resize
+group: pictures
 category: Browser tools
 tags: [tool, images]
 wide: true

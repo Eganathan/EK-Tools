@@ -3,6 +3,7 @@ title: "Extract, remove and reorder PDF pages"
 description: "Keep, delete or rearrange the pages of a PDF."
 area: browser
 browser_tool: organize-pdf
+group: pdf
 category: Browser tools
 tags: [tool, pdf]
 wide: true

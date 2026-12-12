@@ -3,6 +3,7 @@ title: "JWT reader, checker and maker"
 description: "Read a JSON Web Token, check its signature with a secret or a public key, or make one."
 area: browser
 browser_tool: jwt-tool
+group: security
 category: Browser tools
 tags: [tool, security]
 wide: true
