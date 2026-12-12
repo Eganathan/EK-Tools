@@ -2,10 +2,6 @@
 title: "Remove location data"
 description: "Take the hidden details out of a photo before you share it: where it was taken, the camera and the time. Done on your device; the picture is never uploaded."
 area: browser
-# Hidden for now: not in the home page, the lists or the search, but the page itself still works. Remove the next three lines to show the Browser tools area.
-_build:
-  list: never
-  render: always
 browser_tool: remove-location-data
 category: Browser tools
 tags: [tool, privacy, images]

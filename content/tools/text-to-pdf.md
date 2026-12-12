@@ -2,10 +2,6 @@
 title: "Text to PDF"
 description: "Turn plain text or simple Markdown into a PDF with page numbers, in the page size, font and margin you choose. Done on your device."
 area: browser
-# Hidden for now: not in the home page, the lists or the search, but the page itself still works. Remove the next three lines to show the Browser tools area.
-_build:
-  list: never
-  render: always
 browser_tool: text-to-pdf
 category: Browser tools
 tags: [tool, pdf, text]

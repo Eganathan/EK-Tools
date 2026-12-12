@@ -2,10 +2,6 @@
 title: "Resize and compress images"
 description: "Make pictures smaller: change the size, the file type or the quality, or aim for a file size. Done on your device; nothing is uploaded."
 area: browser
-# Hidden for now: not in the home page, the lists or the search, but the page itself still works. Remove the next three lines to show the Browser tools area.
-_build:
-  list: never
-  render: always
 browser_tool: image-resize
 category: Browser tools
 tags: [tool, images]
