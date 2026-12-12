@@ -33,3 +33,14 @@ test('no playground stub is left without a tool', () => {
   const stubs = readdirSync(path.join(root, 'content/play')).filter(f => f.endsWith('.md') && f !== '_index.md').map(f => f.replace(/\.md$/, ''));
   for (const s of stubs) assert.ok(toolIds.includes(s), `content/play/${s}.md has no tool`);
 });
+
+test('the /browser/ index lists exactly the browser tools that exist, and is reached by address only', () => {
+  const index = readFileSync(path.join(root, 'content/browser.md'), 'utf8'), fm = front(index);
+  assert.equal(field(fm, 'url'), '/browser/');
+  assert.match(fm, /^\s+list: never/m, 'it must stay out of the lists while the area is hidden');
+  const listed = (fm.match(/^tools: \[(.*)\]/m) ?? [])[1].split(',').map(s => s.trim()).filter(Boolean).sort();
+  const browserPages = readdirSync(path.join(root, 'content/tools')).filter(f => f.endsWith('.md'))
+    .map(f => front(readFileSync(path.join(root, 'content/tools', f), 'utf8'))).map(fm => field(fm, 'browser_tool')).filter(Boolean).sort();
+  assert.deepEqual(listed, browserPages, 'the index and the browser tool pages differ');
+  for (const id of listed) assert.ok(existsSync(path.join(root, 'static/browser', id, 'page.mjs')), `${id} has no page script`);
+});

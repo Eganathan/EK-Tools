@@ -1,0 +1,11 @@
+---
+title: "Browser tools"
+description: "Tools that work on a file you choose, on your device. Nothing is uploaded: the page reads the file, does the work and offers the result for download."
+url: /browser/
+type: browser-index
+# Reached by its address, not listed: it is left out of the home page, the lists, the search and the sitemap while the area is hidden.
+_build:
+  render: always
+  list: never
+tools: [remove-location-data, image-to-pdf, text-to-pdf, image-resize, qr-scanner]
+---

@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{ partial "page-top.html" . }}
+{{- /* The index of the browser tools, reached by its address while the Browser tools area is hidden from the home page. The tools are listed in this page's front matter. */ -}}
+<section class="tp-head" style="margin:8px 0 24px">
+  <p class="eyebrow">Your files, on your device</p>
+  <h1 style="margin:0;font-size:var(--ek-fs-h1-article);font-weight:800;letter-spacing:-.035em;line-height:1.1">{{ .Title }}</h1>
+  <p class="tp-desc">{{ .Description }} A photo can carry where it was taken: these tools run on your device, so you never have to hand the file to anyone to clean it.</p>
+</section>
+<div class="reference-grid">
+  {{- range .Params.tools }}{{ with site.GetPage (printf "/tools/%s" .) }}{{ partial "tool-card.html" . }}{{ end }}{{ end }}
+</div>
+{{ end }}
