@@ -788,8 +788,9 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tt-meter { height:6px;border-radius:var(--ek-radius-pill);background:var(--ek-border);overflow:hidden;margin:4px 0; }
 .tt-meter > span { display:block;height:100%;background:var(--ek-accent);transition:width .2s; }
 .tt-tabs { display:flex;gap:6px;margin:16px 0 0; }
-.tt-tabs button[aria-pressed=true] { background:var(--ek-accent);color:#fff;border-color:var(--ek-accent); }
-.tt-good { color:#2f9e6b; } .tt-bad { color:var(--ek-danger); } .tt-warn { color:#b7791f; }
+.tt-tabs button[aria-pressed=true] { background:var(--ek-accent);color:var(--ek-bg);border-color:var(--ek-accent); }   /* the accent is light in the dark theme and dark in the light one, so the text takes the page colour */
+.tt-good { color:#3fbf8a; } .tt-bad { color:var(--ek-danger); } .tt-warn { color:#d9a441; }
+:root[data-theme=light] .tt-good { color:#17663f; } :root[data-theme=light] .tt-warn { color:#7a5200; }
 .tt-kv { display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;font-size:14px; }
 .tt-kv dt { color:var(--ek-muted); } .tt-kv dd { margin:0;overflow-wrap:anywhere; }
 .tt-json { margin:6px 0;padding:10px 12px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);background:var(--ek-surface);font-family:var(--ek-font-mono,ui-monospace,monospace);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere; }
@@ -808,3 +809,6 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tp-chips .count { color:var(--ek-muted); }
 .reference-group[id^="b-"] { scroll-margin-top:96px;margin-bottom:36px; }
 .reference-group[id^="b-"] > .tp-desc { margin:-6px 0 16px; }
+
+/* Sliders are a tap target too: at least 24 px tall on a phone (WCAG 2.2, target size). */
+.ft-opts input[type=range] { min-height:28px;width:100%;accent-color:var(--ek-accent); }
