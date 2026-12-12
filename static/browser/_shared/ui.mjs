@@ -33,3 +33,18 @@ export async function toCanvas(file, { maxSide = 0, background = '#fff' } = {}) 
   return canvas;
 }
 export const canvasBlob = (canvas, type, quality) => new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('The browser could not make that file type.'))), type, quality));
+
+// A progress bar with a sentence, for a step that takes time. show(text, fraction) fills the bar (fraction 0 to 1); show(text) with no
+// fraction shows a moving bar. The sentence is announced to screen readers. hide() removes it.
+export function progress(parent) {
+  const el = document.createElement('div');
+  el.className = 'ft-progress'; el.hidden = true;
+  el.innerHTML = '<span class="ft-progress-track" aria-hidden="true"><span class="ft-progress-bar"></span></span><span class="ft-progress-text" role="status" aria-live="polite"></span>';
+  parent.append(el);
+  const bar = el.querySelector('.ft-progress-bar'), text = el.querySelector('.ft-progress-text');
+  return {
+    el,
+    show(message, fraction) { el.hidden = false; text.textContent = message; el.classList.toggle('is-indeterminate', fraction == null); bar.style.width = fraction == null ? '' : `${Math.round(Math.max(0, Math.min(1, fraction)) * 100)}%`; },
+    hide() { el.hidden = true; text.textContent = ''; },
+  };
+}

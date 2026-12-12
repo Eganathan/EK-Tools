@@ -1,6 +1,6 @@
 // Resize, convert and compress pictures on your device. Each picture is drawn on a canvas and saved again, so the hidden details
 // (location, camera, time) are gone from the copy. Nothing is uploaded.
-import { esc, kb, dropzone, makeUrl, toCanvas, canvasBlob } from '../_shared/ui.mjs';
+import { esc, kb, dropzone, makeUrl, toCanvas, canvasBlob, progress } from '../_shared/ui.mjs';
 import { fitSize, outputType, searchQuality, outName } from './logic.mjs';
 
 export function mount(root) {
@@ -30,7 +30,8 @@ export function mount(root) {
 
   async function process(file) {
     const li = document.createElement('li'); li.className = 'ft-item'; list.prepend(li);
-    li.innerHTML = `<div class="ft-body"><strong>${esc(file.name)}</strong> <span class="ft-size">${kb(file.size)}</span><p class="ft-status">Working…</p></div>`;
+    li.innerHTML = `<div class="ft-body"><strong>${esc(file.name)}</strong> <span class="ft-size">${kb(file.size)}</span></div>`;
+    const bar = progress(li.querySelector('.ft-body')); bar.show('Working…');
     try {
       const opts = { mode: q('[data-mode]').value, side: Number(q('[data-side]').value), percent: Number(q('[data-percent]').value), width: Number(q('[data-width]').value) || 0, height: Number(q('[data-height]').value) || 0 };
       const full = await toCanvas(file, { background: null });

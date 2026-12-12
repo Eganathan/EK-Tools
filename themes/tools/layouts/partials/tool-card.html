@@ -1,5 +1,6 @@
 <a class="reference-card panel hover-card" href="{{ .RelPermalink }}" data-reference data-search-text="{{ .Title }} {{ .Description }} {{ delimit (.Params.tags | default slice) " " }}">
   <div class="reference-card-heading"><h3>{{ .Title }}</h3><span aria-hidden="true">↗</span></div>
   <p>{{ .Description | default (.Summary | plainify) | truncate 115 }}</p>
+  {{ if eq .Params.area "browser" }}<span class="badge-local" title="The file never leaves your device"><svg viewBox="0 0 24 24" aria-hidden="true" class="badge-icon"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>On your device</span>{{ end }}
   {{ with .Params.tags }}<div class="tag-list">{{ range first 3 . }}<span class="tag">{{ . }}</span>{{ end }}</div>{{ end }}
 </a>

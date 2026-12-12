@@ -4,7 +4,7 @@
 {{ if .Params.browser_tool }}
 {{- /* A browser tool: the article on the left; on the right a page that works on a file you choose, on your device (static/browser/<id>/page.mjs). */ -}}
 <section class="sim{{ if .Params.wide }} is-wide{{ end }}">
-  <header class="sim-head"><p class="eyebrow">{{ with .Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ .Title }}</h1>{{ with .Description }}<p class="sim-desc">{{ . }}</p>{{ end }}</header>
+  <header class="sim-head"><p class="eyebrow">{{ with .Params.category }}{{ . }} / {{ end }}Tool</p><h1>{{ .Title }}</h1>{{ with .Description }}<p class="sim-desc">{{ . }}</p>{{ end }}<span class="badge-local" title="The file never leaves your device"><svg viewBox="0 0 24 24" aria-hidden="true" class="badge-icon"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>On your device: nothing is uploaded</span></header>
   <div class="sim-article">
     <div class="prose">{{ .Content }}</div>
     <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ .File.Path }}" target="_blank" rel="noopener">Raw ↗</a></p>

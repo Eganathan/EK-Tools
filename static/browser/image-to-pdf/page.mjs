@@ -1,5 +1,5 @@
 // Pictures to one PDF, in the order you choose. JPEGs go in as they are; other pictures are drawn once and saved as JPEG.
-import { esc, kb, dropzone, makeUrl, dropUrl, toCanvas, canvasBlob } from '../_shared/ui.mjs';
+import { esc, kb, dropzone, makeUrl, dropUrl, toCanvas, canvasBlob, progress } from '../_shared/ui.mjs';
 import { imagesToPdf, jpegInfo } from '../_shared/pdf.mjs';
 import { clean } from '../remove-location-data/logic.mjs';
 
@@ -19,7 +19,7 @@ export function mount(root) {
     <p class="ft-note">Pictures stay on this device. A JPEG is put into the PDF exactly as it is, so there is no loss of quality; other types (PNG, WebP, GIF) are saved once as a high-quality JPEG, and transparent areas turn white. Photos that are turned by a rotation flag are turned the right way up first.</p>`;
   dropzone(root, { title: 'Choose pictures', hint: 'or drop them here. JPEG, PNG, WebP or GIF. They stay on this device.', accept: 'image/*', match: f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name), onFiles: add });
   root.append(panel);
-  const q = s => panel.querySelector(s), list = q('[data-list]'), status = q('[data-status]'), result = q('[data-result]');
+  const q = s => panel.querySelector(s), list = q('[data-list]'), status = q('[data-status]'), result = q('[data-result]'), bar = progress(panel);
   function add(files) { for (const file of files) items.push({ file, url: makeUrl(file) }); draw(); }
   function draw() {
     list.innerHTML = items.map((it, i) => `<li class="ft-item" data-i="${i}"><img class="ft-thumb" alt="" src="${it.url}"><div class="ft-body"><strong>${i + 1}. ${esc(it.file.name)}</strong> <span class="ft-size">${kb(it.file.size)}</span><p class="ft-actions">
@@ -50,13 +50,13 @@ export function mount(root) {
     const btn = q('[data-make]'); btn.disabled = true; result.innerHTML = '';
     try {
       const images = [];
-      for (const [i, it] of items.entries()) { status.textContent = `Reading picture ${i + 1} of ${items.length}…`; images.push(await prepare(it.file)); }
-      status.textContent = 'Building the PDF…';
+      for (const [i, it] of items.entries()) { bar.show(`Reading picture ${i + 1} of ${items.length}…`, i / items.length); images.push(await prepare(it.file)); }
+      bar.show('Building the PDF…');
       const r = imagesToPdf(images, { size: q('[data-size]').value, margin: Number(q('[data-margin]').value), title: q('[data-title]').value.trim() });
       const url = makeUrl(new Blob([r.bytes], { type: 'application/pdf' }));
-      status.textContent = '';
+      bar.hide(); status.textContent = '';
       result.innerHTML = `<p><strong>Done:</strong> ${r.pages} page${r.pages === 1 ? '' : 's'}, ${kb(r.bytes.length)}.</p><p><a class="ek-btn" href="${url}" download="pictures.pdf">Download pictures.pdf</a></p>`;
-    } catch (err) { status.textContent = ''; result.innerHTML = `<p class="ft-bad">${esc(err.message || 'Something went wrong.')} A picture the browser cannot read (for example HEIC outside Safari) cannot be used.</p>`; }
+    } catch (err) { bar.hide(); status.textContent = ''; result.innerHTML = `<p class="ft-bad">${esc(err.message || 'Something went wrong.')} A picture the browser cannot read (for example HEIC outside Safari) cannot be used.</p>`; }
     btn.disabled = false;
   });
 }
