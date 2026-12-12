@@ -41,12 +41,12 @@
       frame.src = `${play}#${link}&mode=present&credit=off`;
       edit.href = `${play}#${link}`; prev.href = `${play}#${link}&mode=present`;
       note.textContent = s.note || '';
-      chips.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      const pick = chips.querySelector('select'); if (pick) pick.value = String(i);
       copy.dataset.url = new URL(`${play}#${link}`, location.href).href;
       copy.textContent = 'Copy link';
     };
-    chips.innerHTML = samples.length > 1 ? samples.map((s, i) => `<button type="button" class="ek-btn ek-btn-sm" aria-pressed="false" data-i="${i}">${esc(s.label)}</button>`).join('') : '';
-    chips.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) set(Number(b.dataset.i)); });
+    chips.innerHTML = samples.length > 1 ? `<label class="sample-pick"><span>Sample</span><select class="ek-select" aria-label="Choose a sample">${samples.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join('')}</select></label>` : '';
+    chips.querySelector('select')?.addEventListener('change', e => set(Number(e.target.value)));
     copy.addEventListener('click', () => navigator.clipboard?.writeText(copy.dataset.url).then(() => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy link'; }, 1800); }, () => { copy.textContent = 'Could not copy'; }));
     card.classList.add('is-live'); frameBox.hidden = false; q('[data-actions]').hidden = false;
     set(0);

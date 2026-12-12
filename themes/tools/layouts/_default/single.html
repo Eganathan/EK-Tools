@@ -36,8 +36,10 @@
       <div><dt>Command line</dt><dd><code>curl -s {{ "cli.mjs" | absURL }} | node - {{ $d.tool }} {{ $d.cli_example | default "" }}</code></dd></div>
       <div><dt>For agents</dt><dd><a href="{{ "/index.json" | relURL }}">Registry entry</a> · <a href="{{ "/llms.txt" | relURL }}">llms.txt</a></dd></div>
     </dl>
-    {{ with $related }}<section class="tp-related" aria-label="Related tools"><h2>Related tools</h2><div class="reference-grid">{{ range . }}{{ partial "tool-card.html" . }}{{ end }}</div></section>{{ end }}
     <div class="prose tp-article">{{ $.Content }}</div>
+    {{ with $related }}<section class="tp-related" aria-label="Related tools"><h2>Related tools</h2><div class="reference-grid">{{ range . }}{{ partial "tool-card.html" . }}{{ end }}</div></section>{{ end }}
+    {{ $topics := complement (slice "tool") ($.Params.tags | default slice) }}
+    {{ with $topics }}<section class="tp-topics" aria-label="Related topics"><h2>Related topics</h2><ul class="tag-list">{{ range . }}<li><a class="tag" href="{{ printf "/tags/%s/" (. | urlize) | relURL }}">{{ . }}</a></li>{{ end }}</ul></section>{{ end }}
     <p class="sim-edit"><a href="https://raw.githubusercontent.com/Eganathan/{{ $repo }}/master/content/{{ $.File.Path }}" target="_blank" rel="noopener">Raw ↗</a></p>
   </div>
   <aside class="tp-side" aria-label="Sample">

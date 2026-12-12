@@ -769,3 +769,12 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .sample-card { padding:16px 16px 14px; }
 .is-embedded,.is-embedded body { background:var(--ek-surface) !important; }
 .is-embedded body::before,.is-embedded body::after,.is-embedded main::before,.is-embedded main::after { display:none !important; }
+
+/* One dropdown for the samples, not a row of chips; related tools and topics sit at the bottom of the page. */
+.sample-pick { display:grid;gap:4px;width:100%; }
+.sample-pick span { font-size:12px;font-weight:600;color:var(--ek-muted); }
+.sample-pick .ek-select { width:100%;min-height:38px; }
+.tp-related,.tp-topics { margin:32px 0 0; }
+.tp-topics h2 { font-size:1.1rem;margin:0 0 10px; }
+.tp-topics .tag-list { list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px; }
+.tp--hero .tp-article { order:3; } .tp--hero .tp-related { order:4; } .tp--hero .tp-topics { order:5; } .tp--hero .sim-edit { order:6; }
