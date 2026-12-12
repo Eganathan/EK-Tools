@@ -812,3 +812,9 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 
 /* Sliders are a tap target too: at least 24 px tall on a phone (WCAG 2.2, target size). */
 .ft-opts input[type=range] { min-height:28px;width:100%;accent-color:var(--ek-accent); }
+
+/* A picture drawn by a tool (such as the bands of a resistor), above its value. */
+.tt-figure { margin:14px 0 6px;display:grid;gap:4px;justify-items:start; }
+.tt-figure svg { max-width:100%;height:auto;background:var(--ek-surface);border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);padding:10px; }
+.tt-figure figcaption { font-size:13px;color:var(--ek-muted); }
+.ft-opts [hidden], .ft-field[hidden] { display:none !important; }

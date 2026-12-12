@@ -15,6 +15,10 @@
   title: Identifiers and one-time codes
   symbol: "#"
   blurb: UUIDs, ULIDs and one-time login codes.
+- id: web
+  title: Web and developer
+  symbol: "⌥"
+  blurb: Status codes, URLs, regular expressions, schedules and permissions.
 - id: text
   title: Text and encoding
   symbol: "✎"
@@ -23,3 +27,7 @@
   title: Numbers and colour
   symbol: "∑"
   blurb: Number bases, roman numerals, colours and temperatures.
+- id: electronics
+  title: Electronics
+  symbol: "Ω"
+  blurb: Colour codes and printed codes for resistors and capacitors.
