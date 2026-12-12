@@ -699,3 +699,61 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 /* A result that is wider than its box scrolls inside it, and a shadow at the edge shows that there is more. */
 .tb-wrap { background:linear-gradient(to right,var(--ek-surface) 30%,transparent) 0 0,linear-gradient(to left,var(--ek-surface) 30%,transparent) 100% 0,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.45),transparent) 0 0,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.45),transparent) 100% 0;background-repeat:no-repeat;background-size:36px 100%,36px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll; }
 .tb-wrap:focus-visible { outline:2px solid var(--ek-accent);outline-offset:2px; }
+
+/* A tool's own page: information on the left, a sample with three actions on the right. */
+.tp { display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,480px);gap:8px 40px;align-items:start;margin:0 0 48px; }
+.tp-main { min-width:0; }
+.tp-side { position:sticky;top:96px; }
+.tp-head { margin:8px 0 14px; }
+.tp-head h1 { margin:0;font-size:var(--ek-fs-h1-article);font-weight:800;letter-spacing:-.035em;line-height:1.1; }
+.tp-desc { margin:8px 0 0;color:var(--ek-muted);max-width:60ch;font-size:1.05rem; }
+.tp-props { display:grid;gap:0;margin:20px 0;border:1px solid var(--ek-border);border-radius:var(--ek-radius-m);overflow:hidden; }
+.tp-props > div { display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:10px 14px;border-top:1px solid var(--ek-border);font-size:14px; }
+.tp-props > div:first-child { border-top:0; }
+.tp-props dt { color:var(--ek-muted);font-weight:600; }
+.tp-props dd { margin:0;min-width:0;overflow-wrap:anywhere; }
+.tp-props code { font-size:12.5px; }
+.tp-related { margin:28px 0; }
+.tp-related h2 { font-size:1.1rem;margin:0 0 12px; }
+.tp-related .reference-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
+.tp-article .prose h2,.tp-article h2 { margin-top:28px; }
+.sample-card { padding:16px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-l);background:var(--ek-surface); }
+.sample-title { margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ek-muted); }
+.sample-chips { display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px; }
+.sample-chips:empty { display:none; }
+.sample-chips [aria-pressed=true] { background:var(--ek-button-fill);color:var(--ek-button-text);border-color:transparent; }
+.sample-note { margin:0 0 12px;font-size:13px;color:var(--ek-muted);min-height:1.3em; }
+.sample-card.is-live .sample-list { display:none; }
+.sample-list { margin:0;padding-left:18px;font-size:14px; }
+.sample-frame iframe { width:100%;height:320px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-m);background:var(--ek-panel);display:block; }
+.sample-actions { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px; }
+.sample-actions .ek-btn { justify-content:center;text-align:center; }
+@media (max-width:980px) { .tp { grid-template-columns:minmax(0,1fr);grid-template-areas:"main" ;gap:16px; } .tp-side { position:static;order:-1; } .tp-main { display:contents; } .tp-head { order:-2; } }
+@media (max-width:560px) { .tp-props > div { grid-template-columns:1fr;gap:2px; } }
+/* The playground: a slim bar back to the tool's own page, then the tool. */
+.play-bar { display:flex;align-items:center;gap:12px;margin:14px 0 4px; }
+.play-tag { font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ek-muted); }
+.sim.is-play .sim-head { margin:4px 0 12px; }
+
+/* Inside the sample card the frame shows only the result: no back bar, title, result bar or credit line. */
+.is-embedded .play-bar,.is-embedded .sim.is-play .sim-head,.is-embedded .sim.is-play .sim-bar { display:none; }
+.is-embedded .sim.is-play { margin:0; }
+.sample-note { min-height:0; }
+.sample-note:empty { display:none; }
+@media (max-width:640px) { body:has(.tp) .ek-subnav { display:none; } }
+
+/* Layout B (a candidate): the sample is the first thing under the title, full width; the properties and related tools follow. */
+.tp.tp--hero { grid-template-columns:minmax(0,1fr);gap:16px; }
+.tp--hero .tp-main { display:contents; }
+.tp--hero .tp-head { order:0; }
+.tp--hero .tp-side { order:1;position:static; }
+.tp--hero .tp-props { order:2;margin:8px 0; }
+.tp--hero .tp-related { order:3; }
+.tp--hero .tp-article { order:4; }
+.tp--hero .sim-edit { order:5; }
+.tp--hero .sample-card { padding:18px 20px; }
+.tp--hero .sample-frame iframe { height:380px; }
+.tp--hero .sample-actions { max-width:520px; }
+.tp--hero .tp-props { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tp--hero .tp-props > div { border-top:0;border-bottom:1px solid var(--ek-border); }
+@media (max-width:760px) { .tp--hero .tp-props { grid-template-columns:minmax(0,1fr); } }

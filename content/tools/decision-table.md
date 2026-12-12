@@ -2,6 +2,7 @@
 title: "Decision table"
 description: "Yes/no conditions and the outcome for each combination, with the combinations no rule covers and the rules that disagree flagged."
 tool: decision-table
+page_style: playground
 edit_first: true
 category: Design and decisions
 tags: [tool, design, testing]
@@ -19,10 +20,6 @@ wide: true
 - **Missing:** a combination that no rule covers is added as a row with no outcome and flagged.
 - **Conflict:** two rules that cover the same combination with different outcomes are flagged.
 - **Either:** a `-` means either answer, so one rule can stand for several combinations.
-
-## Try it
-
-{{< example-links "decision-table" >}}
 
 ## Inputs
 

@@ -27,3 +27,39 @@
   addEventListener('hashchange', () => show(fromAddress()));
   show(fromAddress());
 })();
+
+// A tool's own page: a sample with three actions. The sample is the playground in result-only mode inside a frame; Edit opens the
+// playground with the same sample, Preview opens the result alone, Copy puts the playground link on the clipboard.
+(() => {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  for (const card of document.querySelectorAll('[data-sample-card]')) {
+    const samples = JSON.parse(card.dataset.samples), play = card.dataset.play, q = s => card.querySelector(s);
+    const frameBox = q('[data-frame]'), frame = frameBox.querySelector('iframe'), chips = q('[data-chips]'), note = q('[data-note]');
+    const edit = q('[data-edit]'), prev = q('[data-preview]'), copy = q('[data-copy]');
+    const set = i => {
+      const s = samples[i], link = String(s.link).replace(/^\?/, '');
+      frame.src = `${play}#${link}&mode=present&credit=off`;
+      edit.href = `${play}#${link}`; prev.href = `${play}#${link}&mode=present`;
+      note.textContent = s.note || '';
+      chips.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      copy.dataset.url = new URL(`${play}#${link}`, location.href).href;
+      copy.textContent = 'Copy link';
+    };
+    chips.innerHTML = samples.length > 1 ? samples.map((s, i) => `<button type="button" class="ek-btn ek-btn-sm" aria-pressed="false" data-i="${i}">${esc(s.label)}</button>`).join('') : '';
+    chips.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) set(Number(b.dataset.i)); });
+    copy.addEventListener('click', () => navigator.clipboard?.writeText(copy.dataset.url).then(() => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy link'; }, 1800); }, () => { copy.textContent = 'Could not copy'; }));
+    card.classList.add('is-live'); frameBox.hidden = false; q('[data-actions]').hidden = false;
+    set(0);
+  }
+  // The frame reports how tall the result is.
+  addEventListener('message', e => {
+    if (e.data?.type !== 'ek-tool-size') return;
+    for (const f of document.querySelectorAll('[data-sample-card] iframe')) if (f.contentWindow === e.source) f.style.height = `${Math.max(220, Math.min(560, e.data.height))}px`;
+  });
+})();
+
+// Trying layouts side by side: ?layout=hero puts the sample on top, full width.
+(() => {
+  const tp = document.querySelector('.tp'); if (!tp) return;
+  if (new URLSearchParams(location.search).get('layout') === 'hero') tp.classList.add('tp--hero');
+})();

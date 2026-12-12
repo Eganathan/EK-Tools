@@ -2,6 +2,7 @@
 title: "QR code and barcode"
 description: "Make a QR code, Code 128, Code 39, EAN-13, EAN-8, UPC-A or ITF barcode from a link, with the check digit worked out, and save it as PNG or SVG."
 tool: barcode
+page_style: playground
 edit_first: true
 category: Design and decisions
 tags: [tool, qr, barcode, label, generator]
@@ -27,10 +28,6 @@ Each type takes a different kind of input:
 | Check digit only | digits | working out or checking a GTIN or SSCC number |
 
 For Wi-Fi, encode this text as a QR code, with your own name and password: `WIFI:T:WPA;S:network-name;P:password;;`. The password is then in the link and in the image, so share both with care.
-
-## Try it
-
-{{< example-links "barcode" >}}
 
 ## Save the image
 
