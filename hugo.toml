@@ -10,6 +10,9 @@ theme = "tools"
   author = "Eganathan R (Eknath)"
   siteid = "tools"
   repository = "EK-Tools"
+  # Tools is deliberately NOT tracked (owner's decision, 2026-12-12): its pages promise that the user's data never leaves the browser.
+  # If an ID is ever added, addresses are stripped of ?name=value and Tag Manager is refused (see the analytics partial).
+  analyticsStripQuery = true
 
 [markup]
   [markup.goldmark]
