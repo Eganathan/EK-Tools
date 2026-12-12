@@ -11,6 +11,10 @@
   title: Security
   symbol: "◈"
   blurb: Hashes, passwords, tokens and keys, worked out on your device.
+- id: ids
+  title: Identifiers and one-time codes
+  symbol: "#"
+  blurb: UUIDs, ULIDs and one-time login codes.
 - id: text
   title: Text and encoding
   symbol: "✎"
