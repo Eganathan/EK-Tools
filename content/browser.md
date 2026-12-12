@@ -7,5 +7,5 @@ type: browser-index
 _build:
   render: always
   list: never
-tools: [remove-location-data, image-to-pdf, text-to-pdf, image-resize, qr-scanner]
+tools: [remove-location-data, image-to-pdf, text-to-pdf, image-resize, qr-scanner, rotate-flip, crop-image, convert-image, adjust-image, add-text-to-image]
 ---
