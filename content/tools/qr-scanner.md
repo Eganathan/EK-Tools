@@ -1,6 +1,6 @@
 ---
 title: "QR code scanner"
-description: "Read a QR code or barcode from a picture or your camera and see what it holds, in plain words. Done on your device; nothing is uploaded."
+description: "Read a QR code or barcode from a picture or your camera and see what it holds, in plain words."
 area: browser
 browser_tool: qr-scanner
 category: Browser tools

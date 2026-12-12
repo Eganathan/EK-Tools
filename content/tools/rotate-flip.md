@@ -1,6 +1,6 @@
 ---
 title: "Rotate and flip images"
-description: "Turn pictures a quarter turn at a time, or mirror them. Done on your device; nothing is uploaded."
+description: "Turn pictures a quarter turn at a time, or mirror them."
 area: browser
 browser_tool: rotate-flip
 category: Browser tools

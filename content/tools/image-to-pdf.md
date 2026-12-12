@@ -1,6 +1,6 @@
 ---
 title: "Image to PDF"
-description: "Put pictures into one PDF, in the order you choose, with the page size and margin you want. Done on your device; the pictures are never uploaded."
+description: "Put pictures into one PDF, in the order you choose, with the page size and margin you want."
 area: browser
 browser_tool: image-to-pdf
 category: Browser tools

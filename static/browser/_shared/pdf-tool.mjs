@@ -8,10 +8,10 @@ import { loadPdfLib, openPdf, PdfProblem } from './pdf-ops.mjs';
 export const MAX_BYTES = 100 * 1024 * 1024, MAX_PAGES = 2000;   // the written limits (B-17)
 export const baseName = name => { const dot = name.lastIndexOf('.'); return (dot > 0 ? name.slice(0, dot) : name).replace(/[\\/:*?"<>|]+/g, '_'); };
 
-// spec: { optionsHtml, read(q) -> options, run(L, bytes, options, { name, pages, doc }) -> [{ bytes, suffix, note }], verb, button, note, onFile(q, info) }
+// spec: { open(L, bytes) -> page count or null (for tools that take locked files), optionsHtml, read(q) -> options, run(L, bytes, options, { name, pages, doc }) -> [{ bytes, suffix, note }], verb, button, note, onFile(q, info) }
 export function mountPdfTool(root, spec) {
   root.innerHTML = `
-    <fieldset class="ft-opts" data-opts>${spec.optionsHtml ?? ''}</fieldset>
+    <form data-form novalidate><fieldset class="ft-opts" data-opts>${spec.optionsHtml ?? ''}</fieldset></form>
     <div data-drop></div>
     <p><button type="button" class="ek-btn ek-btn-quiet" data-sample>Try with a sample PDF</button></p>
     <ul class="ft-list" data-list aria-live="polite"></ul>
@@ -24,7 +24,7 @@ export function mountPdfTool(root, spec) {
   const files = [];     // { file, bytes, pages, error }: the originals are never changed (B-14)
   let outputs = [], urls = [], token = 0;
 
-  const rowFor = f => `<li class="ft-item"><div class="ft-body"><strong>${esc(f.file.name)}</strong>${f.error ? `<p class="ft-bad">${esc(f.error)}</p>` : `<p>${f.pages} page${f.pages === 1 ? '' : 's'}, ${kb(f.file.size)}</p>`}${f.error ? '' : `${spec.combine ? '<button type="button" class="ek-btn ek-btn-quiet" data-up aria-label="Move up">↑ Up</button> <button type="button" class="ek-btn ek-btn-quiet" data-down aria-label="Move down">↓ Down</button> ' : ''}<button type="button" class="ek-btn ek-btn-quiet" data-remove>Remove</button>`}</div></li>`;
+  const rowFor = f => `<li class="ft-item"><div class="ft-body"><strong>${esc(f.file.name)}</strong>${f.error ? `<p class="ft-bad">${esc(f.error)}</p>` : `<p>${f.pages == null ? 'Locked PDF' : `${f.pages} page${f.pages === 1 ? '' : 's'}`}, ${kb(f.file.size)}</p>`}${f.error ? '' : `${spec.combine ? '<button type="button" class="ek-btn ek-btn-quiet" data-up aria-label="Move up">↑ Up</button> <button type="button" class="ek-btn ek-btn-quiet" data-down aria-label="Move down">↓ Down</button> ' : ''}<button type="button" class="ek-btn ek-btn-quiet" data-remove>Remove</button>`}</div></li>`;
   const draw = () => {
     list.innerHTML = files.map(rowFor).join('');
     const good = () => files.filter(f => !f.error);
@@ -44,7 +44,7 @@ export function mountPdfTool(root, spec) {
       try {
         if (file.size > MAX_BYTES) throw new PdfProblem(`This file is ${kb(file.size)}. The limit is ${kb(MAX_BYTES)}.`);
         f.bytes = new Uint8Array(await file.arrayBuffer());
-        const doc = await openPdf(L, f.bytes); f.pages = doc.getPageCount();
+        f.pages = spec.open ? await spec.open(L, f.bytes) : (await openPdf(L, f.bytes)).getPageCount();   // a tool for locked files supplies its own check and may not know the pages yet
         if (f.pages > MAX_PAGES) throw new PdfProblem(`This PDF has ${f.pages} pages. The limit is ${MAX_PAGES}.`);
       } catch (e) { f.error = e instanceof PdfProblem ? e.message : 'This file could not be read.'; }
       files.push(f);
@@ -87,6 +87,7 @@ export function mountPdfTool(root, spec) {
   dropzone(q('[data-drop]'), { title: 'Choose PDFs', hint: 'or drop them here. They stay on this device.', accept: 'application/pdf,.pdf', match: f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name), onFiles: add });
   q('[data-sample]').addEventListener('click', async () => add([await makeSamplePdf(await loadPdfLib())]));
   q('[data-make]').addEventListener('click', make);
+  q('[data-form]').addEventListener('submit', e => { e.preventDefault(); if (!q('[data-go]').hidden) make(); });   // Enter in a box does the work
   q('[data-zip]').addEventListener('click', () => {
     const note = q('[data-zipnote]'), url = makeUrl(new Blob([zipStore(outputs)], { type: 'application/zip' })), a = document.createElement('a');
     a.href = url; a.download = `pdfs-${spec.zipName ?? 'result'}.zip`; document.body.append(a); a.click(); a.remove(); note.textContent = `${outputs.length} files in one zip.`;

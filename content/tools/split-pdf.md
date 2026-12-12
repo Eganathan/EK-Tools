@@ -1,6 +1,6 @@
 ---
 title: "Split a PDF"
-description: "Cut a PDF into single pages, equal parts or page ranges. Done on your device; nothing is uploaded."
+description: "Cut a PDF into single pages, equal parts or page ranges."
 area: browser
 browser_tool: split-pdf
 category: Browser tools

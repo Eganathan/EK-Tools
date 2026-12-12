@@ -1,6 +1,6 @@
 ---
 title: "Convert images"
-description: "Change pictures between JPEG, PNG and WebP, and choose the quality. Done on your device; nothing is uploaded."
+description: "Change pictures between JPEG, PNG and WebP, and choose the quality."
 area: browser
 browser_tool: convert-image
 category: Browser tools

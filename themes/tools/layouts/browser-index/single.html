@@ -4,9 +4,10 @@
 <section class="tp-head" style="margin:8px 0 24px">
   <p class="eyebrow">Your files, on your device</p>
   <h1 style="margin:0;font-size:var(--ek-fs-h1-article);font-weight:800;letter-spacing:-.035em;line-height:1.1">{{ .Title }}</h1>
-  <p class="tp-desc">{{ .Description }} A photo can carry where it was taken: these tools run on your device, so you never have to hand the file to anyone to clean it.</p>
+  <p class="tp-desc">{{ .Description }}{{ if not .Params.credits }} A photo can carry where it was taken: these tools run on your device, so you never have to hand the file to anyone to clean it.{{ end }}</p>
 </section>
-<div class="reference-grid">
+{{ if .Params.credits }}<div class="tp-desc">{{ .Content }}</div>{{ else }}<div class="reference-grid">
   {{- range .Params.tools }}{{ with site.GetPage (printf "/tools/%s" .) }}{{ partial "tool-card.html" . }}{{ end }}{{ end }}
 </div>
+<p class="tp-desc" style="margin-top:28px"><a href="{{ "/browser/credits/" | relURL }}">Credits: the third-party code these tools use</a></p>{{ end }}
 {{ end }}

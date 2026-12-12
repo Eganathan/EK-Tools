@@ -1,6 +1,6 @@
 ---
 title: "Adjust image colours"
-description: "Change brightness, contrast and colour, or make a picture black and white, sepia or inverted. Done on your device; nothing is uploaded."
+description: "Change brightness, contrast and colour, or make a picture black and white, sepia or inverted."
 area: browser
 browser_tool: adjust-image
 category: Browser tools

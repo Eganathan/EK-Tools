@@ -1,6 +1,6 @@
 ---
 title: "Text to PDF"
-description: "Turn plain text or simple Markdown into a PDF with page numbers, in the page size, font and margin you choose. Done on your device."
+description: "Turn plain text or simple Markdown into a PDF with page numbers, in the page size, font and margin you choose."
 area: browser
 browser_tool: text-to-pdf
 category: Browser tools

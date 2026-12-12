@@ -1,6 +1,6 @@
 ---
 title: "Rotate PDF pages"
-description: "Turn all or some pages of a PDF by a quarter turn. Done on your device; nothing is uploaded."
+description: "Turn all or some pages of a PDF by a quarter turn."
 area: browser
 browser_tool: rotate-pdf
 category: Browser tools

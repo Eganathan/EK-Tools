@@ -1,6 +1,6 @@
 ---
 title: "Edit PDF details"
-description: "See and change the title, author, subject and keywords stored in a PDF, or remove them. Done on your device; nothing is uploaded."
+description: "See and change the title, author, subject and keywords stored in a PDF, or remove them."
 area: browser
 browser_tool: pdf-details
 category: Browser tools

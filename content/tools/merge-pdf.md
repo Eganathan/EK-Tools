@@ -1,6 +1,6 @@
 ---
 title: "Merge PDFs"
-description: "Join several PDFs into one, in the order you choose. Done on your device; nothing is uploaded."
+description: "Join several PDFs into one, in the order you choose."
 area: browser
 browser_tool: merge-pdf
 category: Browser tools

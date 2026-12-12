@@ -31,3 +31,13 @@ test('only PDF tool pages load a library, and only when needed (a dynamic import
     assert.ok(!/^\s*import\b[^;]*_vendor/m.test(src), `${tool}/${f} imports a library at the top; load it on demand`);
   }
 });
+test('the public credits page names every library in the credits file, with its version and licence', () => {
+  const page = readFileSync(path.join(root, 'content/browser-credits.md'), 'utf8');
+  for (const row of credits.split('\n').filter(l => /^\| .*\/.*\.m?js\)/.test(l))) {
+    const [name, version, licence] = row.split('|').slice(1, 4).map(c => c.trim());
+    const lib = name.replace(/\s*\(.*$/, '');
+    const line = page.split('\n').find(l => l.startsWith(`| ${lib} `));
+    assert.ok(line, `${lib} is missing from the public credits page`);
+    assert.ok(line.includes(version) && line.includes(licence.replace(/\s*\(.*$/, '')), `${lib}: version or licence differs from CREDITS.md`);
+  }
+});

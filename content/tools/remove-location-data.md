@@ -1,6 +1,6 @@
 ---
 title: "Remove location data"
-description: "Take the hidden details out of a photo before you share it: where it was taken, the camera and the time. Done on your device; the picture is never uploaded."
+description: "Take the hidden details out of a photo before you share it: where it was taken, the camera and the time."
 area: browser
 browser_tool: remove-location-data
 category: Browser tools

@@ -11,7 +11,7 @@
 {{- /* Two areas, by how a tool works. Link tools take their input from the link (an AI or a person fills it); Browser tools work on a file you choose, on your device. Each tool is in exactly one. The Browser area shows once it has a tool. */ -}}
 {{- $all := where .Site.RegularPages "Section" "tools" -}}
 {{- $browser := where $all "Params.area" "browser" -}}
-{{- $inBrowser := eq .Params.area "browser" -}}
+{{- $inBrowser := or (eq .Params.area "browser") (eq .Type "browser-index") -}}
 {{- $items := slice (dict "key" "link" "title" "Link tools" "href" ("/" | relURL) "count" (sub (len $all) (len $browser)) "current" (or (not $inBrowser) (not $browser))) -}}
 {{- if $browser }}{{ $items = $items | append (dict "key" "browser" "title" "Browser tools" "href" ("/#browser" | relURL) "count" (len $browser) "current" $inBrowser) }}{{ end -}}
 {{- $params := dict "label" "Tools" "items" $items -}}

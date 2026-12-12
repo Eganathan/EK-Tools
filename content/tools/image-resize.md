@@ -1,6 +1,6 @@
 ---
 title: "Resize and compress images"
-description: "Make pictures smaller: change the size, the file type or the quality, or aim for a file size. Done on your device; nothing is uploaded."
+description: "Make pictures smaller: change the size, the file type or the quality, or aim for a file size."
 area: browser
 browser_tool: image-resize
 category: Browser tools

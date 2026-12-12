@@ -1,6 +1,6 @@
 ---
 title: "Extract, remove and reorder PDF pages"
-description: "Keep, delete or rearrange the pages of a PDF. Done on your device; nothing is uploaded."
+description: "Keep, delete or rearrange the pages of a PDF."
 area: browser
 browser_tool: organize-pdf
 category: Browser tools

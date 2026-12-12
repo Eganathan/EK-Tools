@@ -1,6 +1,6 @@
 ---
 title: "Crop images"
-description: "Cut pictures to a shape such as a square or 16:9, or to an exact box. Done on your device; nothing is uploaded."
+description: "Cut pictures to a shape such as a square or 16:9, or to an exact box."
 area: browser
 browser_tool: crop-image
 category: Browser tools
