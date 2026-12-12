@@ -15,6 +15,6 @@
     "url": "https://github.com/Eganathan/EK-Tools.git"
   },
   "scripts": {
-    "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs tests/cli.test.mjs tests/actions.test.mjs tests/barcode.test.mjs tests/browser.test.mjs tests/pdf.test.mjs tests/pages.test.mjs tests/privacy.test.mjs tests/zip.test.mjs tests/images.test.mjs tests/vendor.test.mjs tests/pdf-ops.test.mjs tests/pdf-crypto.test.mjs tests/hashes.test.mjs tests/security.test.mjs tests/bcrypt.test.mjs tests/converters.test.mjs"
+    "test": "node --test tests/tools.test.mjs tests/compact.test.mjs tests/format.test.mjs tests/cli.test.mjs tests/actions.test.mjs tests/barcode.test.mjs tests/browser.test.mjs tests/pdf.test.mjs tests/pages.test.mjs tests/privacy.test.mjs tests/zip.test.mjs tests/images.test.mjs tests/vendor.test.mjs tests/pdf-ops.test.mjs tests/pdf-crypto.test.mjs tests/hashes.test.mjs tests/security.test.mjs tests/bcrypt.test.mjs tests/converters.test.mjs tests/worker.test.mjs"
   }
 }
