@@ -18,7 +18,7 @@
 - id: web
   title: Web and developer
   symbol: "⌥"
-  blurb: Status codes, URLs, regular expressions, schedules and permissions.
+  blurb: Try regular expressions on your own text.
 - id: text
   title: Text and encoding
   symbol: "✎"
