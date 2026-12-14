@@ -19,6 +19,10 @@
   title: Web and developer
   symbol: "⌥"
   blurb: Try regular expressions on your own text.
+- id: data
+  title: Data formats
+  symbol: "{ }"
+  blurb: Format and convert JSON, CSV, XML, SQL and Markdown.
 - id: text
   title: Text and encoding
   symbol: "✎"

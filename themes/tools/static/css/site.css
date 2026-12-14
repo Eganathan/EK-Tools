@@ -818,3 +818,9 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tt-figure svg { max-width:100%;height:auto;background:var(--ek-surface);border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);padding:10px; }
 .tt-figure figcaption { font-size:13px;color:var(--ek-muted); }
 .ft-opts [hidden], .ft-field[hidden] { display:none !important; }
+/* A whole document as a result (the data format tools). */
+.tt-row.is-block { grid-template-columns:1fr auto;grid-template-areas:"label actions" "text text"; }
+.tt-row.is-block > span:first-child { grid-area:label; }
+.tt-row.is-block > code { grid-area:text;max-height:460px;overflow:auto;white-space:pre;overflow-wrap:normal;tab-size:2;line-height:1.6; }
+.tt-actions { grid-area:actions;display:flex;gap:4px; }
+.tt-preview { width:100%;height:340px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);background:var(--ek-panel);resize:vertical; }
