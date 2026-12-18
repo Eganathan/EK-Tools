@@ -49,4 +49,4 @@ theme = "tools"
 
 # Short addresses: tools.eknath.dev/barcode/, not /tools/barcode/. Each tool's files (logic.mjs, data.json) stay under /tools/<id>/.
 [permalinks]
-  tools = "/:contentbasename/"
+  tools = "/:filename/"
