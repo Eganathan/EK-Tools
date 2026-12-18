@@ -12,7 +12,7 @@
     {{- end -}}
     {{- range $k, $max := $slots -}}{{- $props = merge $props (dict $k (dict "type" "string" "maxLength" $max "description" "Optional text. Left out, nothing is drawn.")) -}}{{- end -}}
     {{- $q := strings.TrimPrefix "?" ($d.example_link | default "") -}}
-    {{- $url := printf "/tools/%s/" . | absURL -}}
+    {{- $url := printf "/%s/" . | absURL -}}
     {{- $tools = $tools | append (dict "id" . "title" $page.Title "page" $page.Permalink "logic" (printf "/tools/%s/logic.mjs" . | absURL) "data" (printf "/tools/%s/data.json" . | absURL) "run" (printf "curl -s %s | node - %s %s" ("cli.mjs" | absURL) . (index $d "cli_example" | default "'<input JSON>'")) "params" $names "optional_text" (slice "title" "description" "summary" "legend" "note") "link" (printf "%s#<name>=<value>&<name>=<value>" $url) "example_link" (printf "%s#%s" $url $q) "example_present_link" (printf "%s#%s&mode=present" $url $q) "input_schema" (dict "type" "object" "properties" $props "additionalProperties" false)) -}}
   {{- end -}}
 {{- end -}}

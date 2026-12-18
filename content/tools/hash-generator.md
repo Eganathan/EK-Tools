@@ -25,7 +25,7 @@ wide: true
 ## Good to know
 
 - **A hash cannot be decrypted.** It is a one-way fingerprint. Sites that offer to "decrypt" one only look it up in a list of texts they already know, which would mean sending your hash to them. To test a guess, type it above and compare.
-- **MD5 and SHA-1 are broken for security.** They are fine to compare files, but do not use them to protect passwords or sign anything. For passwords use a slow salted hash such as [bcrypt](/tools/bcrypt-tool/).
+- **MD5 and SHA-1 are broken for security.** They are fine to compare files, but do not use them to protect passwords or sign anything. For passwords use a slow salted hash such as [bcrypt](/bcrypt-tool/).
 - Files up to 100 MB are supported. The same text always gives the same hash; one changed character changes all of it.
 - Text is read as UTF-8. A line break at the end of the text is part of the text, and changes the hash.
 

@@ -27,6 +27,6 @@ wide: true
 - **Only the first 72 bytes of a password count.** The tool warns you if yours is longer. Longer passwords are often hashed first, which this tool does not do.
 - The old `$2x$` form has a known bug and is not supported.
 - **A hash is not encryption.** It cannot be decrypted; the check hashes the password you give with the same salt and compares.
-- For a quick fingerprint of text or a file, not a password, use the [Hash generator](/tools/hash-generator/).
+- For a quick fingerprint of text or a file, not a password, use the [Hash generator](/hash-generator/).
 
 ## Try it

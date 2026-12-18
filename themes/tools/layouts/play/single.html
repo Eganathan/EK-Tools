@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{- /* The playground: a tool on its own page, with the input open beside the result. Its article (what it is for, properties, related tools) is on the tool's own page, one link away. Pages here are stubs: content/play/<id>.md. */ -}}
 {{ with .Params.tool }}
-{{ $about := printf "/tools/%s/" . | relURL }}
+{{ $about := printf "/%s/" . | relURL }}
 <nav class="play-bar" aria-label="Playground"><a class="ek-btn ek-btn-sm" href="{{ $about }}">← About {{ $.Title }}</a><span class="play-tag">Playground</span></nav>
 <section class="sim is-edit is-play">
   <header class="sim-head"><h1>{{ $.Title }}</h1></header>

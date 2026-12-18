@@ -1,5 +1,5 @@
 ---
 title: "Email header reader"
 tool: email-headers
-url: /tools/email-headers/play/
+url: /email-headers/play/
 ---

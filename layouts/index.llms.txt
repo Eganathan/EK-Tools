@@ -171,7 +171,7 @@ Full JSON schemas: {{ "index.json" | absURL }}
     {{- $names := slice }}{{- range $d.inputs }}{{- $names = $names | append .name }}{{- end }}
 - [{{ $page.Title }}]({{ $page.Permalink }}): {{ $page.Description }}
   - id: `{{ . }}` | params: `{{ delimit $names "`, `" }}`
-  - example: {{ printf "/tools/%s/#%s" . (strings.TrimPrefix "?" ($d.example_link | default "")) | absURL }}
+  - example: {{ printf "/%s/#%s" . (strings.TrimPrefix "?" ($d.example_link | default "")) | absURL }}
   {{- end }}
 {{ end }}
 

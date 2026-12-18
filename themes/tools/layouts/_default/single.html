@@ -22,7 +22,7 @@
 {{ $samples := slice }}
 {{ range $d.samples }}{{ $samples = $samples | append (dict "label" .label "note" .note "link" (strings.TrimPrefix "?" .link)) }}{{ end }}
 {{ if not $samples }}{{ $samples = slice (dict "label" "Example" "note" "" "link" (strings.TrimPrefix "?" ($d.example_link | default ""))) }}{{ end }}
-{{ $play := printf "/tools/%s/play/" . | relURL }}
+{{ $play := printf "/%s/play/" . | relURL }}
 {{ $related := first 3 (where (where (where $.Site.RegularPages "Section" "tools") "Params.category" $.Params.category) "Title" "ne" $.Title) }}
 <script>
   /* A link made before the playground existed (/tools/<id>/#data=… or ?name=value) opens the playground with the same data. */

@@ -30,6 +30,6 @@ wide: true
 ## Good to know
 
 - Only unlock files that are yours, or that you have the right to open.
-- The unlocked copy is not protected any more. Store it somewhere safe or lock it again with [Lock a PDF](/tools/lock-pdf/).
+- The unlocked copy is not protected any more. Store it somewhere safe or lock it again with [Lock a PDF](/lock-pdf/).
 
 ## Try it

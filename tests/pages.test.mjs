@@ -26,7 +26,7 @@ for (const a of articles) {
     assert.ok(existsSync(stub), `content/play/${id}.md is missing`);
     const fm = front(readFileSync(stub, 'utf8'));
     assert.equal(field(fm, 'tool'), id);
-    assert.equal(field(fm, 'url'), `/tools/${id}/play/`);
+    assert.equal(field(fm, 'url'), `/${id}/play/`);
   });
 }
 test('no playground stub is left without a tool', () => {

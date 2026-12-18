@@ -27,4 +27,4 @@ wide: true
 - A key repeated in one object is kept and pointed out.
 - Comments and trailing commas are not JSON, so they are reported, not removed.
 - Up to 2,000,000 characters, nested up to 400 levels.
-- To look at JSON as a tree, use [Pretty JSON](/tools/prettyjson/), which keeps the text in the link: do not use it for secrets.
+- To look at JSON as a tree, use [Pretty JSON](/prettyjson/), which keeps the text in the link: do not use it for secrets.

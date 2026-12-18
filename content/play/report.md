@@ -1,5 +1,5 @@
 ---
 title: "Report Canvas"
 tool: report
-url: /tools/report/play/
+url: /report/play/
 ---

@@ -1,5 +1,5 @@
 ---
 title: "Pretty JSON"
 tool: prettyjson
-url: /tools/prettyjson/play/
+url: /prettyjson/play/
 ---

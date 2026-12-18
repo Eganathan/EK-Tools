@@ -24,7 +24,7 @@ wide: true
 
 - Transparent areas turn white when a picture is saved as JPEG.
 - Hidden details (location, camera, time) are not carried over, so the copy is safe to share.
-- Use [Resize and compress](/tools/image-resize/) to change the size or aim for a file size.
+- Use [Resize and compress](/image-resize/) to change the size or aim for a file size.
 - HEIC can only be read in Safari. Elsewhere, convert it to JPEG first.
 
 ## Try it

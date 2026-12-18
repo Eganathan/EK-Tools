@@ -176,7 +176,7 @@ export function toExcalidraw(view) {
   return {
     type: 'excalidraw',
     version: 2,
-    source: 'https://tools.eknath.dev/tools/diagram/',
+    source: 'https://tools.eknath.dev/diagram/',
     elements,
     appState: { gridSize: null, viewBackgroundColor: '#ffffff' },
     files: {}

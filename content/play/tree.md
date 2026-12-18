@@ -1,5 +1,5 @@
 ---
 title: "Tree"
 tool: tree
-url: /tools/tree/play/
+url: /tree/play/
 ---

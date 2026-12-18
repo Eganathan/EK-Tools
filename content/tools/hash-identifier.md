@@ -24,6 +24,6 @@ wide: true
 ## Good to know
 
 - **These are guesses.** The same length fits several functions, and nothing in a hash says what made it. Where the length is shared the tool lists them all.
-- A hash cannot be reversed. To compare a guess with it, use the [Hash generator](/tools/hash-generator/), or for a bcrypt hash the [Bcrypt checker](/tools/bcrypt-tool/).
+- A hash cannot be reversed. To compare a guess with it, use the [Hash generator](/hash-generator/), or for a bcrypt hash the [Bcrypt checker](/bcrypt-tool/).
 
 ## Try it
