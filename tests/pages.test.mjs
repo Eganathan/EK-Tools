@@ -21,12 +21,13 @@ for (const a of articles) {
     assert.equal(field(a.fm, 'page_style'), 'playground', `${a.file} lacks page_style: playground`);
     assert.ok(!/^## Try it/m.test(readFileSync(path.join(root, 'content/tools', a.file), 'utf8')), 'the sample card replaces the "Try it" list');
   });
-  test(`${id}: has a playground stub at /tools/${id}/play/`, () => {
+  const page = field(a.fm, 'url') || `/${id}/`; // a tool may have a page address of its own, such as /qr/
+  test(`${id}: has a playground stub at ${page}play/`, () => {
     const stub = path.join(root, 'content/play', `${id}.md`);
     assert.ok(existsSync(stub), `content/play/${id}.md is missing`);
     const fm = front(readFileSync(stub, 'utf8'));
     assert.equal(field(fm, 'tool'), id);
-    assert.equal(field(fm, 'url'), `/${id}/play/`);
+    assert.equal(field(fm, 'url'), `${page}play/`);
   });
 }
 test('no playground stub is left without a tool', () => {
