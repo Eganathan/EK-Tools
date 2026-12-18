@@ -32,11 +32,11 @@
   {{- /* Pages that are also served as Markdown (QuickRef) say so, so an agent can take the text without the layout. */}}
   {{ with .OutputFormats.Get "markdown" }}<link rel="alternate" type="text/markdown" href="{{ .Permalink }}">{{ end }}
   {{ with .OutputFormats.Get "skill" }}<link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="Agent skill (SKILL.md)">{{ end }}
-  <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}?v=4">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}?v=4">
-  <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}?v=4">
-  <link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}?v=4">
-  <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}?v=4">
+  <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}?v=5">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | relURL }}?v=5">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon-16x16.png" | relURL }}?v=5">
+  <link rel="shortcut icon" href="{{ "favicon.ico" | relURL }}?v=5">
+  <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}?v=5">
   <meta name="theme-color" content="#0d1422" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
   <script src="{{ partial "asset-url.html" "js/ek-theme-preference.js" }}"></script>
