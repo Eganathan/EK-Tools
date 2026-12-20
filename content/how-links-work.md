@@ -5,7 +5,7 @@ description: "Every tool is filled in from its address. How a link carries your 
 
 ## A link holds the whole tool
 
-Put the values in the address after `#`, for example `…/tools/pie-chart/#data=Done%3D5%0APending%3D3`. The part after `#` stays in your browser and is never sent to a server, so it is the right place for private data. `?` works too.
+Put the values in the address after `#`, for example `…/pie-chart/#data=Done%3D5%0APending%3D3`. The part after `#` stays in your browser and is never sent to a server, so it is the right place for private data. `?` works too.
 
 Every tool page lists its own parameters. Each tool also takes the ones below.
 

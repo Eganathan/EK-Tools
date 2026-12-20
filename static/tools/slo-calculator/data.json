@@ -1,0 +1,148 @@
+{
+ "tool": "slo-calculator",
+ "title": "SLO calculator",
+ "primary": "target",
+ "inputs": [
+  {
+   "name": "target",
+   "type": "text",
+   "label": "SLO target (percent)",
+   "hint": "For example 99.9 for three nines, 99.95, or 99."
+  },
+  {
+   "name": "window_days",
+   "type": "text",
+   "label": "Window in days",
+   "hint": "The period the target is measured over. 30 by default; 90 for a quarter."
+  },
+  {
+   "name": "observed_downtime_minutes",
+   "type": "text",
+   "label": "Downtime already seen in the window, in minutes (optional)",
+   "hint": "For example 12. Left empty, the whole budget is left."
+  }
+ ],
+ "example_link": "?title=API%20SLO&target=99.9&window_days=30&observed_downtime_minutes=12",
+ "cli_example": "target=99.9 window_days=30",
+ "examples": [
+  {
+   "input": {
+    "target": "99.9",
+    "window_days": "30",
+    "observed_downtime_minutes": "12"
+   },
+   "ids": [
+    "allowed-per-day",
+    "allowed-per-week",
+    "allowed-per-month",
+    "allowed-per-window",
+    "budget-remaining",
+    "budget-used"
+   ],
+   "summary": "99.9% over 30 days allows 43.2 minutes of downtime (1.44 minutes a day); 31.2 minutes of budget left"
+  },
+  {
+   "input": {
+    "target": "99.95",
+    "window_days": "90"
+   },
+   "ids": [
+    "allowed-per-day",
+    "allowed-per-week",
+    "allowed-per-month",
+    "allowed-per-window",
+    "budget-remaining",
+    "budget-used"
+   ],
+   "notes": 1,
+   "summary": "99.95% over 90 days allows 64.8 minutes of downtime (43.2 seconds a day); 64.8 minutes of budget left"
+  },
+  {
+   "input": {
+    "target": "99",
+    "window_days": "7",
+    "observed_downtime_minutes": "200"
+   },
+   "ids": [
+    "allowed-per-day",
+    "allowed-per-week",
+    "allowed-per-month",
+    "allowed-per-window",
+    "budget-remaining",
+    "budget-used"
+   ],
+   "notes": 1,
+   "summary": "99% over 7 days allows 1 h 41 min of downtime (14.4 minutes a day); 1 h 39 min over budget"
+  },
+  {
+   "input": {
+    "target": "99.9",
+    "title": "API SLO"
+   },
+   "ids": [
+    "allowed-per-day",
+    "allowed-per-week",
+    "allowed-per-month",
+    "allowed-per-window",
+    "budget-remaining",
+    "budget-used"
+   ],
+   "notes": 2,
+   "slots": {
+    "title": "API SLO"
+   }
+  },
+  {
+   "input": {
+    "target": "101"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "target": "abc"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "target": "99.9",
+    "window_days": "0"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "target": "99.9",
+    "observed_downtime_minutes": "-5"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ],
+ "samples": [
+  {
+   "label": "Three nines, monthly",
+   "note": "99.9% over 30 days, 12 minutes already down.",
+   "link": "title=API%20SLO&target=99.9&window_days=30&observed_downtime_minutes=12"
+  },
+  {
+   "label": "99.95% for a quarter",
+   "note": "A tighter target over 90 days.",
+   "link": "target=99.95&window_days=90"
+  },
+  {
+   "label": "Budget spent",
+   "note": "99% for a week, and the downtime already ate it.",
+   "link": "target=99&window_days=7&observed_downtime_minutes=200"
+  }
+ ]
+}

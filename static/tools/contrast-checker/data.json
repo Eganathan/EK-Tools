@@ -1,0 +1,133 @@
+{
+ "tool": "contrast-checker",
+ "title": "Contrast checker",
+ "primary": "foreground",
+ "inputs": [
+  {
+   "name": "foreground",
+   "type": "text",
+   "label": "Text colour (foreground)",
+   "hint": "Hex, #rgb or #rrggbb. For example #1a1a1a."
+  },
+  {
+   "name": "background",
+   "type": "text",
+   "label": "Background colour",
+   "hint": "Hex, #rgb or #rrggbb. For example #ffffff."
+  }
+ ],
+ "example_link": "?title=Body%20text&foreground=%231a1a1a&background=%23ffffff",
+ "cli_example": "foreground=#1a1a1a background=#ffffff",
+ "examples": [
+  {
+   "input": {
+    "foreground": "#000000",
+    "background": "#ffffff"
+   },
+   "ids": [
+    "contrast-ratio",
+    "aa-normal",
+    "aa-large",
+    "aaa-normal",
+    "aaa-large",
+    "fix-direction"
+   ],
+   "summary": "#000000 on #ffffff has a contrast ratio of 21.00:1: AA normal text passes, AAA normal text passes"
+  },
+  {
+   "input": {
+    "foreground": "#777777",
+    "background": "#ffffff"
+   },
+   "ids": [
+    "contrast-ratio",
+    "aa-normal",
+    "aa-large",
+    "aaa-normal",
+    "aaa-large",
+    "fix-direction"
+   ],
+   "notes": 1,
+   "summary": "#777777 on #ffffff has a contrast ratio of 4.48:1: AA normal text fails, AAA normal text fails"
+  },
+  {
+   "input": {
+    "foreground": "#fff",
+    "background": "#777"
+   },
+   "ids": [
+    "contrast-ratio",
+    "aa-normal",
+    "aa-large",
+    "aaa-normal",
+    "aaa-large",
+    "fix-direction"
+   ],
+   "notes": 1,
+   "summary": "#ffffff on #777777 has a contrast ratio of 4.48:1: AA normal text fails, AAA normal text fails"
+  },
+  {
+   "input": {
+    "foreground": "#1a1a1a",
+    "background": "#ffffff",
+    "title": "Body text"
+   },
+   "ids": [
+    "contrast-ratio",
+    "aa-normal",
+    "aa-large",
+    "aaa-normal",
+    "aaa-large",
+    "fix-direction"
+   ],
+   "slots": {
+    "title": "Body text"
+   }
+  },
+  {
+   "input": {
+    "foreground": "red",
+    "background": "#ffffff"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "foreground": "#12345",
+    "background": "#ffffff"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "foreground": "#000000"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ],
+ "samples": [
+  {
+   "label": "Body text",
+   "note": "Near-black on white.",
+   "link": "title=Body%20text&foreground=%231a1a1a&background=%23ffffff"
+  },
+  {
+   "label": "The classic near miss",
+   "note": "#777777 on white fails AA by a hair; #767676 passes.",
+   "link": "foreground=%23777777&background=%23ffffff"
+  },
+  {
+   "label": "White on grey",
+   "note": "Light text that cannot be fixed by lightening.",
+   "link": "foreground=%23ffffff&background=%23777777"
+  }
+ ]
+}

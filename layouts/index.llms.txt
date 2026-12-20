@@ -8,7 +8,7 @@ Share results with a user by putting parameters after `#` in a URL. Everything a
 
 The human version of this section is {{ "how-links-work/" | absURL }}.
 
-1. Pick a tool URL below: `{{ "tools/" | absURL }}<id>/`
+1. Pick a tool URL below: `{{ "/" | absURL }}<id>/` (tool pages are at the root, for example `/checklist/`; only a tool's files, `data.json` and `logic.mjs`, live under `/tools/<id>/`)
 2. Put URL-encoded `name=value` parameters after `#`.
 3. Add `&mode=present` to show only the result (view only), or `&mode=edit` to show only the tool: the result and its inputs, no article, for someone who should change the values.
    The Present screen and saved images carry a small "Made with tools.eknath.dev" line; add `&credit=off` to leave it out.
@@ -18,7 +18,7 @@ The human version of this section is {{ "how-links-work/" | absURL }}.
 
 Example:
 
-    {{ "tools/pie-chart/" | absURL }}#data=Done%3D5%2C%20Pending%3D3%2C%20Blocked%3D1&mode=present
+    {{ "pie-chart/" | absURL }}#data=Done%3D5%2C%20Pending%3D3%2C%20Blocked%3D1&mode=present
 
 ## Run a tool from a terminal (optional)
 
@@ -52,14 +52,14 @@ Python:
     c = zlib.compressobj(9, zlib.DEFLATED, -15)
     q = urllib.parse.urlencode({"report": md}).encode()
     z = base64.urlsafe_b64encode(c.compress(q) + c.flush()).decode().rstrip("=")
-    url = "{{ "tools/report/" | absURL }}#z=" + z + "&mode=present"
+    url = "{{ "report/" | absURL }}#z=" + z + "&mode=present"
 
 Node:
 
     import { deflateRawSync } from 'node:zlib';
     const q = new URLSearchParams({ report: md }).toString();
     const z = deflateRawSync(Buffer.from(q)).toString('base64url');
-    const url = `{{ "tools/report/" | absURL }}#z=${z}&mode=present`;
+    const url = `{{ "report/" | absURL }}#z=${z}&mode=present`;
 
 Limits enforced by the page: max 120,000 chars in `#z=`, max 200 KB inflated, max 30,000 chars per parameter.
 
@@ -70,7 +70,7 @@ To build something unique for a user, write one Markdown message and put tools i
 1. Write Markdown. Headings and sentences carry the story.
 2. Where a tool shows a point better than words, add a fenced block named after the tool. The body is the tool's main input. Extra inputs go on lines that start with `@name value`. Text after the tool name on the first line is the block's title.
    `@name value` lines can sit anywhere inside the block (the first lines are the clearest) and are not shown. Every other line is the body. A tool with no body, such as `capacity-calculator`, takes only `@name value` lines (`@users 50k`, `@per_user_day 20`). For `percentage` the body is A, and `@b 150` gives B.
-3. Put the Markdown in the `report` parameter of {{ "tools/report/" | absURL }} (compress it with `#z=` when long, see above), add `&mode=present`, and give the user the link.
+3. Put the Markdown in the `report` parameter of {{ "report/" | absURL }} (compress it with `#z=` when long, see above), add `&mode=present`, and give the user the link.
 
 Blocks you can use (`block`: what goes in the body; other inputs):
 {{- $report := readFile "static/tools/report/data.json" | transform.Unmarshal }}
@@ -133,6 +133,9 @@ A complete example:
 - A table to sort or filter: `table-viewer`
 - Find the row for a number (for example a complexity for n): `lookup`
 - Traffic and storage estimates: `capacity-calculator`; percentages: `percentage`; colours: `palette`; QR codes and barcodes (the CLI result carries the image in `view.svg`): `barcode`
+- Allowed downtime and error budget for an SLO target: `slo-calculator`
+- Units to sell to cover fixed costs: `break-even`
+- WCAG contrast ratio and AA/AAA pass or fail for two colours: `contrast-checker`
 - A guided process with steps and checks: `journey`
 - A domain's public details (DNS, email protection, expiry): `site-check`. A link only fills in the domain; the person presses Look up. To get the answers yourself, run `node cli.mjs site-check domain=example.com`, which also reads the page, headers and certificate.
 - Why an email looks suspicious or arrived late, from its headers: `email-headers`

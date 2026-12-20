@@ -1,0 +1,148 @@
+{
+ "tool": "break-even",
+ "title": "Break-even calculator",
+ "primary": "fixed_cost",
+ "inputs": [
+  {
+   "name": "fixed_cost",
+   "type": "text",
+   "label": "Fixed costs for the period",
+   "hint": "Rent, salaries, subscriptions: what you pay even if you sell nothing. For example 10000 or 10k."
+  },
+  {
+   "name": "price",
+   "type": "text",
+   "label": "Price per unit",
+   "hint": "What one unit sells for. For example 500."
+  },
+  {
+   "name": "variable_cost",
+   "type": "text",
+   "label": "Variable cost per unit",
+   "hint": "What one more unit costs to make or deliver. For example 300."
+  }
+ ],
+ "example_link": "?title=App%20launch&fixed_cost=10000&price=500&variable_cost=300",
+ "cli_example": "fixed_cost=10000 price=500 variable_cost=300",
+ "examples": [
+  {
+   "input": {
+    "fixed_cost": "10000",
+    "price": "500",
+    "variable_cost": "300"
+   },
+   "ids": [
+    "contribution-margin",
+    "contribution-margin-percent",
+    "break-even-units",
+    "revenue-at-break-even",
+    "total-cost-at-break-even",
+    "profit-at-break-even"
+   ],
+   "summary": "Sell 50 units to break even: 25,000 of revenue covers 10,000 of fixed costs at 200 margin a unit"
+  },
+  {
+   "input": {
+    "fixed_cost": "10500",
+    "price": "499",
+    "variable_cost": "299"
+   },
+   "ids": [
+    "contribution-margin",
+    "contribution-margin-percent",
+    "break-even-units",
+    "revenue-at-break-even",
+    "total-cost-at-break-even",
+    "profit-at-break-even"
+   ],
+   "summary": "Sell 53 units to break even: 26,447 of revenue covers 10,500 of fixed costs at 200 margin a unit"
+  },
+  {
+   "input": {
+    "fixed_cost": "0",
+    "price": "500",
+    "variable_cost": "300"
+   },
+   "ids": [
+    "contribution-margin",
+    "contribution-margin-percent",
+    "break-even-units",
+    "revenue-at-break-even",
+    "total-cost-at-break-even",
+    "profit-at-break-even"
+   ],
+   "notes": 1
+  },
+  {
+   "input": {
+    "fixed_cost": "10k",
+    "price": "500",
+    "variable_cost": "300",
+    "title": "App launch"
+   },
+   "ids": [
+    "contribution-margin",
+    "contribution-margin-percent",
+    "break-even-units",
+    "revenue-at-break-even",
+    "total-cost-at-break-even",
+    "profit-at-break-even"
+   ],
+   "slots": {
+    "title": "App launch"
+   }
+  },
+  {
+   "input": {
+    "fixed_cost": "10000",
+    "price": "300",
+    "variable_cost": "300"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "fixed_cost": "10000",
+    "price": "250",
+    "variable_cost": "300"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "fixed_cost": "10000",
+    "price": "500"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {
+    "fixed_cost": "abc",
+    "price": "500",
+    "variable_cost": "300"
+   },
+   "ids": [],
+   "ok": false
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ],
+ "samples": [
+  {
+   "label": "A small launch",
+   "note": "10,000 fixed, 500 price, 300 to make each.",
+   "link": "title=App%20launch&fixed_cost=10000&price=500&variable_cost=300"
+  },
+  {
+   "label": "Rounded up to whole units",
+   "note": "52.5 units is not a thing you can sell.",
+   "link": "fixed_cost=10500&price=499&variable_cost=299"
+  }
+ ]
+}

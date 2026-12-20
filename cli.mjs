@@ -127,8 +127,8 @@ const b64url = buf => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, 
 const modeParam = flag('present') ? '&mode=present' : flag('edit') ? '&mode=edit' : '';
 const makeLink = (id, input) => {
   const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); }
-  const plain = `${siteBase}/tools/${id}/#${params}${modeParam}`;
-  return plain.length < 1500 ? plain : `${siteBase}/tools/${id}/#z=${b64url(deflateRawSync(Buffer.from(params.toString())))}${modeParam}`;
+  const plain = `${siteBase}/${id}/#${params}${modeParam}`;
+  return plain.length < 1500 ? plain : `${siteBase}/${id}/#z=${b64url(deflateRawSync(Buffer.from(params.toString())))}${modeParam}`;
 };
 // Export: the page draws the result, so the file is the same as the one its own buttons save. The browser is driven through its
 // debugging pipe (no port, no libraries) with a throwaway profile.

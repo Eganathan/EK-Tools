@@ -7,7 +7,7 @@
      A plain redirect would drop what comes after #, which holds the code's text, so a script passes it along. -->
 <link rel="canonical" href="https://tools.eknath.dev/qr/play/">
 <meta name="robots" content="noindex">
-<script>location.replace("/qr/play/" + location.hash)</script>
+<script>location.replace("/qr/play/" + location.search + location.hash)</script>
 </head>
 <body><p>Moved to <a href="/qr/play/">tools.eknath.dev/qr/play/</a>.</p></body>
 </html>

@@ -40,9 +40,12 @@ test('list shows every tool', async () => {
   for (const id of ['pie-chart', 'report', 'percentage']) assert.ok(stdout.includes(id), `${id} is listed`);
 });
 test('link builds a link on the base, and the present and edit options add the mode', async () => {
-  assert.equal((await cli('link', 'flow', '{"steps":"A -> B"}')).stdout.trim(), `${base}/tools/flow/#steps=A+-%3E+B`);
+  assert.equal((await cli('link', 'flow', '{"steps":"A -> B"}')).stdout.trim(), `${base}/flow/#steps=A+-%3E+B`);
   assert.ok((await cli('link', 'flow', '{"steps":"A -> B"}', '--present')).stdout.trim().endsWith('&mode=present'));
   assert.ok((await cli('link', 'flow', '{"steps":"A -> B"}', '--edit')).stdout.trim().endsWith('&mode=edit'));
+  // A long link is compressed, and still points at the root page, never /tools/<id>/.
+  const long = (await cli('link', 'checklist', JSON.stringify({ items: Array.from({ length: 200 }, (_, i) => `Item number ${i} with some words`).join('\n') }))).stdout.trim();
+  assert.ok(long.startsWith(`${base}/checklist/#z=`), long.slice(0, 80));
 });
 test('a report runs the tools inside it', async () => {
   const { stdout } = await cli('report', '{"report":"```stats\\nTests | 10 | ok\\n```\\n\\n```pie-chart\\nA=1\\nB=2\\n```"}');
@@ -52,7 +55,7 @@ test('a report runs the tools inside it', async () => {
 test('report --check reads a file and prints a link', async () => {
   const file = path.join(dir, 'r.md'); await writeFile(file, '# Status\n\n```checklist\n[x] Built\n[ ] Shipped\n```\n');
   const { stdout } = await cli('report', file, '--check');
-  assert.ok(stdout.startsWith(`${base}/tools/report/#report=`));
+  assert.ok(stdout.startsWith(`${base}/report/#report=`));
 });
 test('exit codes: 2 for a bad call, 1 when the tool says not ok, 0 when it is ok', async () => {
   assert.equal(await exitCode('no-such-tool', '{}'), 2);
@@ -87,7 +90,7 @@ const noBrowser = { cwd: dir, env: { ...process.env, EK_TOOLS_BROWSER: path.join
 const exportRun = (...args) => run('node', [path.join(dir, 'cli.mjs'), 'export', ...args, '--base', base], noBrowser);
 test('export with no browser prints the link and exits with 3', async () => {
   await writeFile(path.join(dir, 'status.md'), '# Status\n\nAll good.');
-  await assert.rejects(exportRun('report', 'status.md', '--pdf', 'out.pdf', '--fit'), e => e.code === 3 && /\/tools\/report\/#report=.*&mode=present&fit=page/.test(e.stdout));
+  await assert.rejects(exportRun('report', 'status.md', '--pdf', 'out.pdf', '--fit'), e => e.code === 3 && /\/report\/#report=.*&mode=present&fit=page/.test(e.stdout));
 });
 test('export checks the input before it looks for a browser', async () => {
   await assert.rejects(exportRun('pie-chart', 'data=', '--png', 'out.png'), e => e.code === 1);

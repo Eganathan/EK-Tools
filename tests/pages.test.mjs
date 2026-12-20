@@ -30,6 +30,15 @@ for (const a of articles) {
     assert.equal(field(fm, 'url'), `${page}play/`);
   });
 }
+test('every tool redirects its old /tools/<id>/ address to the root page, keeping the data after #', () => {
+  for (const id of toolIds) {
+    const page = id === 'barcode' ? '/qr/' : `/${id}/`;
+    for (const [file, target] of [[`static/tools/${id}/index.html`, page], [`static/tools/${id}/play/index.html`, `${page}play/`]]) {
+      const html = readFileSync(path.join(root, file), 'utf8');
+      assert.ok(html.includes(`location.replace("${target}" + location.search + location.hash)`), `${file} must send old links to ${target} with their data`);
+    }
+  }
+});
 test('no playground stub is left without a tool', () => {
   const stubs = readdirSync(path.join(root, 'content/play')).filter(f => f.endsWith('.md') && f !== '_index.md').map(f => f.replace(/\.md$/, ''));
   for (const s of stubs) assert.ok(toolIds.includes(s), `content/play/${s}.md has no tool`);

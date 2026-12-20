@@ -25,7 +25,7 @@
 {{ $play := printf "%splay/" $.RelPermalink }}
 {{ $related := first 3 (where (where (where $.Site.RegularPages "Section" "tools") "Params.category" $.Params.category) "Title" "ne" $.Title) }}
 <script>
-  /* A link made before the playground existed (/tools/<id>/#data=… or ?name=value) opens the playground with the same data. */
+  /* A link with data in the address (/<id>/#data=… or ?name=value) opens the playground with the same data. */
   (function () { var q = location.search.replace(/[?&]layout=[^&]*/, ''); if (location.hash.indexOf('=') > 0 || q.length > 1) location.replace('{{ $play }}' + (q.length > 1 ? (q.charAt(0) === '?' ? q : '?' + q.replace(/^&/, '')) : '') + location.hash); })();
 </script>
 <section class="tp">

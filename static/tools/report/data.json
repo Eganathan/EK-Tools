@@ -30,7 +30,10 @@
   "email-headers": "headers",
   "state-machine": "moves",
   "decision-table": "rows",
-  "estimate": "rows"
+  "estimate": "rows",
+  "slo-calculator": "target",
+  "break-even": "fixed_cost",
+  "contrast-checker": "foreground"
  },
  "inputs": [
   {
