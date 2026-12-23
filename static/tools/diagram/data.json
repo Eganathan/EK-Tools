@@ -175,7 +175,7 @@
   {
    "label": "Program logic as a flowchart, circuit look",
    "note": "Square wires with a dot where one splits. A name ending in ? is a decision; shape lines set input and stored data.",
-   "link": "title=Take%20an%20order&spec=shape%20io%3A%20Read%20order%0Ashape%20store%3A%20Orders%0AStart%20-%3E%20Read%20order%0ARead%20order%20-%3E%20Valid%3F%0AValid%3F%20-%3E%20Orders%3A%20yes%0AValid%3F%20-%3E%20Read%20order%3A%20no%0AOrders%20-%3E%20End&style=circuit"
+   "link": "title=Take%20an%20order&spec=shape%20io%3A%20Read%20order%0Ashape%20store%3A%20Orders%0AStart%20-%3E%20Read%20order%0ARead%20order%20-%3E%20Valid%3F%0AValid%3F%20-%3E%20Orders%3A%20yes%0AValid%3F%20-%3E%20Read%20order%3A%20no%0AOrders%20-%3E%20End&style=circuit&direction=td"
   },
   {
    "label": "Left to right, sketch look (the default)",

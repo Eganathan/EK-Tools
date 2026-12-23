@@ -502,7 +502,7 @@ function drawMore(view) {
     const maxX = Math.max(view.width, ...view.nodes.map(n => n.x + n.w + 24), ...placedLabels.map(p => p.x + p.w + 16));
     const maxY = Math.max(view.height, ...view.nodes.map(n => n.y + n.h + 24), ...placedLabels.map(p => p.y + p.h + 16));
     const vbY = Math.floor(minY - 8), vbW = Math.ceil(maxX), vbH = Math.ceil(maxY - vbY);
-    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" style="--dg-min:${Math.round(vbW * 0.75)}px" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${dotsSvg}${nodesSvg}${labelsSvg}</svg></div>`;
+    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" style="--dg-min:${Math.round(vbW * 0.75)}px;max-width:${Math.min(vbW, 1100)}px" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${dotsSvg}${nodesSvg}${labelsSvg}</svg></div>`;
   }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result, true) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
@@ -780,6 +780,8 @@ async function start(form) {
     },
     diagram: {
       add: 'Add an arrow',
+      // A group or shape line is one piece of text, so its row is one box.
+      whole: { test: r => !r.to && /^(group|shape)\s+[^:=]+[:=]/i.test(r.from ?? ''), label: 'Group or shape line' },
       columns: [{ key: 'from', label: 'From', hint: 'Browser', half: true }, { key: 'arrow', label: 'Arrow', options: [['->', 'Arrow'], ['-->', 'Dashed'], ['<->', 'Both ways']] }, { key: 'to', label: 'To', hint: 'API', half: true }, { key: 'label', label: 'Label (optional)', hint: 'HTTPS', wide: true }],
       parse(line) { const m = /^(.+?)\s*(<->|-->|->)\s*(.+?)\s*(?::\s*(.*))?$/.exec(bullet(line)); return m ? { from: m[1].trim(), arrow: m[2], to: m[3].trim(), label: (m[4] ?? '').trim() } : { from: bullet(line), arrow: '->', to: '', label: '' }; },
       format: r => !(r.from || r.to) ? '' : (!r.to ? r.from : `${r.from} ${r.arrow || '->'} ${r.to}${r.label ? `: ${r.label}` : ''}`)
@@ -840,14 +842,14 @@ async function start(form) {
   };
   ROW_FORMATS['pie-chart'] = ROW_FORMATS['bar-chart'];
   const rowEditors = data.inputs.filter(i => i.editor && ROW_FORMATS[i.editor]).map(i => ({ input: i, fmt: ROW_FORMATS[i.editor], el: () => form.elements[i.name], box: form.querySelector(`[data-rows="${i.name}"]`) }));
-  const rowHtml = (fmt, row, n) => `<div class="ek-row${fmt.header && n === 0 ? ' is-head' : ''}" data-n="${n}" data-head="${fmt.header && n === 0 ? '1' : ''}" data-raw="${esc(row.__raw ?? '')}">${(fmt.header && n === 0 ? fmt.columns.map(c => ({ ...c, options: null, hint: c.key === 'out' ? 'Outcome' : c.hint })) : fmt.columns).map(c => {
-    const label = `${esc(c.label)}, row ${n + 1}`, v = row[c.key] ?? '';
+  const rowHtml = (fmt, row, n) => { const whole = fmt.whole?.test(row); return `<div class="ek-row${fmt.header && n === 0 ? ' is-head' : ''}" data-n="${n}" data-head="${fmt.header && n === 0 ? '1' : ''}" data-raw="${esc(row.__raw ?? '')}">${(fmt.header && n === 0 ? fmt.columns.map(c => ({ ...c, options: null, hint: c.key === 'out' ? 'Outcome' : c.hint })) : fmt.columns).map((c, k) => {
+    const label = `${esc(whole && !k ? fmt.whole.label : c.label)}, row ${n + 1}`, v = row[c.key] ?? '';
     const control = c.options
       ? `<select class="ek-select" data-key="${c.key}" aria-label="${label}">${c.options.map(([val, text]) => `<option value="${esc(val)}"${v === val ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>`
       : `<input class="ek-input" data-key="${c.key}" type="text" value="${esc(v)}" placeholder="${esc(c.hint ?? '')}" title="${esc(v)}" aria-label="${label}" autocomplete="off">`;
     const vis = c.showLabel && !(fmt.header && n === 0) ? `<small class="ek-cell-l">${esc(c.label)}</small>` : '';
-    return `<span class="ek-cell${c.wide ? ' is-wide' : ''}${c.grow ? ' is-grow' : ''}${c.half ? ' is-half' : ''}">${vis}${control}</span>`;
-  }).join('')}${fmt.header && n === 0 ? '' : `<button type="button" class="ek-btn ek-btn-sm ek-btn-quiet ek-row-x" data-rowdel="${n}" aria-label="Remove row ${n + 1}">×</button>`}</div>`;
+    return `<span class="ek-cell${c.wide || (whole && !k) ? ' is-wide' : ''}${c.grow ? ' is-grow' : ''}${c.half && !whole ? ' is-half' : ''}"${whole && k ? ' hidden' : ''}>${vis}${control}</span>`;
+  }).join('')}${fmt.header && n === 0 ? '' : `<button type="button" class="ek-btn ek-btn-sm ek-btn-quiet ek-row-x" data-rowdel="${n}" aria-label="Remove row ${n + 1}">×</button>`}</div>`; };
   const rowsFromDom = ed => [...ed.box.querySelectorAll('.ek-row')].map(r => ({ ...Object.fromEntries([...r.querySelectorAll('[data-key]')].map(c => [c.dataset.key, c.value])), __raw: r.dataset.raw, __head: r.dataset.head }));
   // A row you have not changed keeps the line exactly as it was written, so opening Rows never rewrites your text.
   const sameRow = (ed, row) => row.__raw && ed.fmt.columns.every(c => (ed.fmt.parse(row.__raw, row.__head ? 0 : undefined)[c.key] ?? '') === (row[c.key] ?? ''));
