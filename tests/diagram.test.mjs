@@ -4,6 +4,31 @@ import { readFileSync } from 'node:fs';
 import { run } from '../static/tools/diagram/logic.mjs';
 import { toExcalidraw } from '../themes/tools/static/js/format.mjs';
 
+// The page's own drawing code, taken from app.js, so the picture is checked without a browser.
+const app = readFileSync(new URL('../themes/tools/static/js/app.js', import.meta.url), 'utf8');
+const start = app.indexOf('function drawMore(');
+const source = app.slice(start, app.indexOf('\n}\n', start) + 3);
+const drawMore = new Function(`${app.match(/^const esc = .*$/m)[0]}\n${source}\nreturn drawMore;`)();
+
+test('the page draws each symbol, the dots and the wires with their corners', () => {
+  const spec = 'Start -> Read -> Valid?\nValid? -> Orders: yes\nValid? -> Read: no\nOrders -> End\nshape io: Read\nshape store: Orders';
+  for (const direction of ['lr', 'td']) {
+    const { view } = run({}, { style: 'circuit', direction, spec });
+    const svg = drawMore(view);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    assert.equal(svg.match(/class="dg-dot"/g).length, view.junctions.length);
+    assert.equal(svg.match(/rx="23" class="dg-node"/g).length, 2); // Start and End
+    assert.equal(svg.match(/<path d="M[^"]* Z" class="dg-node"/g).length, 2); // the diamond and the slanted box
+    assert.equal(svg.match(/<path d="M[^"]* A[^"]*" class="dg-node"/g).length, 1); // the cylinder
+    for (const e of view.edges) assert.ok(svg.includes(`d="M${e.points.map(p => p.join(' ')).join(' L')}" class="dg-edge"`));
+    assert.match(svg, /tabindex="0"/);
+  }
+  // Without the circuit style the arrows are still curves and there are no dots.
+  const plain = drawMore(run({}, { spec }).view);
+  assert.doesNotMatch(plain, /dg-dot|NaN|undefined/);
+  assert.match(plain, / Q[^"]*" class="dg-edge"/);
+});
+
 test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of a wire', () => {
   const { view } = run({}, { style: 'circuit', spec: 'Start -> Valid?\nValid? -> Save: yes\nValid? -> Start: no\nshape io: Save' });
   const { elements } = toExcalidraw(view);
