@@ -163,7 +163,7 @@ export function toExcalidraw(view) {
     const a = nodeById.get(e.from), b = nodeById.get(e.to);
     if (!a || !b) return;
     if (e.points) {
-      // Circuit style: keep every corner.
+      // Right-angle wires: keep every corner.
       const [sx, sy] = e.points[0], xs = e.points.map(p => p[0]), ys = e.points.map(p => p[1]);
       elements.push(baseProps(nextId('arr'), 'arrow', sx, sy, Math.max(...xs) - Math.min(...xs) || 1, Math.max(...ys) - Math.min(...ys) || 1, {
         strokeStyle: e.dashed ? 'dashed' : 'solid',

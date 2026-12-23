@@ -217,7 +217,7 @@
   {
    "label": "UML activity diagram",
    "note": "A workflow with a decision and two jobs done side by side, between a fork and a join bar.",
-   "link": "title=Handle+an+order&spec=shape+fork%3A+Split%0Ashape+join%3A+Sync%0AStart+-%3E+In+stock%3F%0AIn+stock%3F+-%3E+Split%3A+yes%0AIn+stock%3F+-%3E+Tell+customer%3A+no%0ASplit+-%3E+Pack+goods+-%3E+Sync%0ASplit+-%3E+Send+invoice+-%3E+Sync%0ASync+-%3E+End%0ATell+customer+-%3E+End&style=activity&direction=td"
+   "link": "title=Handle+an+order&spec=shape+fork%3A+Split%0Ashape+join%3A+Sync%0AStart+-%3E+In+stock%3F%0AIn+stock%3F+-%3E+Split%3A+yes%0AIn+stock%3F+-%3E+Tell+customer%3A+no%0ASplit+-%3E+Pack+goods+-%3E+Sync%0ASplit+-%3E+Send+invoice+-%3E+Sync%0ASync+-%3E+End%0ATell+customer+-%3E+Reorder+stock+-%3E+Set+reminder+-%3E+End&style=activity&direction=td"
   },
   {
    "label": "Data flow diagram (DFD)",

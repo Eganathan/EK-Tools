@@ -752,6 +752,8 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 @media (max-width:560px) { .tp-props > div { grid-template-columns:1fr;gap:2px; } }
 /* The playground: a slim bar back to the tool's own page, then the tool. */
 .play-bar { display:flex;align-items:center;gap:12px;margin:14px 0 4px; }
+/* A long tool name wraps inside the button, so a phone keeps the whole bar on screen. */
+.play-bar .ek-btn { min-width:0;height:auto;padding-block:var(--ek-space-2);line-height:1.35;white-space:normal;text-align:left; }
 .play-tag { font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ek-muted); }
 .sim.is-play .sim-head { margin:4px 0 12px; }
 

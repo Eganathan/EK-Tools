@@ -1,5 +1,5 @@
 ---
-title: "Diagram: flowchart, UML activity, data flow and architecture"
+title: "Diagram: flowchart, UML and data flow"
 tool: diagram
 url: /diagram/play/
 ---

@@ -1,5 +1,5 @@
 ---
-title: "Diagram: flowchart, UML activity, data flow and architecture"
+title: "Diagram: flowchart, UML and data flow"
 description: "Turn plain text into a program flowchart, a UML activity diagram, a data flow diagram (DFD) or an architecture diagram of program logic and systems, from a link."
 tool: diagram
 page_style: playground
