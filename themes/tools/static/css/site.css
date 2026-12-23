@@ -732,7 +732,7 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tp-props > div:first-child { border-top:0; }
 .tp-props dt { color:var(--ek-muted);font-weight:600; }
 .tp-props dd { margin:0;min-width:0;overflow-wrap:anywhere; }
-.tp-props code { font-size:12.5px; }
+.tp-props code { font-size:12.5px;white-space:pre-wrap; } /* A command keeps its line breaks, so what is copied still runs. */
 .tp-related { margin:28px 0; }
 .tp-related h2 { font-size:1.1rem;margin:0 0 12px; }
 .tp-related .reference-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
