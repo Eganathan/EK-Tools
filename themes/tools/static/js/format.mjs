@@ -146,8 +146,10 @@ export function toExcalidraw(view) {
   (view.nodes ?? []).forEach(n => {
     const rectId = nextId('node'), txtId = nextId('ntxt');
     nodeById.set(n.id, { ...n, rectId });
-    elements.push(baseProps(rectId, 'rectangle', n.x, n.y, n.w, n.h, {
-      strokeColor: '#315efb', backgroundColor: '#ffffff', roundness: { type: 3 },
+    // Only Excalidraw's basic shapes: a slanted box and a cylinder come out as rectangles.
+    const type = n.shape === 'decision' ? 'diamond' : n.shape === 'terminal' ? 'ellipse' : 'rectangle';
+    elements.push(baseProps(rectId, type, n.x, n.y, n.w, n.h, {
+      strokeColor: '#315efb', backgroundColor: '#ffffff', roundness: type === 'rectangle' && view.style !== 'circuit' ? { type: 3 } : null,
       boundElements: [{ id: txtId, type: 'text' }]
     }));
     elements.push(textEl(txtId, n.x + 8, n.y + 12, n.w - 16, 22, n.label, 15, rectId));
@@ -156,6 +158,23 @@ export function toExcalidraw(view) {
   (view.edges ?? []).forEach(e => {
     const a = nodeById.get(e.from), b = nodeById.get(e.to);
     if (!a || !b) return;
+    if (e.points) {
+      // Circuit style: keep every corner.
+      const [sx, sy] = e.points[0], xs = e.points.map(p => p[0]), ys = e.points.map(p => p[1]);
+      elements.push(baseProps(nextId('arr'), 'arrow', sx, sy, Math.max(...xs) - Math.min(...xs) || 1, Math.max(...ys) - Math.min(...ys) || 1, {
+        strokeStyle: e.dashed ? 'dashed' : 'solid',
+        points: e.points.map(([x, y]) => [x - sx, y - sy]),
+        startBinding: { elementId: a.rectId, focus: 0, gap: 4 },
+        endBinding: { elementId: b.rectId, focus: 0, gap: 4 },
+        startArrowhead: e.bidir ? 'arrow' : null,
+        endArrowhead: 'arrow'
+      }));
+      if (e.label) {
+        const i = e.points.length === 6 ? 2 : e.points.length - 2, [p, q] = [e.points[i], e.points[i + 1]], lw = Math.max(40, e.label.length * 7.5);
+        elements.push(textEl(nextId('elbl'), Math.round((p[0] + q[0]) / 2 - lw / 2), Math.round((p[1] + q[1]) / 2 - 20), lw, 18, e.label, 13));
+      }
+      return;
+    }
     const x1 = a.x + (view.direction === 'td' ? a.w / 2 : a.w), y1 = a.y + (view.direction === 'td' ? a.h : a.h / 2);
     const x2 = b.x + (view.direction === 'td' ? b.w / 2 : 0), y2 = b.y + (view.direction === 'td' ? 0 : b.h / 2);
     const dx = x2 - x1, dy = y2 - y1, arrId = nextId('arr');
@@ -171,6 +190,10 @@ export function toExcalidraw(view) {
       const lw = Math.max(40, e.label.length * 7.5);
       elements.push(textEl(nextId('elbl'), Math.round(x1 + dx / 2 - lw / 2), Math.round(y1 + dy / 2 - 20), lw, 18, e.label, 13));
     }
+  });
+
+  (view.junctions ?? []).forEach(([x, y]) => {
+    elements.push(baseProps(nextId('dot'), 'ellipse', x - 4, y - 4, 8, 8, { backgroundColor: '#1e293b' }));
   });
 
   return {

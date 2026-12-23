@@ -2,6 +2,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { run } from '../static/tools/diagram/logic.mjs';
+import { toExcalidraw } from '../themes/tools/static/js/format.mjs';
+
+test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of a wire', () => {
+  const { view } = run({}, { style: 'circuit', spec: 'Start -> Valid?\nValid? -> Save: yes\nValid? -> Start: no\nshape io: Save' });
+  const { elements } = toExcalidraw(view);
+  const count = type => elements.filter(e => e.type === type).length;
+  assert.equal(count('diamond'), 1);
+  assert.equal(count('rectangle'), 1); // the slanted box
+  assert.equal(count('ellipse'), 1 + view.junctions.length); // the start terminal and the dots
+  assert.equal(elements.find(e => e.type === 'rectangle').roundness, null);
+  const arrows = elements.filter(e => e.type === 'arrow');
+  arrows.forEach((arrow, i) => assert.deepEqual(arrow.points.map(([x, y]) => [x + arrow.x, y + arrow.y].map(Math.round)), view.edges[i].points.map(p => p.map(Math.round))));
+  assert.ok(arrows.some(a => a.points.length === 6));
+});
 
 // Results recorded before symbols and the circuit style were added: a link that uses neither must still give these.
 test('diagram links without symbols or the circuit style give the same result as before', () => {

@@ -6,6 +6,8 @@ Tools: percentage calculator, SLO calculator, break-even calculator, contrast ch
 
 Small tools that go with the articles on the other Eknath sites. A Hugo site that uses the shared theme from Command Center (generated files under `themes/tools/` and `layouts/` are copied by `npm run theme:sync` there; do not edit them here).
 
+**Diagram** also draws program logic as a flowchart. A line such as `shape decision: Valid?, Paid?` sets a symbol (`start` or `end`, `process`, `decision`, `io`, `store`). `style=circuit` draws square boxes and right-angle wires with a dot where one box's wire splits; in that style a name ending in `?` is a decision and `Start` or `End` is a terminal. The wire routes are worked out in `static/tools/diagram/logic.mjs`, so Node can check them. It draws no logic gates.
+
 ## A link tool has two pages
 
 Its own page, `/<id>/` (the article, a properties table, a sample card with Edit, Preview and Copy, related tools and topics), and a playground, `/<id>/play/` (the tool alone, input open beside the result). The own page comes from `content/tools/<id>.md` with `page_style: playground`; the playground is a small stub, `content/play/<id>.md`, with `tool: <id>` and `url: /<id>/play/`. The stubs are not listed, searched or in the sitemap. A tool's files (`data.json`, `logic.mjs`) stay under `/tools/<id>/`, where a static redirect page sends old `/tools/<id>/` page links (and `/tools/<id>/play/`) to the root address, keeping the `#` data. Links with data (`/<id>/#data=…` or `?name=value`) pass straight on to the playground. `tests/pages.test.mjs` fails if a tool lacks its stub. Samples come from `samples` in the tool's `data.json` (one dropdown), or from `example_link` for a tool with one mode.

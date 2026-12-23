@@ -408,6 +408,7 @@
 .dg-edge.is-dashed { stroke:var(--ek-accent);stroke-dasharray:6 5; }
 .dg-head { fill:none;stroke:var(--ek-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
 .dg-head.is-dashed { stroke:var(--ek-accent); }
+.dg-dot { fill:var(--ek-muted); }
 .dg-elabel { fill:var(--ek-text);font-size:12px;font-weight:500; }
 .dg-pill { fill:var(--ek-surface);stroke:var(--ek-border);stroke-width:1; }
 

@@ -368,12 +368,26 @@ function drawMore(view) {
     return `<div class="tool-view sq-wrap"><svg class="sq-svg" style="--sq-min:${Math.round(width * 0.8)}px" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
   }
   if (view.type === 'diagram') {
-    const sketch = view.style === 'sketch', byId = new Map(view.nodes.map(n => [n.id, n]));
+    const sketch = view.style === 'sketch', circuit = view.style === 'circuit', byId = new Map(view.nodes.map(n => [n.id, n]));
     const j = (seed, amp = 1.4) => (sketch ? Math.sin(seed * 12.9898 + 78.233) * amp : 0);
     const sketchBox = (x, y, w, h, seed, cls) => {
-      if (!sketch) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${cls}"/>`;
+      if (!sketch) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${circuit ? 0 : 10}" class="${cls}"/>`;
       const p1 = `M${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + j(seed + 3, 1.0)).toFixed(1)} ${(x + w + j(seed + 4)).toFixed(1)} ${(y + j(seed + 5)).toFixed(1)} Q${(x + w + j(seed + 6, 1.0)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + w + j(seed + 7)).toFixed(1)} ${(y + h + j(seed + 8)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + h + j(seed + 9, 1.0)).toFixed(1)} ${(x + j(seed + 10)).toFixed(1)} ${(y + h + j(seed + 11)).toFixed(1)} Q${(x + j(seed + 12, 1.0)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)}`;
       return `<path d="${p1}" class="${cls}"/>`;
+    };
+    // Flowchart symbols. A node without a shape is the plain box above.
+    const lean = 12; // half of IO_SKEW in the tool's logic: where a slanted side is at mid-height
+    const symbol = (n, seed) => {
+      const { x, y, w, h } = n, cls = 'dg-node';
+      const poly = pts => `<path d="M${pts.map(([px, py], i) => `${(px + j(seed + i * 2)).toFixed(1)} ${(py + j(seed + i * 2 + 1)).toFixed(1)}`).join(' L')} Z" class="${cls}"/>`;
+      if (n.shape === 'terminal') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" class="${cls}"/>`;
+      if (n.shape === 'decision') return poly([[x + w / 2, y], [x + w, y + h / 2], [x + w / 2, y + h], [x, y + h / 2]]);
+      if (n.shape === 'io') return poly([[x + lean * 2, y], [x + w, y], [x + w - lean * 2, y + h], [x, y + h]]);
+      if (n.shape === 'store') {
+        const r = 8, rx = w / 2;
+        return `<path d="M${x} ${y + r} A${rx} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${rx} ${r} 0 0 1 ${x} ${y + h - r} Z M${x} ${y + r} A${rx} ${r} 0 0 0 ${x + w} ${y + r}" class="${cls}"/>`;
+      }
+      return sketchBox(x, y, w, h, seed, cls);
     };
     const groupsSvg = (view.groups ?? []).map((g, gi) => `${sketchBox(g.x, g.y, g.w, g.h, gi * 17 + 3, 'dg-group')}<text x="${g.x + 12}" y="${g.y + 18}" class="dg-group-name">${esc(g.name)}</text>`).join('');
     const head = (x, y, dx, dy, cls) => {
@@ -396,6 +410,18 @@ function drawMore(view) {
     const edgesSvg = (view.edges ?? []).map((e, ei) => {
       const a = byId.get(e.from), b = byId.get(e.to); if (!a || !b) return '';
       const cls = `dg-edge${e.dashed ? ' is-dashed' : ''}`, hcls = `dg-head${e.dashed ? ' is-dashed' : ''}`;
+      if (e.points) {
+        const pts = e.points, last = pts.length - 1;
+        const d = `M${pts.map(p => p.join(' ')).join(' L')}`;
+        const arrow = (tip, from) => head(tip[0], tip[1], tip[0] - from[0], tip[1] - from[1], hcls);
+        if (e.label) {
+          // Put the label on a run that only this wire uses: the long run outside the boxes, else the last one into the target.
+          const order = last === 5 ? [2, 3, 4, 1, 0] : [...Array(last).keys()].reverse();
+          const spots = order.flatMap(i => [0.5, 0.35, 0.65].map(t => [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]));
+          labelItems.push({ pts: spots, text: e.label, e: ei });
+        }
+        return `<g class="hl" data-k="e:${ei} n:${a.id} n:${b.id}"><path d="${d}" class="hl-hit"/><path d="${d}" class="${cls}"/>${arrow(pts[last], pts[last - 1])}${e.bidir ? arrow(pts[0], pts[1]) : ''}</g>`;
+      }
       if (a.id === b.id) {
         const cx = a.x + a.w / 2, top = a.y - 30;
         const d = `M${cx - 16} ${a.y} C${cx - 18} ${top} ${cx + 18} ${top} ${cx + 16} ${a.y - 2}`;
@@ -433,6 +459,9 @@ function drawMore(view) {
           cx = right; cy = (y1 + y2) / 2;
         }
       }
+      // A slanted box is narrower than its rectangle at mid-height: bring side arrows in to meet it.
+      const tuck = (n, px, py) => (n.shape === 'io' && Math.abs(py - (n.y + n.h / 2)) < 1 ? px + (px <= n.x ? lean : -lean) : px);
+      x1 = tuck(a, x1, y1); x2 = tuck(b, x2, y2);
       const d = `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
       const endHead = head(x2, y2, x2 - cx, y2 - cy, hcls);
       const startHead = e.bidir ? head(x1, y1, x1 - cx, y1 - cy, hcls) : '';
@@ -459,12 +488,14 @@ function drawMore(view) {
       const [lx, ly] = chosen;
       return `<g class="hl" data-k="e:${e}"><rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - ph / 2).toFixed(1)}" width="${pw}" height="${ph}" rx="6" class="dg-pill"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(text)}</text></g>`;
     }).join('');
-    const nodesSvg = view.nodes.map((n, ni) => `<g class="hl" data-k="n:${n.id}" tabindex="0">${sketchBox(n.x, n.y, n.w, n.h, ni * 23 + 5, 'dg-node')}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 5}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text></g>`).join('');
+    // A cylinder's text sits a little lower, below its lid.
+    const nodesSvg = view.nodes.map((n, ni) => `<g class="hl" data-k="n:${n.id}" tabindex="0">${symbol(n, ni * 23 + 5)}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + (n.shape === 'store' ? 10 : 5)}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text></g>`).join('');
+    const dotsSvg = (view.junctions ?? []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" class="dg-dot"/>`).join('');
     const minY = Math.min(0, ...view.nodes.map(n => n.y), ...view.groups.map(g => g.y), ...placedLabels.map(p => p.y - 8));
     const maxX = Math.max(view.width, ...view.nodes.map(n => n.x + n.w + 24), ...placedLabels.map(p => p.x + p.w + 16));
     const maxY = Math.max(view.height, ...view.nodes.map(n => n.y + n.h + 24), ...placedLabels.map(p => p.y + p.h + 16));
     const vbY = Math.floor(minY - 8), vbW = Math.ceil(maxX), vbH = Math.ceil(maxY - vbY);
-    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" style="--dg-min:${Math.round(vbW * 0.75)}px" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${nodesSvg}${labelsSvg}</svg></div>`;
+    return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" style="--dg-min:${Math.round(vbW * 0.75)}px" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${dotsSvg}${nodesSvg}${labelsSvg}</svg></div>`;
   }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result, true) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;

@@ -7,7 +7,7 @@
    "name": "spec",
    "type": "textarea",
    "label": "Nodes, arrows, and groups",
-   "hint": "Write A -> B: label (--> for dashed, <-> for both ways). Use \"group Zone: A, B\" to box parts together.",
+   "hint": "Write A -> B: label (--> for dashed, <-> for both ways). Use \"group Zone: A, B\" to box parts together, and \"shape decision: A, B\" for flowchart symbols (start, end, process, decision, io, store).",
    "rows": 7,
    "insert": [
     {
@@ -28,6 +28,11 @@
     {
      "label": "Group",
      "text": "group Name: A, B",
+     "at": "line"
+    },
+    {
+     "label": "Shape",
+     "text": "shape decision: A, B",
      "at": "line"
     }
    ],
@@ -56,6 +61,10 @@
     {
      "value": "clean",
      "label": "Clean"
+    },
+    {
+     "value": "circuit",
+     "label": "Circuit (flowchart)"
     }
    ],
    "empty": "Sketch (default)",
@@ -134,9 +143,40 @@
     "real-time, read-only"
    ],
    "summary": "3 nodes, 2 edges"
+  },
+  {
+   "input": {
+    "spec": "shape io: Read order\nshape store: Orders\nStart -> Read order\nRead order -> Valid?\nValid? -> Orders: yes\nValid? -> Read order: no\nOrders -> End",
+    "style": "circuit"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n2->n3",
+    "3-n3->n4",
+    "4-n3->n2",
+    "5-n4->n5"
+   ],
+   "summary": "5 nodes, 5 edges"
+  },
+  {
+   "input": {
+    "spec": "shape start: Open\nshape end: Close\nshape process: Ready?\nshape cloud: Sync\nOpen -> Ready? -> Sync -> Close",
+    "style": "circuit"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n2->n3",
+    "3-n3->n4"
+   ],
+   "summary": "4 nodes, 3 edges"
   }
  ],
  "samples": [
+  {
+   "label": "Program logic as a flowchart, circuit look",
+   "note": "Square wires with a dot where one splits. A name ending in ? is a decision; shape lines set input and stored data.",
+   "link": "title=Take%20an%20order&spec=shape%20io%3A%20Read%20order%0Ashape%20store%3A%20Orders%0AStart%20-%3E%20Read%20order%0ARead%20order%20-%3E%20Valid%3F%0AValid%3F%20-%3E%20Orders%3A%20yes%0AValid%3F%20-%3E%20Read%20order%3A%20no%0AOrders%20-%3E%20End&style=circuit"
+  },
   {
    "label": "Left to right, sketch look (the default)",
    "note": "Boxes in groups, with labelled arrows.",
