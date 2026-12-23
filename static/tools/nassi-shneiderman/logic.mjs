@@ -15,7 +15,8 @@ const END = /^(?:end(?:\s*(?:if|while|for|loop))?)$/i;
 // "(x > 0)" and "x > 0:" both mean x > 0.
 const condition = text => {
   const t = text.replace(/:$/, '').trim();
-  return /^\([^()]*(?:\([^()]*\)[^()]*)*\)$/.test(t) ? t.slice(1, -1).trim() : t;
+  // "(;;)" keeps its brackets: without them the last ";" would read as the end of a line.
+  return /^\([^()]*(?:\([^()]*\)[^()]*)*\)$/.test(t) && !/;\s*\)$/.test(t) ? t.slice(1, -1).trim() : t;
 };
 
 // What one line says. The text has no indentation and no brace.
@@ -24,7 +25,7 @@ function read(text) {
   if (END.test(text)) return { type: 'end' };
   if ((m = /^(?:else\s*if\b|elif\b|elsif\b|elseif\b)\s*(.*?)(?:\s+then)?:?$/i.exec(text))) return { type: 'elseif', cond: condition(m[1]) };
   if (/^else\s*:?$/i.test(text)) return { type: 'else' };
-  if ((m = /^else\s*:?\s+(.+)$/i.exec(text))) return { type: 'else', rest: m[1] };
+  if ((m = /^else\s*:?\s+(.+)$/i.exec(text))) return /^(?:\/\/|#)/.test(m[1]) ? { type: 'else' } : { type: 'else', rest: m[1] };
   if ((m = /^if\b\s*(.+?)(?:\s+then)?\s*:?$/i.exec(text))) return { type: 'if', cond: condition(m[1]) };
   if ((m = /^(while|for each|foreach|for)\b\s*(.+?)(?:\s+do)?\s*:?$/i.exec(text))) {
     const word = m[1].toLowerCase();
@@ -110,7 +111,9 @@ export function run(data, input) {
   };
   const skip = text => notes.add(`Skipped "${short(text)}": there is no open block for it.`);
 
-  for (const line of lines) {
+  // A list that grows as it is read: what follows an "else" on its line is read next, as a line of its own.
+  for (let at = 0; at < lines.length; at++) {
+    const line = lines[at];
     // "} while (x)" closes a do block.
     const doWhile = line.brace && top()?.kind === 'repeat' ? /^while\b\s*(.+)$/i.exec(line.text) : null;
     if (doWhile) { top().node.foot = `While ${short(condition(doWhile[1]))}`; close(); continue; }
@@ -120,7 +123,7 @@ export function run(data, input) {
       if (stack.length) close(); else skip('}');
     }
     if (!said) continue;
-    if (!ended) {
+    if (!ended && !line.inElse) {
       // By indentation: a line that is not further in ends the block, except the "else" or "until" that belongs to it.
       while (stack.length && line.indent <= top().indent) {
         const mine = line.indent === top().indent && ((top().kind === 'if' && (said.type === 'else' || said.type === 'elseif')) || (top().kind === 'repeat' && said.type === 'until'));
@@ -138,14 +141,17 @@ export function run(data, input) {
       const frame = top();
       if (frame?.kind !== 'if' || frame.otherwise) { skip(line.text); continue; }
       if (said.type === 'elseif') {
-        const node = { kind: 'if', cond: short(said.cond), yes: [], no: [] };
+        if (!said.cond) { notes.add('An "else if" has no condition: say what it asks.'); said.cond = '?'; }
+        const node ={ kind: 'if', cond: short(said.cond), yes: [], no: [] };
         frame.node.no.push(node);
         frame.node = node;
         frame.list = node.yes;
       } else {
         frame.otherwise = true;
         frame.list = frame.node.no;
-        if (said.rest) frame.list.push({ kind: 'step', text: short(said.rest) });
+        // "else save" is a step; "else while x" or "else repeat" opens that block inside the "else".
+        if (said.rest && read(said.rest).type === 'step') frame.list.push({ kind: 'step', text: short(said.rest) });
+        else if (said.rest) lines.splice(at + 1, 0, { indent: line.indent, brace: false, text: said.rest, inElse: true });
       }
     } else if (said.type === 'loop') {
       const node = { kind: 'loop', head: `${said.word} ${short(said.cond)}`, body: [] };
@@ -189,9 +195,12 @@ export function run(data, input) {
         count.loop++;
         if (b.kind === 'repeat' && !b.foot) { notes.add('A "repeat" has no "until": say when it stops.'); b.foot = 'Until ?'; }
         match(b.kind === 'loop' ? b.head : `Repeat, ${b.foot.toLowerCase()}`, 'loop');
-        code.push(pad + (b.kind === 'loop' ? b.head.replace(/^./, c => c.toLowerCase()) : 'repeat'));
+        // A "do ... while" keeps its braces: a "while" line under "repeat" would read back as a new loop.
+        const braced = b.kind === 'repeat' && b.foot.startsWith('While ');
+        code.push(pad + (b.kind === 'loop' ? b.head.replace(/^./, c => c.toLowerCase()) : braced ? 'do {' : 'repeat'));
         columns = Math.max(columns, walk(b.body, depth + 1));
-        code.push(pad + (b.kind === 'loop' ? 'end' : b.foot.replace(/^./, c => c.toLowerCase())));
+        const foot = b.kind === 'loop' ? 'end' : b.foot.replace(/^./, c => c.toLowerCase());
+        code.push(pad + (braced ? `} ${foot}` : foot));
       }
     }
     return columns;

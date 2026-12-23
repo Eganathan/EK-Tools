@@ -120,6 +120,35 @@ test('a report embeds it and keeps the indentation', async () => {
   assert.deepEqual(block.view.blocks[1], { kind: 'if', cond: 'ok', yes: [step('save')], no: [step('stop')] });
 });
 
+test('a block or a comment on the "else" line is read as one, not as a step', () => {
+  const same = (a, b) => assert.deepEqual(blocks(a), blocks(b), a);
+  same('if a\n  x\nelse while b\n    y\nz', 'if a\n  x\nelse\n  while b\n    y\n  end\nend\nz');
+  same('if a\n  x\nelse repeat\n    y\n  until c\nz', 'if a\n  x\nelse\n  repeat\n    y\n  until c\nend\nz');
+  same('if a\n  x\nelse // the other way\n  y', 'if a\n  x\nelse\n  y');
+  same('if a\n  x\nelse end\nz', 'if a\n  x\nend\nz');
+  assert.match(read('if a\n  x\nelse if\n  y').notes.join(' '), /"else if" has no condition/);
+  // The C loop with nothing between its semicolons keeps its brackets.
+  assert.equal(read('for (;;) {\n  wait();\n}').view.blocks[0].head, 'For (;;)');
+  same(read('for (;;) {\n  wait();\n}').view.code, 'for (;;) {\n  wait();\n}');
+});
+
+test('made-up pseudocode never throws, and its tidied text reads back to the same blocks', () => {
+  const bits = ['if a', 'else', 'else if b', 'elif c', 'while d', 'for each x', 'repeat', 'do', 'until e', 'end', 'step', 'if (a) {', '}', '} else {', '} while (x);', '{', 'else save', 'if a then b', 'while', 'if', 'until', 'begin', 'endwhile', '1. read', '- write', 'if (a) { b(); }', 'else { c(); }', 'do { x(); } while (y);', 'end repeat', 'else:', 'print "}"', '# note', 'for (;;) {}', 'else if', 'else done', 'else end', 'else if x then'];
+  let seed = 1;
+  const next = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const broken = new Map();
+  for (let round = 0; round < 40000; round++) {
+    const code = Array.from({ length: 1 + next(9) }, () => '  '.repeat(next(3)) + bits[next(bits.length)]).join('\n');
+    const res = read(code);
+    if (!res.ok) continue;
+    const again = read(res.view.code);
+    if (JSON.stringify(again.view?.blocks) === JSON.stringify(res.view.blocks)) continue;
+    const kind = res.notes.length ? 'with notes' : 'clean';
+    if (!broken.has(kind) || broken.get(kind).length > code.length) broken.set(kind, code);
+  }
+  assert.deepEqual(Object.fromEntries(broken), {});
+});
+
 test('searching for pseudocode, structogram or Nassi–Shneiderman finds it', () => {
   const page = readFileSync(new URL('../content/tools/nassi-shneiderman.md', import.meta.url), 'utf8');
   const words = ['title', 'description', 'tags'].map(key => page.match(new RegExp(`^${key}: (.*)$`, 'm'))[1]).join(' ').toLowerCase();

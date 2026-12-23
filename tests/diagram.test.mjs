@@ -284,6 +284,33 @@ test('right-angle wires never cross a box in many made-up diagrams', () => {
   }
 });
 
+test('boxes never overlap and stay on the picture, in every style, and odd names are safe', () => {
+  let seed = 1;
+  const next = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const names = ['Start', 'End', 'A', 'B', 'C', 'Valid?', 'Read order', 'Pay?', 'A very long name of a step that goes on and on', 'constructor', '__proto__', 'toString'];
+  const shapes = ['start', 'end', 'decision', 'io', 'store', 'entity', 'fork', 'constructor'];
+  const broken = new Map();
+  for (let round = 0; round < 1500; round++) {
+    const pool = names.slice(0, 2 + next(names.length - 1));
+    const pick = () => pool[next(pool.length)];
+    const lines = Array.from({ length: 1 + next(10) }, () => `${pick()} -> ${pick()}${next(3) ? '' : ': lbl' + 'x'.repeat(next(30))}`);
+    for (let i = next(3); i > 0; i--) lines.push(`shape ${shapes[next(shapes.length)]}: ${pick()}`);
+    if (!next(3)) for (let i = next(3); i >= 0; i--) lines.push(`group G${i}: ${pick()}, ${pick()}`);
+    const spec = lines.join('\n');
+    for (const style of [...NOTATIONS, 'sketch', 'constructor']) for (const direction of ['lr', 'td']) {
+      const res = run({}, { spec, style, direction });
+      assert.equal(res.ok, true, spec);
+      const { nodes, width, height } = res.view;
+      const say = what => { const k = `${what} ${style} ${direction}`; if (!broken.has(k) || broken.get(k).length > spec.length) broken.set(k, spec); };
+      nodes.forEach((a, i) => {
+        if (!(a.x >= 0 && a.y >= 0 && a.x + a.w <= width && a.y + a.h <= height)) say('outside');
+        if (nodes.slice(i + 1).some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)) say('overlap');
+      });
+    }
+  }
+  assert.deepEqual(Object.fromEntries(broken), {});
+});
+
 test('a dot marks where one box’s wire splits, and nowhere else', () => {
   assert.deepEqual(draw('A -> B -> C').view.junctions, []);
   const res = draw('A -> B\nA -> C');
