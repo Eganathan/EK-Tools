@@ -24,6 +24,15 @@ test('repeat ... until is tested at the end, also as do ... while', () => {
   assert.deepEqual(blocks('do {\n  ask;\n} while (!ok);'), [{ kind: 'repeat', body: [step('ask')], foot: 'While !ok' }]);
 });
 
+test('a closing brace on its own line still carries the "else" or "while" under it', () => {
+  const same = (a, b) => { assert.deepEqual(blocks(a), blocks(b)); assert.deepEqual(read(a).notes, []); };
+  same('if (a) {\n  x;\n}\nelse if (b) {\n  y;\n}\nelse {\n  z;\n}\nafter', 'if (a) {\n  x;\n} else if (b) {\n  y;\n} else {\n  z;\n}\nafter');
+  same('if (a)\n{\n  if (b)\n  {\n    x;\n  }\n}\nelse\n{\n  y;\n}', 'if a\n  if b\n    x\n  end\nelse\n  y\nend');
+  same('do\n{\n  ask;\n}\nwhile (!ok);\nstop', 'do {\n  ask;\n} while (!ok);\nstop');
+  // A "while" under the brace of any other block is its own loop.
+  same('if (a) {\n  x;\n}\nwhile (b) {\n  y;\n}', 'if a\n  x\nend\nwhile b\n  y\nend');
+});
+
 test('mistakes are said in plain words and never throw', () => {
   const notes = code => read(code).notes.join(' ');
   assert.match(notes('else\nsave\nend'), /Skipped "else"/);
@@ -56,12 +65,37 @@ test('the page draws nested blocks, with each side of a choice as wide as what i
   const res = read('if a\n  if b\n    one\n  else\n    two\n  end\nelse\n  <three>\nend\nrepeat\n  four\nuntil done');
   assert.equal(res.view.columns, 3);
   const html = drawMore(res.view);
+  // A wide diagram scrolls sideways, so the keyboard has to reach it.
+  assert.match(html, /^<div class="tool-view ns-wrap" tabindex="0" role="region" aria-label="[^"]+">/);
   assert.match(html, /d="M0 0 L66\.7 100 L100 0"/);
   assert.match(html, /style="flex-grow:2" role="group" aria-label="Yes"/);
   assert.match(html, /&lt;three&gt;/);
   assert.match(html, /<div class="ns-body"><div class="ns-step">four<\/div><\/div><div class="ns-head">Until done<\/div>/);
   assert.equal((html.match(/<div/g) ?? []).length, (html.match(/<\/div>/g) ?? []).length);
   assert.match(drawMore(read('if a\n  b\nend').view), /ns-none/);
+});
+
+test('a saved picture holds the whole of a wide diagram, with its padding', async () => {
+  const from = app.indexOf('async function figureSvg(');
+  const source = app.slice(from, app.indexOf('\n}\n', from) + 3);
+  // A card 508 wide showing a diagram that needs 780.
+  const probe = { style: {}, attachShadow: () => ({}), remove() {}, set shadowRoot(v) {}, get shadowRoot() { return { firstElementChild: { offsetHeight: 300 } }; } };
+  const page = {
+    styleSheets: [{ cssRules: [{ cssText: '.ns-step { padding:var(--ek-space-2) var(--ek-space-3); }' }, { cssText: '.other { margin:var(--ek-space-5); }' }] }],
+    body: { appendChild: el => el }, createElement: () => probe
+  };
+  const style = () => ({ getPropertyValue: name => `<${name}>`, backgroundColor: '', color: '' });
+  const figure = {
+    getBoundingClientRect: () => ({ width: 508, height: 300 }),
+    querySelectorAll: () => [{ scrollWidth: 780, clientWidth: 508 }],
+    cloneNode: () => ({ querySelector: () => null })
+  };
+  const Serializer = class { serializeToString() { return '<div/>'; } };
+  const figureSvg = new Function('document', 'getComputedStyle', 'XMLSerializer', `${app.match(/^const RESULT_STYLES = .*$/m)[0]}\n${source}\nreturn figureSvg;`)(page, style, Serializer);
+  const { svg, width } = await figureSvg(figure);
+  assert.equal(width, 780 + 48);
+  assert.match(svg, /--ek-space-2:<--ek-space-2>;--ek-space-3:<--ek-space-3>/);
+  assert.doesNotMatch(svg, /--ek-space-5/);
 });
 
 test('a report embeds it and keeps the indentation', async () => {

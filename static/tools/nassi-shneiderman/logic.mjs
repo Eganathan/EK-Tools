@@ -46,7 +46,11 @@ function split(source) {
     if (text.startsWith('}')) { brace = true; text = text.slice(1).trim(); }
     text = text.replace(/\s*\{$/, '').replace(/;$/, '').trim();
     if (/^begin$/i.test(text)) text = '';
-    if (brace || text) lines.push({ indent, brace, text });
+    if (!brace && !text) continue;
+    // A "}" on its own line belongs to the "else", or to the "while" of a do block, under it: read them as one line.
+    const last = lines[lines.length - 1];
+    if (!brace && last?.brace && !last.text && /^(?:else|elif|elsif|elseif|while)\b/i.test(text)) { lines.pop(); brace = true; }
+    lines.push({ indent, brace, text });
   }
   return lines;
 }

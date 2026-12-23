@@ -33,7 +33,8 @@ test('searching for flowchart, circuit or program logic finds Diagram', () => {
   const page = readFileSync(new URL('../content/tools/diagram.md', import.meta.url), 'utf8');
   // The same words the filter on the tools list reads: title, description and tags.
   const words = ['title', 'description', 'tags'].map(key => page.match(new RegExp(`^${key}: (.*)$`, 'm'))[1]).join(' ').toLowerCase();
-  for (const query of ['flowchart', 'circuit', 'program logic']) assert.ok(query.split(' ').every(term => words.includes(term)), query);
+  // The names the owner gave the notations are there too.
+  for (const query of ['flowchart', 'circuit', 'program logic', 'program flowchart', 'control flow graph', 'uml activity diagram', 'data flow diagram']) assert.ok(query.split(' ').every(term => words.includes(term)), query);
 });
 
 test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of a wire', () => {

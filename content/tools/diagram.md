@@ -4,7 +4,7 @@ description: "Turn plain text into a program flowchart, a UML activity diagram, 
 tool: diagram
 page_style: playground
 category: Design and decisions
-tags: [tool, diagram, design, flowchart, uml, dfd, circuit]
+tags: [tool, diagram, design, flowchart, uml, dfd, control-flow-graph, circuit]
 ---
 
 ## What this is for

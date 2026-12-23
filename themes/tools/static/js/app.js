@@ -530,7 +530,7 @@ function drawMore(view) {
       const head = `<div class="ns-head">${esc(b.kind === 'loop' ? b.head : b.foot)}</div>`, body = `<div class="ns-body">${rows(b.body)}</div>`;
       return `<div class="ns-loop" role="group" aria-label="${esc(b.kind === 'loop' ? b.head : `Repeat, ${b.foot}`)}">${b.kind === 'loop' ? head + body : body + head}</div>`;
     };
-    return `<div class="tool-view ns-wrap"><div class="ns-box" style="--ns-min:${view.columns * 130}px">${rows(view.blocks)}</div></div>`;
+    return `<div class="tool-view ns-wrap" tabindex="0" role="region" aria-label="Nassi–Shneiderman diagram. It scrolls sideways when it is wider than the screen."><div class="ns-box" style="--ns-min:${view.columns * 130}px">${rows(view.blocks)}</div></div>`;
   }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result, true) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
@@ -580,14 +580,19 @@ const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
 async function figureSvg(figure, stage) {
-  const box = figure.getBoundingClientRect(), pad = 24, width = Math.ceil(Math.max(box.width, 420)) + pad * 2;
+  const box = figure.getBoundingClientRect(), pad = 24;
+  // A structogram wider than the card scrolls on screen; the picture is made wide enough to hold all of it.
+  const hidden = Math.max(0, ...[...figure.querySelectorAll('.ns-wrap')].map(el => el.scrollWidth - el.clientWidth));
+  const width = Math.ceil(Math.max(box.width + hidden, 420)) + pad * 2;
   const style = getComputedStyle(stage ?? figure), pick = name => style.getPropertyValue(name).trim();
   const surface = style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' ? style.backgroundColor : (pick('--ek-surface') || pick('--ek-panel') || '#151e2f'), ink = style.color || pick('--ek-text');
   const css = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } }).filter(rule => RESULT_STYLES.test(rule.cssText)).map(rule => rule.cssText).join('\n');
-  const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger'].map(name => `${name}:${pick(name)}`).join(';');
+  // Colours, and whatever spacing, type and corner sizes those rules use: without them the picture loses its padding.
+  const vars = ['--ek-bg', '--ek-panel', '--ek-surface', '--ek-text', '--ek-muted', '--ek-border', '--ek-accent', '--ek-ok', '--ek-warn', '--ek-danger', ...new Set(css.match(/--ek-(?:space|fs|radius)-[a-z0-9-]+/g))].map(name => `${name}:${pick(name)}`).join(';');
   const copy = figure.cloneNode(true); copy.querySelector('.tool-credit')?.setAttribute('style', 'display:block');
   const inner = new XMLSerializer().serializeToString(copy);
-  const sheet = `<div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}</style>${inner}</div>`;
+  const sheet = `<div xmlns="http://www.w3.org/1999/xhtml" style="${vars};box-sizing:border-box;width:${width}px;padding:${pad}px;background:${surface};color:${ink};font:16px/1.5 system-ui,sans-serif"><style>${css}
+.ns-wrap{overflow:visible}</style>${inner}</div>`;
   // The image has only these styles, so it is not as tall as the figure on screen. Lay it out alone, out of sight, to get its height.
   const probe = document.body.appendChild(document.createElement('div'));
   probe.style.cssText = 'all:initial;position:absolute;left:-99999px;top:0';
