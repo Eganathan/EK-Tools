@@ -35,10 +35,40 @@ function read(text) {
   return { type: 'step' };
 }
 
+const CONTROL = /^(?:\}\s*)?(?:if|else|elif|elsif|elseif|while|for|foreach|do)\b/i;
+
+// "if (a) { x(); }" written on one line, as the lines it stands for. A brace opens a block only after ")", "else" or "do",
+// and outside every bracket, so "send {id: 1}" and "for x in {1, 2}" stay as they are.
+function unfold(raw) {
+  const line = raw.trim();
+  if (!CONTROL.test(line)) return [raw];
+  const indent = /^\s*/.exec(raw)[0], parts = [], braces = [];
+  let part = '', round = 0, quote = '', blocks = 0;
+  const cut = () => { if (part.trim()) parts.push(indent + part.trim()); part = ''; };
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) { part += c; if (c === '\\') part += line[++i] ?? ''; else if (c === quote) quote = ''; continue; }
+    if (c === '"' || c === "'" && !/\w/.test(line[i - 1] ?? '')) quote = c;
+    else if (c === '(' || c === '[') round++;
+    else if (c === ')' || c === ']') round--;
+    else if (c === '{' && !round) {
+      const block = /(?:\)|\belse|\bdo)\s*$/i.test(part);
+      braces.push(block);
+      if (block) { part += c; cut(); continue; }
+    } else if (c === '}' && !round && braces.length) {
+      if (braces.pop()) { cut(); blocks++; part = c; continue; }
+    } else if (c === ';' && !round && braces[braces.length - 1]) { cut(); continue; }
+    part += c;
+  }
+  cut();
+  // Only a block that closes on the same line is unfolded.
+  return blocks ? parts.filter(p => p.trim() !== ';') : [raw];
+}
+
 // The source as one line per statement: how far in it sits, and whether a brace closed something just before it.
 function split(source) {
   const lines = [];
-  for (const raw of source.replace(/\r/g, '').split('\n')) {
+  for (const raw of source.replace(/\r/g, '').split('\n').flatMap(unfold)) {
     const indent = /^\s*/.exec(raw)[0].replace(/\t/g, '    ').length;
     let text = raw.trim().replace(/^(?:\d+[.)]|[-*•])\s+/, '');
     if (!text || text.startsWith('//') || text.startsWith('#')) continue;

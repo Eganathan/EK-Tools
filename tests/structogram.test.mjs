@@ -33,6 +33,19 @@ test('a closing brace on its own line still carries the "else" or "while" under 
   same('if (a) {\n  x;\n}\nwhile (b) {\n  y;\n}', 'if a\n  x\nend\nwhile b\n  y\nend');
 });
 
+test('a block written on one line with braces ends on that line', () => {
+  const same = (a, b) => { assert.deepEqual(blocks(a), blocks(b), a); assert.deepEqual(read(a).notes, [], a); };
+  same('while (on) {\n  if (a) { return; }\n  work();\n}', 'while on\n  if a\n    return\n  end\n  work()\nend');
+  // A function header is not a block, so its last brace is reported, and the one-line "if" still ends where it did.
+  assert.deepEqual(blocks('f() {\n  if (a) { return; }\n  work();\n}'), blocks('f()\nif a\n  return\nend\nwork()'));
+  same('if (a) { x(); y(); } else if (b) { z(); } else { w(); }\nafter', 'if a\n  x()\n  y()\nelse if b\n  z()\nelse\n  w()\nend\nafter');
+  same('do { ask(); } while (!ok);\nstop', 'do {\n  ask();\n} while (!ok);\nstop');
+  same('for (i = 0; i < n; i++) { if (i) { skip(); } }\nstop', 'for i = 0; i < n; i++\n  if i\n    skip()\n  end\nend\nstop');
+  same("if (c == '}') { log(\"{;}\"); }\nstop", "if c == '}'\n  log(\"{;}\")\nend\nstop");
+  // Braces that are part of a step or of a condition are not blocks.
+  assert.deepEqual(blocks('send {id: 1}\nfor x in {1, 2}\n  show x'), [step('send {id: 1}'), { kind: 'loop', head: 'For x in {1, 2}', body: [step('show x')] }]);
+});
+
 test('mistakes are said in plain words and never throw', () => {
   const notes = code => read(code).notes.join(' ');
   assert.match(notes('else\nsave\nend'), /Skipped "else"/);
