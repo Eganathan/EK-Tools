@@ -41,6 +41,8 @@ A word that is not in the table draws a box and adds a note.
 
 Pick **Circuit (flowchart)** as the style, or add `style=circuit` to the link. Wires then run only across and down, turn between the boxes, and carry a dot where one box's wire splits. In this style a name ending in `?` becomes a decision, and `Start` or `End` becomes a terminal. A `shape` line wins over the name.
 
+Inside a report, write `@style circuit` as a line of the `diagram` block.
+
 In the Excalidraw file a slanted box and a cylinder come out as rectangles.
 
 ## Inputs

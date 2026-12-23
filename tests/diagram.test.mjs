@@ -29,6 +29,13 @@ test('the page draws each symbol, the dots and the wires with their corners', ()
   assert.match(plain, / Q[^"]*" class="dg-edge"/);
 });
 
+test('searching for flowchart, circuit or program logic finds Diagram', () => {
+  const page = readFileSync(new URL('../content/tools/diagram.md', import.meta.url), 'utf8');
+  // The same words the filter on the tools list reads: title, description and tags.
+  const words = ['title', 'description', 'tags'].map(key => page.match(new RegExp(`^${key}: (.*)$`, 'm'))[1]).join(' ').toLowerCase();
+  for (const query of ['flowchart', 'circuit', 'program logic']) assert.ok(query.split(' ').every(term => words.includes(term)), query);
+});
+
 test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of a wire', () => {
   const { view } = run({}, { style: 'circuit', spec: 'Start -> Valid?\nValid? -> Save: yes\nValid? -> Start: no\nshape io: Save' });
   const { elements } = toExcalidraw(view);

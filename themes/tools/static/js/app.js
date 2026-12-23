@@ -416,8 +416,15 @@ function drawMore(view) {
         const arrow = (tip, from) => head(tip[0], tip[1], tip[0] - from[0], tip[1] - from[1], hcls);
         if (e.label) {
           // Put the label on a run that only this wire uses: the long run outside the boxes, else the last one into the target.
-          const order = last === 5 ? [2, 3, 4, 1, 0] : [...Array(last).keys()].reverse();
-          const spots = order.flatMap(i => [0.5, 0.35, 0.65].map(t => [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]));
+          const order = last >= 4 ? [2, 3, 1, 0] : [...Array(last).keys()].reverse();
+          const along = (i, t) => [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t];
+          const spots = order.flatMap(i => [0.5, 0.35, 0.65].map(t => along(i, t)));
+          if (last < 4) {
+            // Close to the target, where the gap leaves room for it: the start of a straight wire is shared with its siblings.
+            const [p, q] = [pts[last - 1], pts[last]], run = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]);
+            const back = Math.abs(q[1] - p[1]) < 1.5 ? e.label.length * 3.45 + 19 : 22;
+            spots.unshift(along(last - 1, Math.max(0.5, 1 - back / run)));
+          }
           labelItems.push({ pts: spots, text: e.label, e: ei });
         }
         return `<g class="hl" data-k="e:${ei} n:${a.id} n:${b.id}"><path d="${d}" class="hl-hit"/><path d="${d}" class="${cls}"/>${arrow(pts[last], pts[last - 1])}${e.bidir ? arrow(pts[0], pts[1]) : ''}</g>`;

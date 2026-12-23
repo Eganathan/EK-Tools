@@ -28,7 +28,7 @@ function size(n, notes) {
 // Circuit style: every wire is made of straight runs and right angles. Boxes sit in columns (ranks); a wire only turns in the
 // gap between two columns, and one that skips a column or loops back travels outside all the boxes. So no wire crosses a box.
 // Gap g is the space before column g (gap 0 is the margin before the first one, the last gap is the margin after the last).
-const LANE_FIRST = 22, LANE_STEP = 12, OUTER_FIRST = 18;
+const LANE_FIRST = 22, LANE_STEP = 12, OUTER_FIRST = 28; // clear of a box's loop onto itself, 14 away
 const pill = label => label.length * 6.9 + 14;
 
 function planWires(nodes, edges, maxRank) {

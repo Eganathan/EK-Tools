@@ -170,7 +170,7 @@ export function toExcalidraw(view) {
         endArrowhead: 'arrow'
       }));
       if (e.label) {
-        const i = e.points.length === 6 ? 2 : e.points.length - 2, [p, q] = [e.points[i], e.points[i + 1]], lw = Math.max(40, e.label.length * 7.5);
+        const i = e.points.length >= 5 ? 2 : e.points.length - 2, [p, q] = [e.points[i], e.points[i + 1]], lw = Math.max(40, e.label.length * 7.5);
         elements.push(textEl(nextId('elbl'), Math.round((p[0] + q[0]) / 2 - lw / 2), Math.round((p[1] + q[1]) / 2 - 20), lw, 18, e.label, 13));
       }
       return;
