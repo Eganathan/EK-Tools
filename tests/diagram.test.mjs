@@ -12,3 +12,114 @@ test('diagram links without symbols or the circuit style give the same result as
     assert.deepEqual(now, result, `changed for ${JSON.stringify(input)}`);
   }
 });
+
+const draw = (spec, extra = {}) => run({}, { spec, style: 'circuit', ...extra });
+const shapeOf = (res, label) => res.view.nodes.find(n => n.label === label)?.shape ?? 'process';
+
+test('a shape line sets each of the five symbols, in every style', () => {
+  const spec = 'shape start: A\nshape end: B\nshape decision: C\nshape io: D\nshape store: E\nshape process: F\nA -> B -> C -> D -> E -> F';
+  for (const style of ['sketch', 'clean', 'circuit']) {
+    const res = run({}, { spec, style });
+    assert.deepEqual(['A', 'B', 'C', 'D', 'E', 'F'].map(l => shapeOf(res, l)), ['terminal', 'terminal', 'decision', 'io', 'store', 'process']);
+    assert.equal(Object.hasOwn(res.view.nodes.find(n => n.label === 'F'), 'shape'), false);
+    assert.deepEqual(res.notes, []);
+  }
+});
+
+test('names say what they are in circuit style only, and a shape line wins', () => {
+  const spec = 'Start -> Paid? -> End';
+  assert.deepEqual(['Start', 'Paid?', 'End'].map(l => shapeOf(draw(spec), l)), ['terminal', 'decision', 'terminal']);
+  assert.deepEqual(['Start', 'Paid?', 'End'].map(l => shapeOf(run({}, { spec }), l)), ['process', 'process', 'process']);
+  assert.equal(shapeOf(draw(`${spec}\nshape process: Paid?`), 'Paid?'), 'process');
+  assert.equal(shapeOf(draw(`shape store: end\n${spec}`), 'End'), 'store');
+});
+
+test('an unknown symbol draws a box and names the valid words', () => {
+  const res = draw('shape cloud: A?\nA? -> B');
+  assert.equal(res.ok, true);
+  assert.equal(shapeOf(res, 'A?'), 'process');
+  assert.match(res.notes.join(' '), /Unknown shape "cloud".*start, end, process, decision, io or store/);
+});
+
+test('a shape line never moves the other boxes, and a box named only there is still drawn', () => {
+  const spec = 'A -> B -> C\nC -> B: again';
+  assert.deepEqual(draw(`shape io: B\n${spec}`).view.nodes.map(n => n.label), ['A', 'B', 'C']);
+  assert.deepEqual(draw('shape store: Orders').view.nodes.map(n => [n.label, n.shape]), [['Orders', 'store']]);
+});
+
+test('a long name in a diamond is shortened with a note; the arrows keep the whole name', () => {
+  const res = draw('A -> Has the customer paid for the whole order?');
+  const node = res.view.nodes[1];
+  assert.ok(node.label.length <= 22 && node.label.endsWith('…') && node.w <= 240);
+  assert.match(res.notes.join(' '), /to fit its diamond/);
+  assert.match(res.matches[0].label, /whole order\?$/);
+});
+
+// No run of a wire may pass through a box. The slanted sides of an input/output box sit inside its rectangle.
+function checkWires(res, what) {
+  const { nodes, edges, width, height } = res.view;
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const inner = n => {
+    const slant = n.shape === 'io' ? 12 : 0;
+    return { x1: n.x + slant + 0.6, x2: n.x + n.w - slant - 0.6, y1: n.y + 0.6, y2: n.y + n.h - 0.6 };
+  };
+  for (const e of edges) {
+    const where = `${what}: ${e.fromLabel} -> ${e.toLabel} ${JSON.stringify(e.points)}`;
+    assert.ok(e.points.length >= 2, where);
+    for (let i = 1; i < e.points.length; i++) {
+      const [x1, y1] = e.points[i - 1], [x2, y2] = e.points[i];
+      assert.ok(Math.abs(x1 - x2) < 1.5 || Math.abs(y1 - y2) < 1.5, `slanted run, ${where}`);
+      assert.ok(Math.min(x1, x2, y1, y2) >= 0 && Math.max(x1, x2) <= width && Math.max(y1, y2) <= height, `off the picture, ${where}`);
+      for (const n of nodes) {
+        const b = inner(n);
+        assert.ok(!(Math.max(x1, x2) > b.x1 && Math.min(x1, x2) < b.x2 && Math.max(y1, y2) > b.y1 && Math.min(y1, y2) < b.y2), `through ${n.label}, ${where}`);
+      }
+    }
+    // The wire starts on its source and ends on its target.
+    for (const [[x, y], id] of [[e.points[0], e.from], [e.points.at(-1), e.to]]) {
+      const n = byId.get(id);
+      assert.ok(x >= n.x - 1.5 && x <= n.x + n.w + 1.5 && y >= n.y - 1.5 && y <= n.y + n.h + 1.5, `loose end, ${where}`);
+    }
+  }
+}
+
+const CASES = {
+  branch: 'Start -> Valid?\nValid? -> Save: yes\nValid? -> Reject: no\nSave -> End\nReject -> End',
+  loop: 'shape io: Read order\nshape store: Orders\nStart -> Read order\nRead order -> Valid?\nValid? -> Orders: yes\nValid? -> Read order: no\nOrders -> End',
+  skip: 'A -> B -> C -> D\nA -> D: skip\nA -> C\nD -> A: back\nB -> B: retry',
+  grouped: 'group Shop: Start, Cart, Paid?\ngroup Back office: Pack, Ship\nStart -> Cart -> Paid?\nPaid? -> Pack: yes\nPaid? -> Cart: no\nPack -> Ship -> End\nStart -> End'
+};
+
+test('circuit wires never cross a box, on branches, loops, skips and groups, both ways round', () => {
+  for (const [name, spec] of Object.entries(CASES)) for (const direction of ['lr', 'td']) {
+    const res = draw(spec, { direction });
+    assert.equal(res.ok, true);
+    checkWires(res, `${name} ${direction}`);
+  }
+});
+
+test('circuit wires never cross a box in many made-up diagrams', () => {
+  let seed = 7;
+  const next = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
+  const names = ['A', 'Read order', 'Valid?', 'Start', 'End', 'Orders', 'A rather long step name here', 'G', 'H', 'I', 'J', 'K'];
+  for (let round = 0; round < 300; round++) {
+    const some = names.slice(0, 3 + next(10));
+    const pick = () => some[next(some.length)];
+    const lines = Array.from({ length: 2 + next(16) }, () => `${pick()} -> ${pick()}${next(3) ? '' : ': maybe later'}`);
+    if (next(2)) lines.push(`group One: ${pick()}, ${pick()}`, `group Two: ${pick()}, ${pick()}`);
+    lines.push(`shape io: ${pick()}`, `shape store: ${pick()}`);
+    for (const direction of ['lr', 'td']) checkWires(draw(lines.join('\n'), { direction }), `round ${round} ${direction}: ${lines.join(' / ')}`);
+  }
+});
+
+test('a dot marks where one box’s wire splits, and nowhere else', () => {
+  assert.deepEqual(draw('A -> B -> C').view.junctions, []);
+  const res = draw('A -> B\nA -> C');
+  assert.equal(res.view.junctions.length, 1);
+  const [x, y] = res.view.junctions[0], a = res.view.nodes[0];
+  assert.ok(x > a.x + a.w && Math.abs(y - (a.y + a.h / 2)) < 1.5);
+  // Two different boxes into one does not make a dot.
+  assert.deepEqual(draw('A -> C\nB -> C').view.junctions, []);
+  assert.equal(run({}, { spec: 'A -> B\nA -> C' }).view.junctions, undefined);
+  assert.equal(run({}, { spec: 'A -> B' }).view.edges[0].points, undefined);
+});

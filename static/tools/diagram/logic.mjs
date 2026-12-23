@@ -10,6 +10,110 @@ const cleanNode = (text, notes) => {
   if (t.startsWith('[') && t.endsWith(']')) t = t.slice(1, -1);
   return clean(t, notes);
 };
+// The words of a "shape" line and the symbol each one draws. A box ("process") is the default and is not written on the node.
+const SHAPES = { start: 'terminal', end: 'terminal', process: 'process', decision: 'decision', io: 'io', store: 'store' };
+const DECISION_MAX = 22; // a diamond has less room for text than a box
+export const IO_SKEW = 24; // how far the sides of an input/output box lean, over its whole height
+
+function size(n, notes) {
+  if (n.shape === 'decision' && n.label.length > DECISION_MAX) {
+    notes.add(`Shortened "${n.label}" to fit its diamond.`);
+    n.label = n.label.slice(0, DECISION_MAX - 1) + '…';
+  }
+  const box = Math.min(210, Math.max(118, n.label.length * 8.2 + 34));
+  n.w = n.shape === 'decision' ? Math.round(Math.min(240, Math.max(118, n.label.length * 8.2 / 0.72 + 20))) : n.shape === 'io' ? box + IO_SKEW : box;
+  n.h = n.shape === 'decision' ? 72 : n.shape === 'store' ? 56 : 46;
+}
+
+// Circuit style: every wire is made of straight runs and right angles. Boxes sit in columns (ranks); a wire only turns in the
+// gap between two columns, and one that skips a column or loops back travels outside all the boxes. So no wire crosses a box.
+// Gap g is the space before column g (gap 0 is the margin before the first one, the last gap is the margin after the last).
+const LANE_FIRST = 22, LANE_STEP = 12, OUTER_FIRST = 18;
+const pill = label => label.length * 6.9 + 14;
+
+function planWires(nodes, edges, maxRank) {
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const gaps = Array.from({ length: maxRank + 2 }, () => ({ lanes: [], label: 0 }));
+  const lane = (g, key) => { if (!gaps[g].lanes.includes(key)) gaps[g].lanes.push(key); };
+  const outer = [];
+  edges.forEach((e, i) => {
+    const a = byId.get(e.from), b = byId.get(e.to);
+    lane(a.rank + 1, `from:${a.id}`);
+    if (a === b) return;
+    if (b.rank === a.rank + 1) {
+      if (e.label) gaps[b.rank].label = Math.max(gaps[b.rank].label, pill(e.label));
+    } else {
+      lane(b.rank, `to:${b.id}`);
+      outer.push({ i, span: Math.abs(b.rank - a.rank), label: e.label ? pill(e.label) : 0 });
+    }
+  });
+  // Shorter loops and skips run nearer the boxes.
+  outer.sort((x, y) => x.span - y.span || x.i - y.i);
+  return { gaps, outer };
+}
+
+const lanesSpan = gap => gap.lanes.length ? LANE_FIRST + (gap.lanes.length - 1) * LANE_STEP : 0;
+
+// Where two wires that start at the same point part ways, or null.
+function splitPoint(p, q) {
+  let i = 1, j = 1, at = p[0];
+  while (i < p.length && j < q.length) {
+    const dir = to => `${Math.sign(to[0] - at[0])},${Math.sign(to[1] - at[1])}`;
+    if (dir(p[i]) !== dir(q[j])) return at === p[0] ? null : at;
+    const far = to => Math.abs(to[0] - at[0]) + Math.abs(to[1] - at[1]);
+    const a = far(p[i]), b = far(q[j]);
+    at = a <= b ? p[i] : q[j];
+    if (a <= b) i++;
+    if (b <= a) j++;
+  }
+  return null;
+}
+
+// Fills edge.points with [x, y] corners and returns the dots, plus how far the wires reach.
+// All the work is done along the flow (u) and across it (v), so top-down is the same rules turned by 90 degrees.
+function routeWires({ nodes, edges, groups, plan, columns, lr, outerStep }) {
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const box = n => lr ? { u: n.x, du: n.w, v: n.y, dv: n.h } : { u: n.y, du: n.h, v: n.x, dv: n.w };
+  // The slanted sides of an input/output box are inside its rectangle, half the lean at mid-height.
+  const slant = n => n.shape === 'io' ? IO_SKEW / 2 : 0;
+  const laneU = (g, key) => {
+    const k = plan.gaps[g].lanes.indexOf(key);
+    return g === 0 ? columns[0].start - LANE_FIRST - k * LANE_STEP : columns[g - 1].start + columns[g - 1].size + LANE_FIRST + k * LANE_STEP;
+  };
+  const all = [...nodes, ...groups];
+  const edgeOfBoxes = lr ? Math.min(...all.map(n => n.y)) : Math.max(...all.map(n => n.x + n.w));
+  const outerV = new Map(plan.outer.map((o, k) => [o.i, lr ? edgeOfBoxes - OUTER_FIRST - k * outerStep : edgeOfBoxes + OUTER_FIRST + k * outerStep]));
+  let reachU = 0, reachV = 0;
+
+  edges.forEach((e, i) => {
+    const a = byId.get(e.from), b = byId.get(e.to), A = box(a), B = box(b);
+    const va = A.v + A.dv / 2, vb = B.v + B.dv / 2;
+    const out = [A.u + A.du - (lr ? slant(a) : 0), va], into = [B.u + (lr ? slant(b) : 0), vb];
+    const la = laneU(a.rank + 1, `from:${a.id}`);
+    let pts;
+    if (a === b) {
+      // Out of the exit side, round outside the box, and back in across the flow.
+      const over = A.v - 14, mid = A.u + A.du / 2;
+      pts = [out, [la, va], [la, over], [mid, over], [mid, A.v + (lr ? 0 : slant(a))]];
+    } else if (outerV.has(i)) {
+      const o = outerV.get(i), lb = laneU(b.rank, `to:${b.id}`);
+      pts = [out, [la, va], [la, o], [lb, o], [lb, vb], into];
+    } else {
+      pts = Math.abs(va - vb) < 1.5 ? [out, [into[0], va]] : [out, [la, va], [la, vb], into];
+    }
+    for (const [u, v] of pts) { reachU = Math.max(reachU, u); reachV = Math.max(reachV, v); }
+    e.points = pts.map(([u, v]) => (lr ? [u, v] : [v, u]).map(c => Math.round(c * 10) / 10));
+  });
+
+  const junctions = new Map();
+  edges.forEach((e, i) => edges.slice(i + 1).forEach(f => {
+    if (e.from !== f.from) return;
+    const at = splitPoint(e.points, f.points);
+    if (at) junctions.set(at.join(), at);
+  }));
+  return { junctions: [...junctions.values()], maxX: lr ? reachU : reachV, maxY: lr ? reachV : reachU };
+}
+
 const SLOT_MAX = { title: 100, description: 300, summary: 200, legend: 200, note: 300 };
 function slots(input) {
   const out = {};
@@ -32,8 +136,8 @@ export function run(data, input) {
   }
 
   const styleRaw = String(input?.style ?? 'sketch').trim().toLowerCase() || 'sketch';
-  const style = ['clean', 'plain'].includes(styleRaw) ? 'clean' : 'sketch';
-  if (!['sketch', 'clean', 'plain'].includes(styleRaw)) notes.add(`Unknown style "${styleRaw}"; using sketch.`);
+  const style = ['clean', 'plain'].includes(styleRaw) ? 'clean' : styleRaw === 'circuit' ? 'circuit' : 'sketch';
+  if (!['sketch', 'clean', 'plain', 'circuit'].includes(styleRaw)) notes.add(`Unknown style "${styleRaw}"; using sketch.`);
 
   const dirRaw = String(input?.direction ?? 'lr').trim().toLowerCase() || 'lr';
   const direction = ['td', 'tb', 'down', 'vertical'].includes(dirRaw) ? 'td' : 'lr';
@@ -42,6 +146,9 @@ export function run(data, input) {
   const nodes = [], nodeMap = new Map();
   const groups = [], groupMap = new Map();
   const edges = [];
+  const wanted = new Map(); // node key -> what a "shape" line asked for
+  // The label is what follows the first : or | after an arrow. It may hold hyphens ("real-time", "AES-256-GCM"), but not an arrow.
+  const ARROW = /(?:<-->|<->|-->|\.\.>|->|=>|→)/;
 
   const ensureNode = raw => {
     const label = cleanNode(raw, notes);
@@ -79,12 +186,22 @@ export function run(data, input) {
       continue;
     }
 
+    // "shape decision: Valid?, Paid?". Applied after every line is read, so it never changes the order of the boxes.
+    const shp = ARROW.test(line) ? null : /^shape\s+([^:=]+?)\s*[:=]\s*(.+)$/i.exec(line);
+    if (shp) {
+      const word = shp[1].toLowerCase();
+      if (!Object.hasOwn(SHAPES, word)) notes.add(`Unknown shape "${clean(shp[1], notes)}", so a box is drawn. Use start, end, process, decision, io or store.`);
+      for (const memberRaw of shp[2].split(/[,;]/)) {
+        const label = cleanNode(memberRaw, notes);
+        if (label) wanted.set(label.toLowerCase(), { label, shape: Object.hasOwn(SHAPES, word) ? SHAPES[word] : 'process' });
+      }
+      continue;
+    }
+
     const solo = /^node\s+(.+)$/i.exec(line);
     if (solo) { ensureNode(solo[1]); continue; }
 
     let edgePart = line, edgeLabel = '';
-    // The label is what follows the first : or | after an arrow. It may hold hyphens ("real-time", "AES-256-GCM"), but not an arrow.
-    const ARROW = /(?:<-->|<->|-->|\.\.>|->|=>|→)/;
     const lblMatch = /^(.+?)\s*[:|]\s*(.+)$/.exec(line);
     if (lblMatch && ARROW.test(lblMatch[1]) && !ARROW.test(lblMatch[2])) {
       edgePart = lblMatch[1].trim();
@@ -109,6 +226,15 @@ export function run(data, input) {
 
     if (/^\[[^\]]+\]$/.test(line)) { ensureNode(line); continue; }
     notes.add(`Skipped "${clean(raw0, notes)}": write "A -> B: label" or "group Zone: A, B".`);
+  }
+
+  // A box named only in a shape line is still drawn.
+  for (const { label } of wanted.values()) ensureNode(label);
+  for (const n of nodes) {
+    // In circuit style the name can say what it is; a shape line always wins.
+    const byName = style !== 'circuit' ? '' : n.key === 'start' || n.key === 'end' ? 'terminal' : n.key.endsWith('?') ? 'decision' : '';
+    const shape = wanted.get(n.key)?.shape ?? byName;
+    if (shape && shape !== 'process') n.shape = shape;
   }
 
   if (!nodes.length) {
@@ -181,8 +307,7 @@ export function run(data, input) {
   }
   nodes.forEach((n, i) => { n.order = bestOrder[i]; });
   nodes.forEach(n => {
-    n.w = Math.min(210, Math.max(118, n.label.length * 8.2 + 34));
-    n.h = 46;
+    size(n, notes);
     n.rank = rank.get(n.id) ?? 0;
   });
 
@@ -223,7 +348,14 @@ export function run(data, input) {
 
   // Main-axis sizing: ensure enough gap after each rank for the longest adjacent edge label.
   const byId = new Map(nodes.map(n => [n.id, n]));
+  const lr = direction === 'lr';
+  const plan = style === 'circuit' ? planWires(nodes, edges, maxRank) : null;
   const gapAfter = Array.from({ length: maxRank + 1 }, (_, r) => {
+    if (plan) {
+      // Room for the lanes, then for the label on the last run into the next box. A gap widens when it needs more lanes.
+      const gap = plan.gaps[r + 1];
+      return lr ? Math.ceil(Math.max(96, lanesSpan(gap) + Math.max(40, gap.label + 24))) : lanesSpan(gap) + (gap.label ? 56 : 44);
+    }
     let maxLbl = 0;
     for (const e of edges) {
       const a = byId.get(e.from), b = byId.get(e.to);
@@ -241,7 +373,7 @@ export function run(data, input) {
     return Math.max(...inRank.map(n => (direction === 'lr' ? n.w : n.h)));
   });
 
-  const rankStart = [outerPad];
+  const rankStart = [plan?.gaps[0].lanes.length ? Math.max(outerPad, lanesSpan(plan.gaps[0]) + 22) : outerPad];
   for (let r = 0; r < maxRank; r++) rankStart.push(rankStart[r] + mainSizes[r] + gapAfter[r]);
 
   let crossCursor = outerPad;
@@ -298,7 +430,9 @@ export function run(data, input) {
     const a = byId.get(e.from), b = byId.get(e.to);
     return a && b && (Math.abs(b.rank - a.rank) > 1 || b.rank < a.rank);
   });
-  const arcPad = hasSkipArc ? 34 : 0;
+  // Circuit wires that skip or loop back get lanes above the boxes (left to right) or to their right (top down).
+  const outerStep = plan && !lr ? Math.ceil(Math.max(24, ...plan.outer.map(o => o.label + 8))) : 24;
+  const arcPad = plan ? (lr && plan.outer.length ? OUTER_FIRST + (plan.outer.length - 1) * outerStep + 14 : 0) : hasSkipArc ? 34 : 0;
   const shiftX = Math.max(0, outerPad - minXAll) + (direction === 'td' ? arcPad : 0);
   const shiftY = Math.max(0, outerPad - minYAll) + (direction === 'lr' ? arcPad : 0);
   if (shiftX || shiftY) {
@@ -308,8 +442,17 @@ export function run(data, input) {
 
   const maxXAll = Math.max(...nodes.map(n => n.x + n.w), ...outGroups.map(g => g.x + g.w));
   const maxYAll = Math.max(...nodes.map(n => n.y + n.h), ...outGroups.map(g => g.y + g.h), maxCrossEnd);
-  const width = Math.round(maxXAll + outerPad + (direction === 'td' ? arcPad : 0));
-  const height = Math.round(maxYAll + outerPad);
+  let width = Math.round(maxXAll + outerPad + (direction === 'td' ? arcPad : 0));
+  let height = Math.round(maxYAll + outerPad);
+  let junctions;
+  if (plan) {
+    const shift = lr ? shiftX : shiftY;
+    const columns = rankStart.map((start, r) => ({ start: start + shift, size: mainSizes[r] }));
+    const wires = routeWires({ nodes, edges, groups: outGroups, plan, columns, lr, outerStep });
+    junctions = wires.junctions;
+    width = Math.round(Math.max(maxXAll, wires.maxX) + outerPad);
+    height = Math.round(Math.max(maxYAll, wires.maxY) + outerPad);
+  }
 
   return {
     ok: true, input,
@@ -318,6 +461,6 @@ export function run(data, input) {
       ? edges.map((e, i) => ({ id: `${i + 1}-${e.from}->${e.to}`, label: `${e.fromLabel} ${e.bidir ? '<->' : e.dashed ? '-->' : '->'} ${e.toLabel}`, detail: e.label || (e.dashed ? 'async/reply' : 'connection') }))
       : nodes.map(n => ({ id: n.id, label: n.label, detail: n.group ? `group: ${n.group}` : 'node' })),
     notes: [...notes], slots: slots(input),
-    view: { type: 'diagram', style, direction, width, height, nodes, edges, groups: outGroups }
+    view: { type: 'diagram', style, direction, width, height, nodes, edges, groups: outGroups, ...(junctions ? { junctions } : {}) }
   };
 }
