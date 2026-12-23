@@ -368,10 +368,12 @@ function drawMore(view) {
     return `<div class="tool-view sq-wrap"><svg class="sq-svg" style="--sq-min:${Math.round(width * 0.8)}px" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sequence diagram: ${esc(view.steps.map(s => `${s.from} to ${s.to}: ${s.label}`).join('; '))}">${head}${msgs}</svg></div>`;
   }
   if (view.type === 'diagram') {
-    const sketch = view.style === 'sketch', circuit = view.style === 'circuit', byId = new Map(view.nodes.map(n => [n.id, n]));
+    const sketch = view.style === 'sketch', dfd = view.style === 'dfd', byId = new Map(view.nodes.map(n => [n.id, n]));
     const j = (seed, amp = 1.4) => (sketch ? Math.sin(seed * 12.9898 + 78.233) * amp : 0);
     const sketchBox = (x, y, w, h, seed, cls) => {
-      if (!sketch) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${circuit ? 0 : 10}" class="${cls}"/>`;
+      // Square in a program flowchart; rounded for a UML action and a DFD process.
+      const corner = view.style === 'flowchart' ? 0 : view.style === 'activity' || dfd ? 16 : 10;
+      if (!sketch) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${corner}" class="${cls}"/>`;
       const p1 = `M${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + j(seed + 3, 1.0)).toFixed(1)} ${(x + w + j(seed + 4)).toFixed(1)} ${(y + j(seed + 5)).toFixed(1)} Q${(x + w + j(seed + 6, 1.0)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + w + j(seed + 7)).toFixed(1)} ${(y + h + j(seed + 8)).toFixed(1)} Q${(x + w / 2).toFixed(1)} ${(y + h + j(seed + 9, 1.0)).toFixed(1)} ${(x + j(seed + 10)).toFixed(1)} ${(y + h + j(seed + 11)).toFixed(1)} Q${(x + j(seed + 12, 1.0)).toFixed(1)} ${(y + h / 2).toFixed(1)} ${(x + j(seed + 1)).toFixed(1)} ${(y + j(seed + 2)).toFixed(1)}`;
       return `<path d="${p1}" class="${cls}"/>`;
     };
@@ -383,6 +385,13 @@ function drawMore(view) {
       if (n.shape === 'terminal') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" class="${cls}"/>`;
       if (n.shape === 'decision') return poly([[x + w / 2, y], [x + w, y + h / 2], [x + w / 2, y + h], [x, y + h / 2]]);
       if (n.shape === 'io') return poly([[x + lean * 2, y], [x + w, y], [x + w - lean * 2, y + h], [x, y + h]]);
+      const circle = (r, c) => `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${r}" class="${c}"/>`;
+      if (n.shape === 'initial') return circle(w / 2, 'dg-node dg-solid');
+      if (n.shape === 'final') return circle(w / 2, cls) + circle(w / 2 - 7, 'dg-solid');
+      if (n.shape === 'bar') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="dg-node dg-solid"/>`;
+      if (dfd && n.shape === 'entity') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0" class="${cls}"/>`;
+      // A DFD data store is open on one side; elsewhere stored data is a cylinder.
+      if (dfd && n.shape === 'store') return `<path d="M${x + w} ${y} H${x} V${y + h} H${x + w}" class="${cls}"/>`;
       if (n.shape === 'store') {
         const r = 8, rx = w / 2;
         return `<path d="M${x} ${y + r} A${rx} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${rx} ${r} 0 0 1 ${x} ${y + h - r} Z M${x} ${y + r} A${rx} ${r} 0 0 0 ${x + w} ${y + r}" class="${cls}"/>`;
@@ -496,7 +505,9 @@ function drawMore(view) {
       return `<g class="hl" data-k="e:${e}"><rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - ph / 2).toFixed(1)}" width="${pw}" height="${ph}" rx="6" class="dg-pill"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="dg-elabel">${esc(text)}</text></g>`;
     }).join('');
     // A cylinder's text sits a little lower, below its lid.
-    const nodesSvg = view.nodes.map((n, ni) => `<g class="hl" data-k="n:${n.id}" tabindex="0">${symbol(n, ni * 23 + 5)}<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + (n.shape === 'store' ? 10 : 5)}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text></g>`).join('');
+    // The UML start, end and bar are marks: their name is only a tooltip.
+    const name = n => ['initial', 'final', 'bar'].includes(n.shape) ? `<title>${esc(n.label)}</title>` : `<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + (n.shape === 'store' && !dfd ? 10 : 5)}" text-anchor="middle" class="dg-nlabel">${esc(n.label)}</text>`;
+    const nodesSvg = view.nodes.map((n, ni) => `<g class="hl" data-k="n:${n.id}" tabindex="0">${symbol(n, ni * 23 + 5)}${name(n)}</g>`).join('');
     const dotsSvg = (view.junctions ?? []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" class="dg-dot"/>`).join('');
     const minY = Math.min(0, ...view.nodes.map(n => n.y), ...view.groups.map(g => g.y), ...placedLabels.map(p => p.y - 8));
     const maxX = Math.max(view.width, ...view.nodes.map(n => n.x + n.w + 24), ...placedLabels.map(p => p.x + p.w + 16));

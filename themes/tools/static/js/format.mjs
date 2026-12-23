@@ -146,13 +146,16 @@ export function toExcalidraw(view) {
   (view.nodes ?? []).forEach(n => {
     const rectId = nextId('node'), txtId = nextId('ntxt');
     nodeById.set(n.id, { ...n, rectId });
-    // Only Excalidraw's basic shapes: a slanted box and a cylinder come out as rectangles.
-    const type = n.shape === 'decision' ? 'diamond' : n.shape === 'terminal' ? 'ellipse' : 'rectangle';
+    // Only Excalidraw's basic shapes: a slanted box, a cylinder and an open data store come out as rectangles.
+    const mark = ['initial', 'final', 'bar'].includes(n.shape);
+    const type = n.shape === 'decision' ? 'diamond' : ['terminal', 'initial', 'final'].includes(n.shape) ? 'ellipse' : 'rectangle';
+    const square = view.style === 'flowchart' || n.shape === 'bar' || (view.style === 'dfd' && (n.shape === 'entity' || n.shape === 'store'));
     elements.push(baseProps(rectId, type, n.x, n.y, n.w, n.h, {
-      strokeColor: '#315efb', backgroundColor: '#ffffff', roundness: type === 'rectangle' && view.style !== 'circuit' ? { type: 3 } : null,
-      boundElements: [{ id: txtId, type: 'text' }]
+      strokeColor: '#315efb', backgroundColor: n.shape === 'initial' || n.shape === 'bar' ? '#315efb' : '#ffffff', roundness: type === 'rectangle' && !square ? { type: 3 } : null,
+      boundElements: mark ? null : [{ id: txtId, type: 'text' }]
     }));
-    elements.push(textEl(txtId, n.x + 8, n.y + (n.h - 22) / 2, n.w - 16, 22, n.label, 15, rectId));
+    if (n.shape === 'final') elements.push(baseProps(nextId('dot'), 'ellipse', n.x + 7, n.y + 7, n.w - 14, n.h - 14, { strokeColor: '#315efb', backgroundColor: '#315efb' }));
+    if (!mark) elements.push(textEl(txtId, n.x + 8, n.y + (n.h - 22) / 2, n.w - 16, 22, n.label, 15, rectId));
   });
 
   (view.edges ?? []).forEach(e => {

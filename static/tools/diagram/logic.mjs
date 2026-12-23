@@ -1,4 +1,5 @@
-// Architecture / box-and-arrow diagram from plain text: nodes, edges (->, -->, <->), and optional groups.
+// Diagrams from plain text: nodes, edges (->, -->, <->) and optional groups. Drawn as an architecture sketch, or in a
+// standard notation: program flowchart, UML activity diagram or data flow diagram (DFD).
 const MAX_NODES = 28, MAX_EDGES = 60, MAX_GROUPS = 8, MAX_LEN = 80;
 const clean = (text, notes) => {
   let t = String(text ?? '').replace(/^["'\[]|["'\]]$/g, '').replace(/\s+/g, ' ').trim();
@@ -10,12 +11,20 @@ const cleanNode = (text, notes) => {
   if (t.startsWith('[') && t.endsWith(']')) t = t.slice(1, -1);
   return clean(t, notes);
 };
+// The standard notations, by the values "style" accepts for them. They use right-angle connectors; the other styles are looks only.
+const NOTATIONS = { flowchart: 'flowchart', activity: 'activity', uml: 'activity', dfd: 'dfd', 'data-flow': 'dfd' };
 // The words of a "shape" line and the symbol each one draws. A box ("process") is the default and is not written on the node.
-const SHAPES = { start: 'terminal', end: 'terminal', process: 'process', decision: 'decision', io: 'io', store: 'store' };
+const SHAPES = { start: 'start', end: 'end', process: 'process', decision: 'decision', io: 'io', store: 'store', entity: 'entity', fork: 'bar', join: 'bar' };
+const SHAPE_WORDS = 'start, end, process, decision, io, store, entity, fork or join';
+// Symbols that are a mark and carry no text.
+const MARKS = { initial: [28, 28], final: [32, 32] };
 const DECISION_MAX = 22; // a diamond has less room for text than a box
 export const IO_SKEW = 24; // how far the sides of an input/output box lean, over its whole height
 
-function size(n, notes) {
+function size(n, notes, lr) {
+  if (MARKS[n.shape]) { [n.w, n.h] = MARKS[n.shape]; return; }
+  // A fork or join bar lies across the flow.
+  if (n.shape === 'bar') { [n.w, n.h] = lr ? [8, 72] : [120, 8]; return; }
   if (n.shape === 'decision' && n.label.length > DECISION_MAX) {
     notes.add(`Shortened "${n.label}" to fit its diamond.`);
     n.label = n.label.slice(0, DECISION_MAX - 1) + '…';
@@ -25,11 +34,13 @@ function size(n, notes) {
   n.h = n.shape === 'decision' ? 72 : n.shape === 'store' ? 56 : 46;
 }
 
-// Circuit style: every wire is made of straight runs and right angles. Boxes sit in columns (ranks); a wire only turns in the
+// Right-angle connectors ("wires"): every one is made of straight runs. Boxes sit in columns (ranks); a wire only turns in the
 // gap between two columns, and one that skips a column or loops back travels outside all the boxes. So no wire crosses a box.
 // Gap g is the space before column g (gap 0 is the margin before the first one, the last gap is the margin after the last).
 const LANE_FIRST = 22, LANE_STEP = 12, OUTER_FIRST = 28; // clear of a box's loop onto itself, 14 away
 const pill = label => label.length * 6.9 + 14;
+// Wires from one box share a lane, so they split at a dot. On a fork or join bar each has its own place and its own lane.
+const laneKey = (side, node, i) => `${side}:${node.id}${node.shape === 'bar' ? `:${i}` : ''}`;
 
 function planWires(nodes, edges, maxRank) {
   const byId = new Map(nodes.map(n => [n.id, n]));
@@ -38,12 +49,12 @@ function planWires(nodes, edges, maxRank) {
   const outer = [];
   edges.forEach((e, i) => {
     const a = byId.get(e.from), b = byId.get(e.to);
-    lane(a.rank + 1, `from:${a.id}`);
+    lane(a.rank + 1, laneKey('from', a, i));
     if (a === b) return;
     if (b.rank === a.rank + 1) {
       if (e.label) gaps[b.rank].label = Math.max(gaps[b.rank].label, pill(e.label));
     } else {
-      lane(b.rank, `to:${b.id}`);
+      lane(b.rank, laneKey('to', b, i));
       outer.push({ i, span: Math.abs(b.rank - a.rank), label: e.label ? pill(e.label) : 0 });
     }
   });
@@ -84,19 +95,27 @@ function routeWires({ nodes, edges, groups, plan, columns, lr, outerStep }) {
   const edgeOfBoxes = lr ? Math.min(...all.map(n => n.y)) : Math.max(...all.map(n => n.x + n.w));
   const outerV = new Map(plan.outer.map((o, k) => [o.i, lr ? edgeOfBoxes - OUTER_FIRST - k * outerStep : edgeOfBoxes + OUTER_FIRST + k * outerStep]));
   let reachU = 0, reachV = 0;
+  // Where a wire meets a box across the flow: the middle, or on a bar its own place, in the order of the boxes at the far ends.
+  const attach = (node, i, end, far) => {
+    const B = box(node);
+    if (node.shape !== 'bar') return B.v + B.dv / 2;
+    const middle = j => { const F = box(byId.get(edges[j][far])); return F.v + F.dv / 2; };
+    const mine = edges.map((e, j) => j).filter(j => edges[j][end] === node.id).sort((x, y) => middle(x) - middle(y) || x - y);
+    return B.v + B.dv * (mine.indexOf(i) + 1) / (mine.length + 1);
+  };
 
   edges.forEach((e, i) => {
     const a = byId.get(e.from), b = byId.get(e.to), A = box(a), B = box(b);
-    const va = A.v + A.dv / 2, vb = B.v + B.dv / 2;
+    const va = attach(a, i, 'from', 'to'), vb = attach(b, i, 'to', 'from');
     const out = [A.u + A.du - (lr ? slant(a) : 0), va], into = [B.u + (lr ? slant(b) : 0), vb];
-    const la = laneU(a.rank + 1, `from:${a.id}`);
+    const la = laneU(a.rank + 1, laneKey('from', a, i));
     let pts;
     if (a === b) {
       // Out of the exit side, round outside the box, and back in across the flow.
       const over = A.v - 14, mid = A.u + A.du / 2;
       pts = [out, [la, va], [la, over], [mid, over], [mid, A.v + (lr ? 0 : slant(a))]];
     } else if (outerV.has(i)) {
-      const o = outerV.get(i), lb = laneU(b.rank, `to:${b.id}`);
+      const o = outerV.get(i), lb = laneU(b.rank, laneKey('to', b, i));
       pts = [out, [la, va], [la, o], [lb, o], [lb, vb], into];
     } else {
       pts = Math.abs(va - vb) < 1.5 ? [out, [into[0], va]] : [out, [la, va], [la, vb], into];
@@ -107,7 +126,7 @@ function routeWires({ nodes, edges, groups, plan, columns, lr, outerStep }) {
 
   const junctions = new Map();
   edges.forEach((e, i) => edges.slice(i + 1).forEach(f => {
-    if (e.from !== f.from) return;
+    if (e.from !== f.from || byId.get(e.from).shape === 'bar') return;
     const at = splitPoint(e.points, f.points);
     if (at) junctions.set(at.join(), at);
   }));
@@ -136,8 +155,9 @@ export function run(data, input) {
   }
 
   const styleRaw = String(input?.style ?? 'sketch').trim().toLowerCase() || 'sketch';
-  const style = ['clean', 'plain'].includes(styleRaw) ? 'clean' : styleRaw === 'circuit' ? 'circuit' : 'sketch';
-  if (!['sketch', 'clean', 'plain', 'circuit'].includes(styleRaw)) notes.add(`Unknown style "${styleRaw}"; using sketch.`);
+  const notation = Object.hasOwn(NOTATIONS, styleRaw) ? NOTATIONS[styleRaw] : '';
+  const style = ['clean', 'plain'].includes(styleRaw) ? 'clean' : notation || 'sketch';
+  if (!notation && !['sketch', 'clean', 'plain'].includes(styleRaw)) notes.add(`Unknown style "${styleRaw}"; using sketch.`);
 
   const dirRaw = String(input?.direction ?? 'lr').trim().toLowerCase() || 'lr';
   const direction = ['td', 'tb', 'down', 'vertical'].includes(dirRaw) ? 'td' : 'lr';
@@ -190,7 +210,7 @@ export function run(data, input) {
     const shp = ARROW.test(line) ? null : /^shape\s+([^:=]+?)\s*[:=]\s*(.+)$/i.exec(line);
     if (shp) {
       const word = shp[1].toLowerCase();
-      if (!Object.hasOwn(SHAPES, word)) notes.add(`Unknown shape "${clean(shp[1], notes)}", so a box is drawn. Use start, end, process, decision, io or store.`);
+      if (!Object.hasOwn(SHAPES, word)) notes.add(`Unknown shape "${clean(shp[1], notes)}", so a box is drawn. Use ${SHAPE_WORDS}.`);
       for (const memberRaw of shp[2].split(/[,;]/)) {
         const label = cleanNode(memberRaw, notes);
         if (label) wanted.set(label.toLowerCase(), { label, shape: Object.hasOwn(SHAPES, word) ? SHAPES[word] : 'process' });
@@ -230,11 +250,33 @@ export function run(data, input) {
 
   // A box named only in a shape line is still drawn.
   for (const { label } of wanted.values()) ensureNode(label);
+  const byName = style === 'flowchart' || style === 'activity';
   for (const n of nodes) {
-    // In circuit style the name can say what it is; a shape line always wins.
-    const byName = style !== 'circuit' ? '' : n.key === 'start' || n.key === 'end' ? 'terminal' : n.key.endsWith('?') ? 'decision' : '';
-    const shape = wanted.get(n.key)?.shape ?? byName;
+    // In a flowchart or activity diagram the name can say what it is; a shape line always wins.
+    const named = !byName ? '' : n.key === 'start' || n.key === 'end' ? n.key : n.key.endsWith('?') ? 'decision' : '';
+    let shape = wanted.get(n.key)?.shape ?? named;
+    // UML marks the beginning and the end with a filled circle and a ringed one; a flowchart uses a rounded box for both.
+    if (shape === 'start' || shape === 'end') {
+      if (style !== 'activity') shape = 'terminal';
+      else {
+        if (n.key !== shape) notes.add(`"${n.label}" is drawn as the UML ${shape === 'start' ? 'initial' : 'final'} node, which shows no name.`);
+        shape = shape === 'start' ? 'initial' : 'final';
+      }
+    }
     if (shape && shape !== 'process') n.shape = shape;
+  }
+  const nodeById = new Map(nodes.map(n => [n.id, n]));
+  if (style === 'activity') {
+    // The way out of a UML decision is a guard, written in square brackets.
+    for (const e of edges) if (e.label && nodeById.get(e.from).shape === 'decision') e.label = `[${e.label}]`;
+  }
+  if (style === 'dfd') {
+    const passive = id => ['entity', 'store'].includes(nodeById.get(id).shape);
+    for (const e of edges.filter(x => passive(x.from) && passive(x.to)).slice(0, 3)) {
+      notes.add(`Data moves only through a process: put one between "${e.fromLabel}" and "${e.toLabel}".`);
+    }
+    const unnamed = edges.filter(e => !e.label);
+    if (unnamed.length) notes.add(`Name the data on each flow, after a colon. Missing on "${unnamed[0].fromLabel} -> ${unnamed[0].toLabel}"${unnamed.length > 1 ? ` and ${unnamed.length - 1} more` : ''}.`);
   }
 
   if (!nodes.length) {
@@ -307,7 +349,7 @@ export function run(data, input) {
   }
   nodes.forEach((n, i) => { n.order = bestOrder[i]; });
   nodes.forEach(n => {
-    size(n, notes);
+    size(n, notes, direction === 'lr');
     n.rank = rank.get(n.id) ?? 0;
   });
 
@@ -349,7 +391,7 @@ export function run(data, input) {
   // Main-axis sizing: ensure enough gap after each rank for the longest adjacent edge label.
   const byId = new Map(nodes.map(n => [n.id, n]));
   const lr = direction === 'lr';
-  const plan = style === 'circuit' ? planWires(nodes, edges, maxRank) : null;
+  const plan = notation ? planWires(nodes, edges, maxRank) : null;
   const gapAfter = Array.from({ length: maxRank + 1 }, (_, r) => {
     if (plan) {
       // Room for the lanes, then for the label on the last run into the next box. A gap widens when it needs more lanes.
@@ -430,7 +472,7 @@ export function run(data, input) {
     const a = byId.get(e.from), b = byId.get(e.to);
     return a && b && (Math.abs(b.rank - a.rank) > 1 || b.rank < a.rank);
   });
-  // Circuit wires that skip or loop back get lanes above the boxes (left to right) or to their right (top down).
+  // Right-angle wires that skip or loop back get lanes above the boxes (left to right) or to their right (top down).
   const outerStep = plan && !lr ? Math.ceil(Math.max(24, ...plan.outer.map(o => o.label + 8))) : 24;
   const arcPad = plan ? (lr && plan.outer.length ? OUTER_FIRST + (plan.outer.length - 1) * outerStep + 14 : 0) : hasSkipArc ? 34 : 0;
   const shiftX = Math.max(0, outerPad - minXAll) + (direction === 'td' ? arcPad : 0);

@@ -13,7 +13,7 @@ const drawMore = new Function(`${app.match(/^const esc = .*$/m)[0]}\n${source}\n
 test('the page draws each symbol, the dots and the wires with their corners', () => {
   const spec = 'Start -> Read -> Valid?\nValid? -> Orders: yes\nValid? -> Read: no\nOrders -> End\nshape io: Read\nshape store: Orders';
   for (const direction of ['lr', 'td']) {
-    const { view } = run({}, { style: 'circuit', direction, spec });
+    const { view } = run({}, { style: 'flowchart', direction, spec });
     const svg = drawMore(view);
     assert.doesNotMatch(svg, /NaN|undefined/);
     assert.equal(svg.match(/class="dg-dot"/g).length, view.junctions.length);
@@ -23,7 +23,7 @@ test('the page draws each symbol, the dots and the wires with their corners', ()
     for (const e of view.edges) assert.ok(svg.includes(`d="M${e.points.map(p => p.join(' ')).join(' L')}" class="dg-edge"`));
     assert.match(svg, /tabindex="0"/);
   }
-  // Without the circuit style the arrows are still curves and there are no dots.
+  // Without a notation the arrows are still curves and there are no dots.
   const plain = drawMore(run({}, { spec }).view);
   assert.doesNotMatch(plain, /dg-dot|NaN|undefined/);
   assert.match(plain, / Q[^"]*" class="dg-edge"/);
@@ -37,7 +37,7 @@ test('searching for flowchart, circuit or program logic finds Diagram', () => {
 });
 
 test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of a wire', () => {
-  const { view } = run({}, { style: 'circuit', spec: 'Start -> Valid?\nValid? -> Save: yes\nValid? -> Start: no\nshape io: Save' });
+  const { view } = run({}, { style: 'flowchart', spec: 'Start -> Valid?\nValid? -> Save: yes\nValid? -> Start: no\nshape io: Save' });
   const { elements } = toExcalidraw(view);
   const count = type => elements.filter(e => e.type === type).length;
   assert.equal(count('diamond'), 1);
@@ -50,7 +50,7 @@ test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of
 });
 
 test('the Excalidraw file puts each name in the middle of its symbol', () => {
-  const { view } = run({}, { style: 'circuit', spec: 'Start -> Valid? -> Orders -> Step\nshape store: Orders' });
+  const { view } = run({}, { style: 'flowchart', spec: 'Start -> Valid? -> Orders -> Step\nshape store: Orders' });
   const { elements } = toExcalidraw(view);
   for (const box of elements.filter(e => e.boundElements)) {
     const text = elements.find(e => e.containerId === box.id);
@@ -80,13 +80,13 @@ test('a button that adds a whole line never joins it onto the line the cursor is
   assert.equal(insertInto('A B', 1, 1, { at: 'caret', text: ' -> ' }).text, 'A ->  B');
 });
 
-test('a report’s diagram block draws the circuit style and the symbols', async () => {
+test('a report’s diagram block draws a flowchart and the symbols', async () => {
   const { run: report } = await import('../static/tools/report/logic.mjs');
   const data = JSON.parse(readFileSync(new URL('../static/tools/report/data.json', import.meta.url), 'utf8'));
-  const md = '# Order\n\n```diagram\n@style circuit\n@direction td\nStart -> Valid?\nValid? -> Save: yes\nshape store: Save\n```\n';
+  const md = '# Order\n\n```diagram\n@style flowchart\n@direction td\nStart -> Valid?\nValid? -> Save: yes\nshape store: Save\n```\n';
   const res = report(data, { report: md }, { run: (tool, input) => { assert.equal(tool, 'diagram'); return run({}, input); } });
   const block = res.view.blocks.find(b => b.kind !== 'text').result;
-  assert.deepEqual([block.view.style, block.view.direction], ['circuit', 'td']);
+  assert.deepEqual([block.view.style, block.view.direction], ['flowchart', 'td']);
   assert.deepEqual(block.view.nodes.map(n => n.shape), ['terminal', 'decision', 'store']);
   assert.ok(block.view.edges.every(e => e.points.length >= 2));
 });
@@ -122,12 +122,12 @@ test('diagram links without symbols or the circuit style give the same result as
   }
 });
 
-const draw = (spec, extra = {}) => run({}, { spec, style: 'circuit', ...extra });
+const draw = (spec, extra = {}) => run({}, { spec, style: 'flowchart', ...extra });
 const shapeOf = (res, label) => res.view.nodes.find(n => n.label === label)?.shape ?? 'process';
 
 test('a shape line sets each of the five symbols, in every style', () => {
   const spec = 'shape start: A\nshape end: B\nshape decision: C\nshape io: D\nshape store: E\nshape process: F\nA -> B -> C -> D -> E -> F';
-  for (const style of ['sketch', 'clean', 'circuit']) {
+  for (const style of ['sketch', 'clean', 'flowchart']) {
     const res = run({}, { spec, style });
     assert.deepEqual(['A', 'B', 'C', 'D', 'E', 'F'].map(l => shapeOf(res, l)), ['terminal', 'terminal', 'decision', 'io', 'store', 'process']);
     assert.equal(Object.hasOwn(res.view.nodes.find(n => n.label === 'F'), 'shape'), false);
@@ -135,7 +135,7 @@ test('a shape line sets each of the five symbols, in every style', () => {
   }
 });
 
-test('names say what they are in circuit style only, and a shape line wins', () => {
+test('names say what they are in flowchart and activity diagrams only, and a shape line wins', () => {
   const spec = 'Start -> Paid? -> End';
   assert.deepEqual(['Start', 'Paid?', 'End'].map(l => shapeOf(draw(spec), l)), ['terminal', 'decision', 'terminal']);
   assert.deepEqual(['Start', 'Paid?', 'End'].map(l => shapeOf(run({}, { spec }), l)), ['process', 'process', 'process']);
@@ -147,7 +147,7 @@ test('an unknown symbol draws a box and names the valid words', () => {
   const res = draw('shape cloud: A?\nA? -> B');
   assert.equal(res.ok, true);
   assert.equal(shapeOf(res, 'A?'), 'process');
-  assert.match(res.notes.join(' '), /Unknown shape "cloud".*start, end, process, decision, io or store/);
+  assert.match(res.notes.join(' '), /Unknown shape "cloud".*start, end, process, decision, io, store, entity, fork or join/);
 });
 
 test('a shape line never moves the other boxes, and a box named only there is still drawn', () => {
@@ -199,15 +199,64 @@ const CASES = {
   grouped: 'group Shop: Start, Cart, Paid?\ngroup Back office: Pack, Ship\nStart -> Cart -> Paid?\nPaid? -> Pack: yes\nPaid? -> Cart: no\nPack -> Ship -> End\nStart -> End'
 };
 
-test('circuit wires never cross a box, on branches, loops, skips and groups, both ways round', () => {
-  for (const [name, spec] of Object.entries(CASES)) for (const direction of ['lr', 'td']) {
-    const res = draw(spec, { direction });
+const NOTATIONS = ['flowchart', 'activity', 'dfd'];
+
+test('right-angle wires never cross a box, on branches, loops, skips and groups, in every notation, both ways round', () => {
+  for (const [name, spec] of Object.entries(CASES)) for (const style of NOTATIONS) for (const direction of ['lr', 'td']) {
+    const res = draw(spec, { style, direction });
     assert.equal(res.ok, true);
-    checkWires(res, `${name} ${direction}`);
+    checkWires(res, `${name} ${style} ${direction}`);
   }
 });
 
-test('circuit wires never cross a box in many made-up diagrams', () => {
+test('UML activity: initial and final nodes, rounded actions, guards and bars', () => {
+  const spec = 'Start -> Ok?\nOk? -> Split: yes\nOk? -> End: no\nshape fork: Split\nshape join: Sync\nSplit -> Pack -> Sync\nSplit -> Bill -> Sync\nSync -> End';
+  for (const direction of ['lr', 'td']) {
+    const res = draw(spec, { style: 'uml', direction });
+    assert.equal(res.view.style, 'activity');
+    assert.deepEqual(['Start', 'Ok?', 'Split', 'Sync', 'End'].map(l => shapeOf(res, l)), ['initial', 'decision', 'bar', 'bar', 'final']);
+    assert.deepEqual(res.view.edges.slice(1, 3).map(e => e.label), ['[yes]', '[no]']);
+    assert.deepEqual(res.notes, []);
+    checkWires(res, `activity ${direction}`);
+    // Each wire has its own place on a bar, so a fork is not drawn as one wire that splits.
+    const across = direction === 'lr' ? 1 : 0;
+    const [split, sync] = ['Split', 'Sync'].map(l => res.view.nodes.find(n => n.label === l));
+    for (const [bar, end, at] of [[split, 'from', 0], [sync, 'to', -1]]) {
+      const places = res.view.edges.filter(e => e[end] === bar.id).map(e => e.points.at(at)[across]);
+      assert.equal(new Set(places).size, 2, `${bar.label} ${direction}`);
+    }
+    const svg = drawMore(res.view);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    assert.equal(svg.match(/class="dg-node dg-solid"/g).length, 3); // the initial node and two bars
+    assert.equal(svg.match(/<circle [^>]*class="dg-solid"/g).length, 1); // the middle of the final node
+    assert.doesNotMatch(svg, />Start<\/text>|>Split<\/text>/);
+  }
+  assert.match(draw('shape start: Order in\nOrder in -> End', { style: 'activity' }).notes.join(' '), /shows no name/);
+});
+
+test('data flow diagram: entities, processes and open data stores, with the rules checked', () => {
+  const res = draw('shape entity: Customer\nshape store: Orders\nCustomer -> Take order: order\nTake order -> Orders: new order', { style: 'dfd' });
+  assert.deepEqual(res.notes, []);
+  assert.deepEqual(res.view.nodes.map(n => n.shape), ['entity', undefined, 'store']);
+  const svg = drawMore(res.view);
+  assert.match(svg, /rx="0" class="dg-node"/); // the entity
+  assert.match(svg, /rx="16" class="dg-node"/); // the process
+  assert.match(svg, /<path d="M[\d.]+ [\d.]+ H[\d.]+ V[\d.]+ H[\d.]+" class="dg-node"/); // open on one side
+  const bad = draw('shape entity: A\nshape store: B\nA -> B', { style: 'dfd' }).notes.join(' ');
+  assert.match(bad, /only through a process.*"A" and "B"/);
+  assert.match(bad, /Name the data on each flow/);
+  // Names say nothing here: a data flow diagram has no decisions or terminals.
+  assert.deepEqual(draw('Start -> Ok?', { style: 'data-flow' }).view.nodes.map(n => n.shape), [undefined, undefined]);
+});
+
+test('the Excalidraw file has the UML marks without text', () => {
+  const { view } = draw('Start -> Split -> End\nshape fork: Split', { style: 'activity' });
+  const { elements } = toExcalidraw(view);
+  assert.equal(elements.filter(e => e.type === 'text').length, 0);
+  assert.equal(elements.filter(e => e.type === 'ellipse').length, 3); // the start, and the end with its middle
+});
+
+test('right-angle wires never cross a box in many made-up diagrams', () => {
   let seed = 7;
   const next = n => { seed = (seed * 16807) % 2147483647; return seed % n; };
   const names = ['A', 'Read order', 'Valid?', 'Start', 'End', 'Orders', 'A rather long step name here', 'G', 'H', 'I', 'J', 'K'];
@@ -217,7 +266,9 @@ test('circuit wires never cross a box in many made-up diagrams', () => {
     const lines = Array.from({ length: 2 + next(16) }, () => `${pick()} -> ${pick()}${next(3) ? '' : ': maybe later'}`);
     if (next(2)) lines.push(`group One: ${pick()}, ${pick()}`, `group Two: ${pick()}, ${pick()}`);
     lines.push(`shape io: ${pick()}`, `shape store: ${pick()}`);
-    for (const direction of ['lr', 'td']) checkWires(draw(lines.join('\n'), { direction }), `round ${round} ${direction}: ${lines.join(' / ')}`);
+    if (next(2)) lines.push(`shape fork: ${pick()}, ${pick()}`);
+    const style = NOTATIONS[round % NOTATIONS.length];
+    for (const direction of ['lr', 'td']) checkWires(draw(lines.join('\n'), { style, direction }), `round ${round} ${style} ${direction}: ${lines.join(' / ')}`);
   }
 });
 

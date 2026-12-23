@@ -1,13 +1,13 @@
 {
  "tool": "diagram",
- "title": "Architecture diagram",
+ "title": "Flowchart, UML and architecture diagram",
  "primary": "spec",
  "inputs": [
   {
    "name": "spec",
    "type": "textarea",
    "label": "Nodes, arrows, and groups",
-   "hint": "Write A -> B: label (--> for dashed, <-> for both ways). Use \"group Zone: A, B\" to box parts together, and \"shape decision: A, B\" for flowchart symbols (start, end, process, decision, io, store).",
+   "hint": "Write A -> B: label (--> for dashed, <-> for both ways). Use \"group Zone: A, B\" to box parts together, and \"shape decision: A, B\" for symbols (start, end, process, decision, io, store, entity, fork, join).",
    "rows": 7,
    "insert": [
     {
@@ -56,15 +56,23 @@
    "name": "style",
    "type": "select",
    "label": "Style",
-   "hint": "The look of the boxes.",
+   "hint": "A look (sketch, clean) or a standard notation.",
    "options": [
     {
      "value": "clean",
      "label": "Clean"
     },
     {
-     "value": "circuit",
-     "label": "Circuit (flowchart)"
+     "value": "flowchart",
+     "label": "Program flowchart"
+    },
+    {
+     "value": "activity",
+     "label": "UML activity diagram"
+    },
+    {
+     "value": "dfd",
+     "label": "Data flow diagram (DFD)"
     }
    ],
    "empty": "Sketch (default)",
@@ -147,7 +155,7 @@
   {
    "input": {
     "spec": "shape io: Read order\nshape store: Orders\nStart -> Read order\nRead order -> Valid?\nValid? -> Orders: yes\nValid? -> Read order: no\nOrders -> End",
-    "style": "circuit"
+    "style": "flowchart"
    },
    "ids": [
     "1-n1->n2",
@@ -161,7 +169,7 @@
   {
    "input": {
     "spec": "shape start: Open\nshape end: Close\nshape process: Ready?\nshape cloud: Sync\nOpen -> Ready? -> Sync -> Close",
-    "style": "circuit"
+    "style": "flowchart"
    },
    "ids": [
     "1-n1->n2",
@@ -169,13 +177,52 @@
     "3-n3->n4"
    ],
    "summary": "4 nodes, 3 edges"
+  },
+  {
+   "input": {
+    "spec": "Start -> In stock?\nIn stock? -> Ship: yes\nShip -> End",
+    "style": "activity"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n2->n3",
+    "3-n3->n4"
+   ],
+   "details": [
+    "connection",
+    "[yes]",
+    "connection"
+   ]
+  },
+  {
+   "input": {
+    "spec": "shape entity: Customer\nshape store: Orders\nCustomer -> Take order: order\nTake order -> Orders: new order\nCustomer -> Orders",
+    "style": "dfd"
+   },
+   "ids": [
+    "1-n1->n2",
+    "2-n2->n3",
+    "3-n1->n3"
+   ],
+   "notes": 2,
+   "summary": "3 nodes, 3 edges"
   }
  ],
  "samples": [
   {
-   "label": "Program logic as a flowchart, circuit look",
-   "note": "Square wires with a dot where one splits. A name ending in ? is a decision; shape lines set input and stored data.",
-   "link": "title=Take%20an%20order&spec=shape%20io%3A%20Read%20order%0Ashape%20store%3A%20Orders%0AStart%20-%3E%20Read%20order%0ARead%20order%20-%3E%20Valid%3F%0AValid%3F%20-%3E%20Orders%3A%20yes%0AValid%3F%20-%3E%20Read%20order%3A%20no%0AOrders%20-%3E%20End&style=circuit&direction=td"
+   "label": "Program flowchart",
+   "note": "The paths through a piece of logic. A name ending in ? is a decision; shape lines set input and stored data.",
+   "link": "title=Take%20an%20order&spec=shape%20io%3A%20Read%20order%0Ashape%20store%3A%20Orders%0AStart%20-%3E%20Read%20order%0ARead%20order%20-%3E%20Valid%3F%0AValid%3F%20-%3E%20Orders%3A%20yes%0AValid%3F%20-%3E%20Read%20order%3A%20no%0AOrders%20-%3E%20End&style=flowchart&direction=td"
+  },
+  {
+   "label": "UML activity diagram",
+   "note": "A workflow with a decision and two jobs done side by side, between a fork and a join bar.",
+   "link": "title=Handle+an+order&spec=shape+fork%3A+Split%0Ashape+join%3A+Sync%0AStart+-%3E+In+stock%3F%0AIn+stock%3F+-%3E+Split%3A+yes%0AIn+stock%3F+-%3E+Tell+customer%3A+no%0ASplit+-%3E+Pack+goods+-%3E+Sync%0ASplit+-%3E+Send+invoice+-%3E+Sync%0ASync+-%3E+End%0ATell+customer+-%3E+End&style=activity&direction=td"
+  },
+  {
+   "label": "Data flow diagram (DFD)",
+   "note": "Who sends what, which process changes it and where it is kept.",
+   "link": "title=Orders&spec=shape+entity%3A+Customer%2C+Warehouse%0Ashape+store%3A+Order+book%0ACustomer+-%3E+Take+order%3A+order%0ATake+order+-%3E+Order+book%3A+new+order%0AOrder+book+-%3E+Ship+order%3A+open+order%0AShip+order+-%3E+Warehouse%3A+packing+list&style=dfd"
   },
   {
    "label": "Left to right, sketch look (the default)",
