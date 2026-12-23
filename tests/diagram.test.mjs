@@ -249,6 +249,17 @@ test('data flow diagram: entities, processes and open data stores, with the rule
   assert.deepEqual(draw('Start -> Ok?', { style: 'data-flow' }).view.nodes.map(n => n.shape), [undefined, undefined]);
 });
 
+test('the sample for each notation opens with no notes and no wire through a box', () => {
+  const { samples } = JSON.parse(readFileSync(new URL('../static/tools/diagram/data.json', import.meta.url), 'utf8'));
+  const inputs = samples.map(s => Object.fromEntries(new URLSearchParams(s.link))).filter(i => NOTATIONS.includes(i.style));
+  assert.deepEqual(inputs.map(i => i.style).sort(), [...NOTATIONS].sort());
+  for (const input of inputs) {
+    const res = run({}, input);
+    assert.deepEqual(res.notes, [], input.style);
+    checkWires(res, input.style);
+  }
+});
+
 test('the Excalidraw file has the UML marks without text', () => {
   const { view } = draw('Start -> Split -> End\nshape fork: Split', { style: 'activity' });
   const { elements } = toExcalidraw(view);
