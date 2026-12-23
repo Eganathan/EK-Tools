@@ -90,6 +90,7 @@ export function toMarkdown(result, readNote) {
     else { lines.push('```diff'); for (const h of view.hunks) { lines.push(h.header); for (const op of h.ops) lines.push(`${{ add: '+', del: '-', ctx: ' ' }[op.t]}${op.text}`); } lines.push('```'); }
   }
   else if (view?.type === 'code') lines.push('```', view.value, '```');
+  else if (view?.type === 'structogram') lines.push('```text', view.code, '```');
   else if (view?.type === 'lines') mdTable(['', ...view.series.map(s => s.name)], view.labels.map((l, i) => [l, ...view.series.map(s => s.values[i] ?? '')]));
   else if (view?.type === 'tree') view.rows.forEach(r => lines.push(`${'  '.repeat(r.level)}- ${r.label}${r.note ? ` (${r.note})` : ''}`));
   else if (view?.type === 'findings') {

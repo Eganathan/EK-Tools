@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(view.type)) return drawMore(view);
   // A QR code or barcode: the tool's own SVG (its text is already escaped there), black on white in either theme.
   if (view.type === 'code') return `<div class="tool-view bc bc-${esc(view.kind)}" role="img" aria-label="${esc(view.value)}">${view.svg}</div>`;
   if (view.type === 'flow') {
@@ -515,6 +515,23 @@ function drawMore(view) {
     const vbY = Math.floor(minY - 8), vbW = Math.ceil(maxX), vbH = Math.ceil(maxY - vbY);
     return `<div class="tool-view dg-wrap"><svg class="dg-svg${sketch ? ' is-sketch' : ''}" style="--dg-min:${Math.round(vbW * 0.75)}px;max-width:${Math.min(vbW, 1100)}px" viewBox="0 ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Diagram: ${esc(view.nodes.map(n => n.label).join(', '))}">${groupsSvg}${edgesSvg}${dotsSvg}${nodesSvg}${labelsSvg}</svg></div>`;
   }
+  if (view.type === 'structogram') {
+    // Nested boxes, so it stays readable as text: each choice and loop is a labelled group.
+    const rows = list => list.length ? list.map(block).join('') : '<div class="ns-step ns-none" aria-label="nothing">∅</div>';
+    const wide = list => Math.max(1, ...list.map(b => b.kind === 'if' ? wide(b.yes) + wide(b.no) : b.kind === 'step' ? 1 : wide(b.body)));
+    const block = b => {
+      if (b.kind === 'step') return `<div class="ns-step">${esc(b.text)}</div>`;
+      if (b.kind === 'if') {
+        // The point of the triangle sits where the two sides divide, so its lines lead into them.
+        const yes = wide(b.yes), no = wide(b.no), at = Math.round(yes / (yes + no) * 1000) / 10;
+        const side = (name, list, share) => `<div class="ns-branch" style="flex-grow:${share}" role="group" aria-label="${name}">${rows(list)}</div>`;
+        return `<div class="ns-if" role="group" aria-label="If ${esc(b.cond)}"><div class="ns-cond"><svg class="ns-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L${at} 100 L100 0"/></svg><span class="ns-q">${esc(b.cond)}</span><span class="ns-yes" aria-hidden="true">Yes</span><span class="ns-no" aria-hidden="true">No</span></div><div class="ns-branches">${side('Yes', b.yes, yes)}${side('No', b.no, no)}</div></div>`;
+      }
+      const head = `<div class="ns-head">${esc(b.kind === 'loop' ? b.head : b.foot)}</div>`, body = `<div class="ns-body">${rows(b.body)}</div>`;
+      return `<div class="ns-loop" role="group" aria-label="${esc(b.kind === 'loop' ? b.head : `Repeat, ${b.foot}`)}">${b.kind === 'loop' ? head + body : body + head}</div>`;
+    };
+    return `<div class="tool-view ns-wrap"><div class="ns-box" style="--ns-min:${view.columns * 130}px">${rows(view.blocks)}</div></div>`;
+  }
   if (view.type === 'report') {
     return `<div class="tool-view rp">${view.blocks.map(b => b.kind === 'text' ? `<div class="rp-text">${formatHelper.renderMarkdown(b.md)}</div>` : `<section class="rp-block" data-tool="${esc(b.tool)}">${b.result?.ok ? drawResult(b.result, true) : `<p class="tool-summary tool-empty">${esc(b.tool)} needs fixing: ${esc(b.result?.summary ?? '')}</p>`}</section>`).join('')}</div>`;
   }
@@ -539,7 +556,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -558,7 +575,7 @@ const toMarkdown = result => formatHelper.toMarkdown(result, (key, n) => { try {
 
 // The styles an image of a result needs: one entry for each family of class names a result is drawn with.
 // A family left out loses its styling in the PNG or SVG only (hidden hover lines turned into black shapes), and a test checks this list.
-const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.sr-only)/;
+const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.ns-|\.sr-only)/;
 
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.

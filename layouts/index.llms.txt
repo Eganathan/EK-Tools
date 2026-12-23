@@ -114,6 +114,8 @@ A complete example:
 - Steps in order, with an optional loop back: `flow`
 - Who calls whom, requests and replies over time: `sequence`
 - Parts, boxes, arrows and groups (an architecture): `diagram`
+- A program flowchart, a UML activity diagram or a data flow diagram (DFD): `diagram` with `@style flowchart`, `@style activity` or `@style dfd`
+- The structure of an algorithm, written as pseudocode (Nassi–Shneiderman diagram): `nassi-shneiderman`
 - Two to five options side by side in words: `compare`
 - Options scored against weighted criteria, to rank them: `decision-matrix`
 - Items placed by two scores in four named areas (effort against impact): `quadrant`

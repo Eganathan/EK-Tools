@@ -33,7 +33,8 @@
   "estimate": "rows",
   "slo-calculator": "target",
   "break-even": "fixed_cost",
-  "contrast-checker": "foreground"
+  "contrast-checker": "foreground",
+  "nassi-shneiderman": "code"
  },
  "inputs": [
   {

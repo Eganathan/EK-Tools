@@ -1,0 +1,86 @@
+{
+ "tool": "nassi-shneiderman",
+ "title": "Nassi–Shneiderman diagram",
+ "primary": "code",
+ "inputs": [
+  {
+   "name": "code",
+   "type": "textarea",
+   "label": "Pseudocode",
+   "hint": "One step to a line. Use if / else if / else, while, for and repeat ... until, and end to close a block (or indent instead).",
+   "rows": 10,
+   "insert": [
+    {
+     "label": "If",
+     "text": "if condition\n  step\nelse\n  step\nend",
+     "at": "newline"
+    },
+    {
+     "label": "While",
+     "text": "while condition\n  step\nend",
+     "at": "newline"
+    },
+    {
+     "label": "For",
+     "text": "for each item\n  step\nend",
+     "at": "newline"
+    },
+    {
+     "label": "Repeat",
+     "text": "repeat\n  step\nuntil condition",
+     "at": "newline"
+    }
+   ]
+  }
+ ],
+ "example_link": "?title=Take+an+order&code=read+the+order%0Aif+the+total+is+above+0%0A++save+the+order%0Aelse%0A++reject+it%0Aend%0Awhile+items+are+left%0A++pack+one+item%0Aend%0Asend+the+invoice",
+ "cli_example": "code='while items left\n  pack one\nend'",
+ "examples": [
+  {
+   "input": {
+    "code": "read order\nif total > 0\n  save order\nelse\n  reject order\nend\nwhile items left\n  pack item\nend"
+   },
+   "ids": ["1", "2", "3", "4", "5", "6"],
+   "details": ["step", "decision", "step", "step", "loop", "step"],
+   "summary": "4 steps, 1 decision, 1 loop"
+  },
+  {
+   "input": {
+    "code": "if (a > b) {\n  keep a;\n} else {\n  keep b;\n}\ndo {\n  try again;\n} while (failed);"
+   },
+   "ids": ["1", "2", "3", "4", "5"],
+   "summary": "3 steps, 1 decision, 1 loop"
+  },
+  {
+   "input": {
+    "code": "for each line in file:\n    if line is empty:\n        skip it\n    elif line starts with #:\n        keep the comment\n    else:\n        read it\nreport"
+   },
+   "ids": ["1", "2", "3", "4", "5", "6", "7"],
+   "summary": "4 steps, 2 decisions, 1 loop"
+  },
+  {
+   "input": {
+    "code": "repeat\n  ask for the number\nuntil it is valid"
+   },
+   "ids": ["1", "2"],
+   "summary": "1 step, 1 loop"
+  },
+  {
+   "input": {},
+   "ids": [],
+   "ok": false
+  }
+ ],
+ "samples": [
+  {
+   "label": "Decision and loop",
+   "note": "Each block sits inside the one that controls it, so there are no arrows.",
+   "link": "title=Take+an+order&code=read+the+order%0Aif+the+total+is+above+0%0A++save+the+order%0Aelse%0A++reject+it%0Aend%0Awhile+items+are+left%0A++pack+one+item%0Aend%0Asend+the+invoice"
+  },
+  {
+   "label": "Repeat until, with else if",
+   "note": "A loop tested at the end, and a choice of three.",
+   "link": "title=Sign+in&code=repeat%0A++ask+for+the+password%0A++if+it+is+right%0A++++sign+in%0A++else+if+three+tries+used%0A++++lock+the+account%0A++else%0A++++show+an+error%0A++end%0Auntil+signed+in+or+locked"
+  }
+ ]
+}
