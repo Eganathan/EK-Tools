@@ -28,7 +28,7 @@
     {
      "label": "Add line",
      "text": "Label = Value",
-     "at": "line"
+     "at": "newline"
     }
    ],
    "check": [

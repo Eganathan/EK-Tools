@@ -49,6 +49,69 @@ test('the Excalidraw file keeps diamonds, square boxes, dots and every corner of
   assert.ok(arrows.some(a => a.points.length === 6));
 });
 
+test('the Excalidraw file puts each name in the middle of its symbol', () => {
+  const { view } = run({}, { style: 'circuit', spec: 'Start -> Valid? -> Orders -> Step\nshape store: Orders' });
+  const { elements } = toExcalidraw(view);
+  for (const box of elements.filter(e => e.boundElements)) {
+    const text = elements.find(e => e.containerId === box.id);
+    assert.equal(text.y + text.height / 2, box.y + box.height / 2, `${text.text} in a ${box.type}`);
+  }
+});
+
+test('a button that adds a whole line never joins it onto the line the cursor is on', () => {
+  const at = app.indexOf('function insertInto(');
+  const insertInto = new Function(`${app.slice(at, app.indexOf('\n}\n', at) + 3)}\nreturn insertInto;`)();
+  const read = tool => JSON.parse(readFileSync(new URL(`../static/tools/${tool}/data.json`, import.meta.url), 'utf8')).inputs.flatMap(i => i.insert ?? []);
+  const buttons = [...read('diagram').filter(b => ['Group', 'Shape'].includes(b.label)), ...read('stats').filter(b => b.label === 'Add line')];
+  assert.equal(buttons.length, 3);
+  const text = 'A -> B\nB -> C';
+  for (const b of buttons) {
+    // In the middle of the first line, and at the very end.
+    for (const [caret, want] of [[2, `A -> B\n${b.text}\nB -> C`], [text.length, `${text}\n${b.text}`]]) {
+      const got = insertInto(text, caret, caret, b);
+      assert.equal(got.text, want, b.label);
+      assert.equal(got.text.slice(0, got.caret).endsWith(b.text), true, `cursor after ${b.label}`);
+    }
+    assert.equal(insertInto('', 0, 0, b).text, b.text);
+    assert.equal(insertInto('A -> B\n', 7, 7, b).text, `A -> B\n${b.text}`); // on an empty line it uses that line
+  }
+  // The other kinds of button still work as they did.
+  assert.equal(insertInto('one\ntwo', 5, 5, { at: 'line', text: '[x] ' }).text, 'one\n[x] two');
+  assert.equal(insertInto('A B', 1, 1, { at: 'caret', text: ' -> ' }).text, 'A ->  B');
+});
+
+test('a report’s diagram block draws the circuit style and the symbols', async () => {
+  const { run: report } = await import('../static/tools/report/logic.mjs');
+  const data = JSON.parse(readFileSync(new URL('../static/tools/report/data.json', import.meta.url), 'utf8'));
+  const md = '# Order\n\n```diagram\n@style circuit\n@direction td\nStart -> Valid?\nValid? -> Save: yes\nshape store: Save\n```\n';
+  const res = report(data, { report: md }, { run: (tool, input) => { assert.equal(tool, 'diagram'); return run({}, input); } });
+  const block = res.view.blocks.find(b => b.kind !== 'text').result;
+  assert.deepEqual([block.view.style, block.view.direction], ['circuit', 'td']);
+  assert.deepEqual(block.view.nodes.map(n => n.shape), ['terminal', 'decision', 'store']);
+  assert.ok(block.view.edges.every(e => e.points.length >= 2));
+});
+
+test('the biggest diagram the tool accepts still has no wire through a box', () => {
+  const lines = [];
+  for (let i = 0; i < 40; i++) lines.push(`N${i} -> N${i + 1}`, `N${i} -> N${(i * 7) % 28}: skip or loop`);
+  for (const direction of ['lr', 'td']) {
+    const res = draw(lines.join('\n'), { direction });
+    assert.equal(res.view.nodes.length, 28);
+    assert.match(res.notes.join(' '), /Stopped at 28 nodes/);
+    checkWires(res, `biggest ${direction}`);
+  }
+});
+
+test('diagrams with only shape lines, only a loop, or Windows line ends still draw', () => {
+  for (const spec of ['shape decision: Ready?', 'Retry? -> Retry?: again', 'Start -> End\r\nshape io: End\r\n']) {
+    const res = draw(spec);
+    assert.equal(res.ok, true, spec);
+    checkWires(res, spec);
+  }
+  assert.deepEqual(draw('Start -> End\r\nshape io: End\r\n').view.nodes.map(n => n.shape), ['terminal', 'io']);
+  assert.equal(draw('shape decision:').ok, false);
+});
+
 // Results recorded before symbols and the circuit style were added: a link that uses neither must still give these.
 test('diagram links without symbols or the circuit style give the same result as before', () => {
   const before = JSON.parse(readFileSync(new URL('./diagram-before.json', import.meta.url), 'utf8'));

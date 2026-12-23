@@ -152,7 +152,7 @@ export function toExcalidraw(view) {
       strokeColor: '#315efb', backgroundColor: '#ffffff', roundness: type === 'rectangle' && view.style !== 'circuit' ? { type: 3 } : null,
       boundElements: [{ id: txtId, type: 'text' }]
     }));
-    elements.push(textEl(txtId, n.x + 8, n.y + 12, n.w - 16, 22, n.label, 15, rectId));
+    elements.push(textEl(txtId, n.x + 8, n.y + (n.h - 22) / 2, n.w - 16, 22, n.label, 15, rectId));
   });
 
   (view.edges ?? []).forEach(e => {

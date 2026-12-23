@@ -599,6 +599,26 @@ const SLOTS = [
   { name: 'note', label: 'Note', hint: 'A footnote: source, date or caveat.' }
 ];
 
+// What an insert button makes of the text v, with the selection from a to z, and where the cursor goes.
+function insertInto(v, a, z, spec) {
+  const lineStart = v.lastIndexOf('\n', a - 1) + 1, lineEnd = (i => i < 0 ? v.length : i)(v.indexOf('\n', a));
+  if (spec.at === 'newline') {
+    // A whole line of its own, after the one the cursor is on (or in its place, when that one is empty).
+    const before = v.slice(lineStart, lineEnd).trim() ? `${v.slice(0, lineEnd)}\n` : v.slice(0, lineStart);
+    return { text: before + spec.text + v.slice(lineEnd), caret: before.length + spec.text.length };
+  }
+  if (spec.at === 'line') {
+    const lineText = v.slice(lineStart, lineEnd).replace(/^\s*(?:\[[^\]]*\]\s*)?/, '');
+    if (!v) return { text: spec.text, caret: spec.text.length };
+    return { text: v.slice(0, lineStart) + spec.text + lineText + v.slice(lineEnd), caret: lineStart + spec.text.length + lineText.length };
+  }
+  if (spec.at === 'end') {
+    const lineText = v.slice(lineStart, lineEnd).replace(/\s*\[[a-zA-Z]+\]\s*$/, '').replace(/\s*\|\s*(?:yes|no|unproven)\s*$/i, '');
+    return { text: v.slice(0, lineStart) + lineText + spec.text + v.slice(lineEnd), caret: lineStart + lineText.length + spec.text.length };
+  }
+  return { text: v.slice(0, a) + spec.text + v.slice(z), caret: a + spec.text.length };
+}
+
 async function start(form) {
   const [{ run, gather, domainOf }, data, fmt] = await Promise.all([import(form.dataset.logic), fetch(form.dataset.data).then(r => r.json()), formatCode().catch(() => null)]);
   if (fmt) formatHelper = fmt;
@@ -941,16 +961,7 @@ async function start(form) {
     const b = event.target.closest?.('[data-insert]'); if (!b) return;
     const input = data.inputs.find(i => i.name === b.dataset.insert), spec = input.insert[Number(b.dataset.i)], el = form.elements[input.name];
     const v = el.value, a = el.selectionStart ?? v.length, z = el.selectionEnd ?? a;
-    const lineStart = v.lastIndexOf('\n', a - 1) + 1, lineEnd = (i => i < 0 ? v.length : i)(v.indexOf('\n', a));
-    let next, caret;
-    if (spec.at === 'line') {
-      const lineText = v.slice(lineStart, lineEnd).replace(/^\s*(?:\[[^\]]*\]\s*)?/, '');
-      next = v.slice(0, lineStart) + spec.text + lineText + v.slice(lineEnd); caret = lineStart + spec.text.length + lineText.length;
-      if (!v) { next = spec.text; caret = next.length; }
-    } else if (spec.at === 'end') {
-      const lineText = v.slice(lineStart, lineEnd).replace(/\s*\[[a-zA-Z]+\]\s*$/, '').replace(/\s*\|\s*(?:yes|no|unproven)\s*$/i, '');
-      next = v.slice(0, lineStart) + lineText + spec.text + v.slice(lineEnd); caret = lineStart + lineText.length + spec.text.length;
-    } else { next = v.slice(0, a) + spec.text + v.slice(z); caret = a + spec.text.length; }
+    const { text: next, caret } = insertInto(v, a, z, spec);
     el.value = next; el.focus(); el.setSelectionRange(caret, caret);
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });

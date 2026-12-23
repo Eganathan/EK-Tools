@@ -28,12 +28,12 @@
     {
      "label": "Group",
      "text": "group Name: A, B",
-     "at": "line"
+     "at": "newline"
     },
     {
      "label": "Shape",
      "text": "shape decision: A, B",
-     "at": "line"
+     "at": "newline"
     }
    ],
    "editor": "diagram"
