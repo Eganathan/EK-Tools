@@ -478,6 +478,34 @@
 .is-copied { outline:2px solid var(--ek-ok,#4fd1a5);outline-offset:1px; }
 @media (max-width:640px) { .pl-roles { grid-template-columns:1fr; } .pl-harmony { grid-template-columns:1fr; gap:4px; } }
 
+/* Contrast checker: the pair drawn as it will look, verdicts in words, nearest passing shade previewed */
+.cc-head { display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:0 0 14px; }
+.cc-ratio { margin:0;font-size:clamp(2.4rem,7vw,3.6rem);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums; }
+.cc-ratio small { font-size:.45em;font-weight:700;color:var(--ek-muted); }
+.cc-badges { display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none; }
+.cc-badge { display:grid;gap:1px;padding:7px 12px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);font-size:12px;color:var(--ek-muted); }
+.cc-badge strong { font-size:14px;color:var(--ek-text); }
+.cc-badge.is-pass { border-color:color-mix(in srgb,var(--ek-ok,#4fd1a5) 55%,transparent);background:color-mix(in srgb,var(--ek-ok,#4fd1a5) 10%,transparent); }
+.cc-badge.is-fail { border-color:color-mix(in srgb,var(--ek-danger,#f0716f) 55%,transparent);background:color-mix(in srgb,var(--ek-danger,#f0716f) 10%,transparent); }
+.cc-preview { padding:22px;border:1px solid color-mix(in srgb,var(--ek-text) 18%,transparent);border-radius:var(--ek-radius-m); }
+.cc-preview-large { margin:0 0 8px;font-size:24px;font-weight:700;line-height:1.25; }
+.cc-preview-body { margin:0 0 8px;font-size:16px;line-height:1.55;max-width:62ch; }
+.cc-preview-small { margin:0;font-size:12px;line-height:1.5; }
+.cc-preview-caption { margin:16px 0 0;padding-top:10px;border-top:1px solid currentColor;font-size:12px;font-variant-numeric:tabular-nums;opacity:.85; }
+.cc-swatches { display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 4px; }
+.cc-sw { display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);background:none;color:var(--ek-text);font:inherit;text-align:left;cursor:copy; }
+.cc-sw:hover,.cc-sw:focus-visible { outline:2px solid var(--ek-accent);outline-offset:1px; }
+.cc-chip { width:34px;height:34px;flex:none;border-radius:var(--ek-radius-xs);border:1px solid color-mix(in srgb,var(--ek-text) 22%,transparent); }
+.cc-sw-text { min-width:0; }
+.cc-sw-label { display:block;font-size:12px;color:var(--ek-muted); }
+.cc-sw-hex { display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap; }
+.cc-h { margin:24px 0 10px;font-size:15px;font-weight:700;letter-spacing:0; }
+.cc .tb-wrap { margin-top:18px; }
+.ek-color-row { display:flex;gap:8px;align-items:stretch; }
+.ek-color-row .ek-input { flex:1;min-width:0; }
+.ek-color-pick { width:46px;flex:none;padding:2px;border:1px solid var(--ek-field-border);border-radius:var(--ek-radius-s);background:var(--ek-bg);cursor:pointer; }
+@media (max-width:640px) { .cc-preview { padding:16px; } }
+
 /* Percentage calculator */
 .pc-main { padding:18px 20px;border:1px solid var(--ek-border);border-left:4px solid var(--ek-accent);border-radius:var(--ek-radius-m);background:color-mix(in srgb,var(--ek-accent) 7%,var(--ek-panel)); }
 .pc-q { margin:0 0 4px;font-size:15px;color:var(--ek-muted); }

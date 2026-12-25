@@ -99,6 +99,10 @@ export function toMarkdown(result, readNote) {
   }
   else if (view?.type === 'json') lines.push('```json', view.pretty, '```');
   else if (view?.type === 'percent') mdTable(['Question', 'Answer', 'How it is worked out'], view.rows.map(r => [r.question, r.value, r.formula]));
+  else if (view?.type === 'contrast') {
+    lines.push(`Text ${view.foreground} on background ${view.background}: contrast ${view.ratio}:1${view.nearest ? `; nearest text shade passing AA is ${view.nearest}` : ''}.`, '');
+    mdTable(['What', 'Value', 'How it is worked out'], view.rows.map(r => [r.label, r.value, r.formula]));
+  }
   else if (view?.type === 'palette') {
     lines.push(`Source colour ${view.source.hex}: hue ${view.source.hue}°, tone ${view.source.tone}.`, '');
     mdTable(['Tone', ...view.ramps.map(r => r.name)], view.tones.map((t, i) => [t, ...view.ramps.map(r => r.tones[i].hex)]));

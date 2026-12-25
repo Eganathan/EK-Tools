@@ -5,13 +5,13 @@
  "inputs": [
   {
    "name": "foreground",
-   "type": "text",
+   "type": "color",
    "label": "Text colour (foreground)",
    "hint": "Hex, #rgb or #rrggbb. For example #1a1a1a."
   },
   {
    "name": "background",
-   "type": "text",
+   "type": "color",
    "label": "Background colour",
    "hint": "Hex, #rgb or #rrggbb. For example #ffffff."
   }
