@@ -19,7 +19,7 @@
   },
   {
    "name": "at",
-   "type": "text",
+   "type": "number",
    "label": "Current step (number)",
    "hint": "Which step you are on. Left empty, it is the first step not done."
   },

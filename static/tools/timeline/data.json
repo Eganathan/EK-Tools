@@ -34,7 +34,7 @@
   },
   {
    "name": "today",
-   "type": "text",
+   "type": "date",
    "label": "Today (optional)",
    "hint": "A date. With it, events are marked overdue or coming up."
   }

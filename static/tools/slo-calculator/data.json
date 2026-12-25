@@ -5,19 +5,19 @@
  "inputs": [
   {
    "name": "target",
-   "type": "text",
+   "type": "number",
    "label": "SLO target (percent)",
    "hint": "For example 99.9 for three nines, 99.95, or 99."
   },
   {
    "name": "window_days",
-   "type": "text",
+   "type": "number",
    "label": "Window in days",
    "hint": "The period the target is measured over. 30 by default; 90 for a quarter."
   },
   {
    "name": "observed_downtime_minutes",
-   "type": "text",
+   "type": "number",
    "label": "Downtime already seen in the window, in minutes (optional)",
    "hint": "For example 12. Left empty, the whole budget is left."
   }

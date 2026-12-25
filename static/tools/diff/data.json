@@ -47,7 +47,7 @@
   },
   {
    "name": "context",
-   "type": "text",
+   "type": "number",
    "label": "Lines around a change",
    "hint": "Unchanged lines shown around each change, 0 to 20. 3 by default."
   }
