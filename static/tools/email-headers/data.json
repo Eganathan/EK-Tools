@@ -62,5 +62,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "3 of 3 sender checks passed",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "headers=Received%3A+from+mail.example.com+by+mx.test.org%3B+Tue%2C+8+Dec+2026+10%3A00%3A05+%2B0530%0AAuthentication-Results%3A+mx.test.org%3B+spf%3Dpass+smtp.mailfrom%3Dexample.com%3B+dkim%3Dpass+header.d%3Dexample.com%3B+dmarc%3Dpass%0AReturn-Path%3A+%3Cnews%40example.com%3E%0AFrom%3A+Example+%3Cnews%40example.com%3E%0ASubject%3A+Hello%0ADate%3A+Tue%2C+8+Dec+2026+10%3A00%3A00+%2B0530"
+  },
+  {
+   "label": "0 of 3 sender checks passed; 5 things to look at",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "headers=Received%3A+from+relay.test.net+by+mx.test.org%3B+Tue%2C+8+Dec+2026+10%3A20%3A00+%2B0000%0AReceived%3A+from+sender.test.net+by+relay.test.net%3B+Tue%2C+8+Dec+2026+10%3A00%3A00+%2B0000%0AAuthentication-Results%3A+mx.test.org%3B+spf%3Dfail%3B+dkim%3Dnone%3B+dmarc%3Dfail%0AReturn-Path%3A+%3Cx%40bulk.test.net%3E%0AFrom%3A+Bank+%3Calerts%40bank.example%3E%0AReply-To%3A+help%40other.test%0ASubject%3A+Urgent"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "headers=From%3A+a%40example.com"
+  }
  ]
 }

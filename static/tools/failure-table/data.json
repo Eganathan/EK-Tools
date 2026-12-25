@@ -95,5 +95,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "1 failures, every one has a handling",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=Chat+%7C+times+out+%7C+lost+%7C+retry+three+times"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=Chat+%7C+times+out+%7C+lost+%7C+retry%0AServer+%7C+is+down+%7C+nothing+sent+%7C%0AFn+%7C+errors"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=A+%7C+b+%7C+c+%7C+none"
+  }
  ]
 }

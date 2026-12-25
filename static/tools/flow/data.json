@@ -186,5 +186,22 @@
    "slots": {}
   }
  ],
- "primary": "steps"
+ "primary": "steps",
+ "samples": [
+  {
+   "label": "Example 1",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "steps=Plan+-%3E+Build+-%3E+Test"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "steps=Plan+%E2%86%92+Build"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "steps=1.+Plan%0A2.+Build%2C+then+test%0A3.+Ship"
+  }
+ ]
 }

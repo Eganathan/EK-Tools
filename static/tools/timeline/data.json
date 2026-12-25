@@ -146,5 +146,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "2 events over 19 days, 0 done; next: A (1 Dec 2026)",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "events=2026-12-20+%7C+B%0A2026-12-01+%7C+A"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "events=%5Bx%5D+2026-12-01+%7C+A+%7C+shipped%0A2026-12-20+%7C+B%0A2027-01+%7C+C&today=2026-12-10"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "events=2026-11-01+%7C+Late%0A2026-12-30+%7C+Soon&today=2026-12-10"
+  }
  ]
 }

@@ -89,5 +89,22 @@
  ],
  "embeds": {
   "diagram": "spec"
- }
+ },
+ "samples": [
+  {
+   "label": "3 states, 3 moves; every state is reachable and every…",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "moves=Draft+-%3E+Review%3A+submit%0AReview+-%3E+Published%3A+approve%0AReview+-%3E+Draft%3A+reject"
+  },
+  {
+   "label": "5 states, 4 moves; 3 to look at: E is unreachable; D has no…",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "moves=A+-%3E+B%3A+go%0AB+-%3E+C%3A+go%0AB+-%3E+D%3A+go%0AE+-%3E+A%3A+back&start=A&end=C"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "moves=A+-%3E+B%3A+x%0AA+-%3E+C%3A+x"
+  }
+ ]
 }

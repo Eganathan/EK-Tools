@@ -76,5 +76,22 @@
    "ok": false,
    "ids": []
   }
+ ],
+ "samples": [
+  {
+   "label": "3 rules over 2 conditions: every one of the 4 combinations…",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=Paid+%7C+In+stock+%7C+Outcome%0AY+%7C+Y+%7C+Ship%0AY+%7C+N+%7C+Back-order%0AN+%7C+-+%7C+Hold"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=Paid+%7C+In+stock+%7C+Outcome%0AY+%7C+Y+%7C+Ship%0AY+%7C+N+%7C+Back-order"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=A+%7C+B+%7C+Outcome%0AY+%7C+-+%7C+Go%0A-+%7C+Y+%7C+Stop%0AN+%7C+N+%7C+Wait"
+  }
  ]
 }

@@ -208,5 +208,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "1 link: 1 proven, 0 impossible, 0 unproven. Every link is…",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "parts=A%2C+B&links=A+-%3E+B+%7C+yes+%7C+tested"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "parts=A%2C+B%2C+C&links=A+-%3E+B+%7C+yes%0AB+-%3E+C+%7C+unproven+%7C+needs+a+rule%0AA+-%3E+C+%7C+no"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "parts=A%2C+B&links=a+-%3E+b+%7C+%3F"
+  }
  ]
 }

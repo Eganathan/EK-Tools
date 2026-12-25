@@ -138,5 +138,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "11.57 requests/s on average, 34.72 at peak, 60 GB stored",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "users=50k&per_user_day=20"
+  },
+  {
+   "label": "1157.41 requests/s on average, 5787.04 at peak, 2100 GB stored",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "users=1m&per_user_day=100&peak=5&payload_kb=1&retention_days=7&replicas=3"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "users=10%5E3&per_user_day=2"
+  }
  ]
 }

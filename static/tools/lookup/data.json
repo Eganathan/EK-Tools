@@ -73,5 +73,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "For 50k (≤ 10^5): O(n log n) — sort or heap",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "ranges=100+%7C+O%28n%5E3%29%0A2000+%7C+O%28n%5E2%29%0A10%5E5+%7C+O%28n+log+n%29+%7C+sort+or+heap%0A%3E+%7C+O%28n%29&value=50k"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "ranges=10%5E5+%7C+O%28n+log+n%29%0A100+%7C+O%28n%5E2%29%0A%3E+%7C+O%28n%29&value=10%5E7"
+  },
+  {
+   "label": "No range covers 900 (highest limit is 500)",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "ranges=100+%7C+Small%0A500+%7C+Medium&value=900"
+  }
  ]
 }

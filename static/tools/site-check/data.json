@@ -142,5 +142,12 @@
    "ids": [],
    "summary": "Ready to look up example.com. Nothing has been sent yet."
   }
+ ],
+ "samples": [
+  {
+   "label": "Ready to look up example.com. Nothing has been sent yet.",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "domain=https%3A%2F%2FExample.com%2Fpage"
+  }
  ]
 }

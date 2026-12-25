@@ -78,5 +78,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "Comparing Before vs After across 2 aspects (After highlighted)",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=Aspect+%7C+Before+%7C+After%0ASetup+%7C+Manual+%7C+One+link%0AExports+%7C+Broken+%7C+PNG+and+SVG&highlight=After"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=%7C+Feature+%7C+Free+%7C+Pro+%7C+Team+%7C%0A%7C---%7C---%7C---%7C---%7C%0A%7C+Price+%7C+%240+%7C+%2412+%7C+%2439+%7C%0A%7C+SSO+%7C+No+%7C+No+%7C+Yes+%7C&highlight=2"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "rows=Aspect%2C+A%2C+B%0A%22Speed%2C+cold%22%2C+Fast%2C+Slow&highlight=Nope"
+  }
  ]
 }

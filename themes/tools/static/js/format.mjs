@@ -67,7 +67,7 @@ export function toMarkdown(result, readNote) {
   else if (view?.type === 'pie') mdTable(['Name', 'Value', 'Share'], view.slices.map(x => [x.label, x.value, `${x.percent}%`]));
   else if (view?.type === 'bars') mdTable(['Item', view.unit ? `Value (${view.unit})` : 'Value', 'Share'], view.bars.map(b => [b.label, b.value, `${b.percent}%`]));
   else if (view?.type === 'table') mdTable(view.columns.map(c => c.name), view.rows);
-  else if (view?.type === 'facts') mdTable(['What', 'Value', 'How it is worked out'], view.rows.map(r => [r.label, r.value, r.formula]));
+  else if (['facts', 'breakeven', 'slobudget', 'capacity'].includes(view?.type)) mdTable(['What', 'Value', 'How it is worked out'], view.rows.map(r => [r.label, r.value, r.formula]));
   else if (view?.type === 'matrix') mdTable(['Rank', 'Option', ...view.criteria.map(c => c.name), 'Score'], view.options.map(o => [o.rank, o.name, ...o.scores, `${o.percent}%`]));
   else if (view?.type === 'timeline') view.events.forEach(e => lines.push(`- ${e.done ? '[x] ' : ''}**${e.label}** — ${e.title}${e.note ? ` (${e.note})` : ''}${e.state === 'overdue' ? ' [overdue]' : e.state === 'today' ? ' [today]' : ''}`));
   else if (view?.type === 'reach') {

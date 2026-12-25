@@ -108,7 +108,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'contrast', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'contrast', 'breakeven', 'slobudget', 'capacity', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(view.type)) return drawMore(view);
   // A QR code or barcode: the tool's own SVG (its text is already escaped there), black on white in either theme.
   if (view.type === 'code') return `<div class="tool-view bc bc-${esc(view.kind)}" role="img" aria-label="${esc(view.value)}">${view.svg}</div>`;
   if (view.type === 'flow') {
@@ -270,6 +270,24 @@ function drawMore(view) {
     const head = view.parts.map(p => `<th scope="col">${esc(p)}</th>`).join('');
     const rows = view.parts.map(a => `<tr><th scope="row">${esc(a)}</th>${view.parts.map(b => { if (a === b) return '<td class="rm-self"></td>'; const c = find(a, b); return c ? `<td class="rm-${c.state}" title="${esc(`${a} → ${b}: ${c.state}${c.how ? ` (${c.how})` : ''}`)}"><span aria-label="${c.state}">${mark[c.state]}</span>${c.how ? `<small>${esc(c.how)}</small>` : ''}</td>` : '<td class="rm-none"></td>'; }).join('')}</tr>`).join('');
     return `<div class="tool-view tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb rm"><thead><tr><th scope="col"><span class="rm-corner">caller ↓ · callee →</span></th>${head}</tr></thead><tbody>${rows}</tbody></table><ul class="tool-key" aria-label="Legend"><li class="rm-yes">✓ proven</li><li class="rm-no">✕ impossible</li><li class="rm-unproven">? unproven</li><li class="rm-none-key">– not written down</li></ul></div>`;
+  }
+  if (view.type === 'breakeven' || view.type === 'slobudget' || view.type === 'capacity') {
+    const num = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const facts = drawMore({ type: 'facts', rows: view.rows });
+    if (view.type === 'breakeven') {
+      const xmax = Math.max(view.units * 1.6, 1), ymax = Math.max(view.price * xmax, view.fixed + view.variable * xmax, 1);
+      const X = u => 46 + (u / xmax) * 560, Y = m => 300 - (m / ymax) * 262;
+      const cx = X(view.units), cy = Y(view.revenue);
+      return `<div class="tool-view hv"><p class="hv-big">${num(view.units)} units</p><p class="hv-sub">to break even — revenue crosses total cost here</p><svg class="hv-svg" viewBox="0 0 640 340" role="img" aria-label="Revenue and total cost lines crossing at ${num(view.units)} units"><line x1="46" y1="300" x2="606" y2="300" class="hv-axis"/><line x1="46" y1="38" x2="46" y2="300" class="hv-axis"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(xmax)}" y2="${Y(view.price * xmax)}" class="hv-line hv-rev"/><line x1="${X(0)}" y1="${Y(view.fixed)}" x2="${X(xmax)}" y2="${Y(view.fixed + view.variable * xmax)}" class="hv-line hv-cost"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="300" class="hv-guide"/><circle cx="${cx}" cy="${cy}" r="6" class="hv-dot"/><text x="${Math.max(cx - 150, 52)}" y="${Math.max(cy - 14, 24)}" class="hv-label">${num(view.units)} units · ${num(view.revenue)}</text><text x="520" y="${Math.max(Y(view.price * xmax) - 10, 20)}" class="hv-label hv-rev-t">Revenue</text><text x="500" y="${Math.min(Y(view.fixed + view.variable * xmax) + 26, 296)}" class="hv-label hv-cost-t">Total cost</text><text x="606" y="322" text-anchor="end" class="hv-label">units sold</text></svg>${facts}</div>`;
+    }
+    if (view.type === 'slobudget') {
+      const dur = m => m < 1 ? `${num(m * 60)} seconds` : m < 90 ? `${num(m)} minutes` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
+      const over = view.remaining < 0, total = Math.max(view.budget, view.spent, 0.0001);
+      const spentPct = Math.min(view.spent / total * 100, 100), budgetPct = view.budget / total * 100;
+      return `<div class="tool-view hv"><p class="hv-big">${over ? `${dur(-view.remaining)} over budget` : `${dur(view.remaining)} left`}</p><p class="hv-sub">of a ${dur(view.budget)} error budget — ${num(view.target)}% over ${num(view.windowDays)} days</p><div class="hv-budget" role="img" aria-label="Error budget: ${dur(view.spent)} spent of ${dur(view.budget)}"><span class="hv-spent${over ? ' is-over' : ''}" style="width:${spentPct}%"></span>${over ? `<span class="hv-budget-mark" style="left:${budgetPct}%"></span>` : ''}</div><p class="hv-legend"><span>Spent ${dur(view.spent)}</span><span>${over ? `Budget ${dur(view.budget)}` : `Left ${dur(view.remaining)}`}</span></p>${facts}</div>`;
+    }
+    const bar = (label, value, max, cls) => `<div class="hv-bar-row"><span class="hv-bar-label">${label}</span><span class="hv-bar"><span class="hv-bar-fill ${cls}" style="width:${max ? Math.max(value / max * 100, 1.5) : 0}%"></span></span><strong>${num(value)}/s</strong></div>`;
+    return `<div class="tool-view hv"><p class="hv-big">${num(view.peak)} requests/s at peak</p><p class="hv-sub">${num(view.avg)}/s on average, peak factor ${num(view.peakFactor)} · ${num(view.gbTotal)} GB stored for ${num(view.retention)} days${view.replicas > 1 ? ` × ${num(view.replicas)} copies` : ''}</p>${bar('Average', view.avg, view.peak, 'is-avg')}${bar('Peak', view.peak, view.peak, 'is-peak')}${facts}</div>`;
   }
   if (view.type === 'facts') {
     const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
@@ -570,7 +588,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'contrast', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'contrast', 'breakeven', 'slobudget', 'capacity', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -589,7 +607,7 @@ const toMarkdown = result => formatHelper.toMarkdown(result, (key, n) => { try {
 
 // The styles an image of a result needs: one entry for each family of class names a result is drawn with.
 // A family left out loses its styling in the PNG or SVG only (hidden hover lines turned into black shapes), and a test checks this list.
-const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.cc-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.ns-|\.sr-only)/;
+const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.cc-|\.hv-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.ns-|\.sr-only)/;
 
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
@@ -709,7 +727,8 @@ async function start(form) {
     const rowsUi = input.editor ? `<div class="ek-modes" role="group" aria-label="How to edit ${esc(input.label)}"><button type="button" class="ek-btn ek-btn-sm" data-rowmode="rows" aria-pressed="true">Rows</button><button type="button" class="ek-btn ek-btn-sm" data-rowmode="text" aria-pressed="false">Text</button></div><div class="ek-rows" data-rows="${esc(input.name)}"></div>` : '';
     const insert = input.insert ? `<div class="ek-insert" role="group" aria-label="Insert into ${esc(input.label)}">${input.insert.map((b, i) => `<button type="button" class="ek-btn ek-btn-sm" data-insert="${esc(input.name)}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '';
     const problems = input.check ? `<p class="ek-problem" data-problems="${esc(input.name)}" role="status" hidden></p>` : '';
-    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${rowsUi}${insert}${control}${problems}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
+    const slider = input.slider ? `<input class="ek-slider" type="range" data-slider-for="${esc(input.name)}" min="${input.slider.min}" max="${input.slider.max}" step="${input.slider.step}" value="${esc(preset || input.slider.min)}" aria-label="Slide the ${esc(input.label.toLowerCase())}">` : '';
+    return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label>${rowsUi}${insert}${control}${slider}${problems}${input.hint ? `<p class="ek-hint" id="${fid}-hint">${esc(input.hint)}</p>` : ''}</div>`;
   };
   const optionalOpen = SLOTS.some(slot => query.get(slot.name));
   const optional = `<details class="ek-more"${optionalOpen ? ' open' : ''}><summary>Optional text</summary>${SLOTS.map(slot => field({ ...slot, type: slot.name === 'title' ? 'text' : 'textarea', rows: 2 })).join('')}</details>`;
@@ -831,6 +850,25 @@ async function start(form) {
         if (this.header) { const cells = this.columns.map(c => r[c.key] ?? ''); return cells.some(Boolean) ? cells.join(' | ') : ''; }
         return (r.name || r.value) ? `${r.name}=${r.value}` : '';
       }
+    },
+    tree: {
+      add: 'Add a branch',
+      columns: [{ key: 'level', label: 'Level', options: [['0', 'Top'], ['1', 'Under top'], ['2', 'Level 3'], ['3', 'Level 4'], ['4', 'Level 5']], half: true }, { key: 'label', label: 'Name', hint: 'src', grow: true }],
+      parse(line) { const indent = line.match(/^\s*/)[0].replace(/\t/g, '  ').length; return { level: String(Math.min(Math.floor(indent / 2), 4)), label: line.trim() }; },
+      format: r => r.label ? '  '.repeat(Number(r.level) || 0) + r.label : ''
+    },
+    'table-viewer': {
+      add: 'Add a row',
+      header: true,
+      columns: [{ key: 'c0', label: 'Column 1', hint: 'Name', grow: true }, { key: 'c1', label: 'Column 2', hint: 'Value' }],
+      setup(text) {
+        const first = String(text).split('\n').map(l => l.trim()).find(Boolean) ?? '';
+        const names = first.split('|').map(x => x.trim()).filter(Boolean);
+        const n = Math.max(2, names.length);
+        this.columns = Array.from({ length: n }, (_, i) => ({ key: `c${i}`, label: names[i] || `Column ${i + 1}`, showLabel: true, hint: names[i] || `Column ${i + 1}`, grow: i === 0 }));
+      },
+      parse(line) { const c = bullet(line).replace(/^\||\|$/g, '').split('|').map(x => x.trim()), row = {}; this.columns.forEach((col, k) => { row[col.key] = c[k] ?? ''; }); return row; },
+      format(r) { const cells = this.columns.map(c => r[c.key] ?? ''); return cells.some(Boolean) ? cells.join(' | ') : ''; }
     },
     flow: {
       add: 'Add a step',
@@ -1042,6 +1080,7 @@ async function start(form) {
   const syncPickers = () => {
     form.querySelectorAll('[data-color-for]').forEach(pick => { const v = form.elements[pick.dataset.colorFor]?.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) pick.value = v; else if (/^#[0-9a-f]{3}$/i.test(v)) pick.value = '#' + [...v.slice(1)].map(c => c + c).join(''); });
     form.querySelectorAll('[data-date-for]').forEach(pick => { const v = form.elements[pick.dataset.dateFor]?.value.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(v)) pick.value = v; });
+    form.querySelectorAll('[data-slider-for]').forEach(s => { const v = Number(form.elements[s.dataset.sliderFor]?.value); if (Number.isFinite(v)) s.value = Math.min(Math.max(v, Number(s.min)), Number(s.max)); });
   };
   const update = () => {
     checkLines(); syncRows();
@@ -1103,7 +1142,7 @@ async function start(form) {
   const copy = (text, done) => window.ekCopy(text, { done, button: lastButton });
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
-  form.addEventListener('input', event => { const pick = event.target.closest?.('[data-color-for], [data-date-for]'); if (pick) form.elements[pick.dataset.colorFor ?? pick.dataset.dateFor].value = pick.value; if (!own(event)) { query.problem = ''; update(); syncPickers(); } });
+  form.addEventListener('input', event => { const pick = event.target.closest?.('[data-color-for], [data-date-for], [data-slider-for]'); if (pick) form.elements[pick.dataset.colorFor ?? pick.dataset.dateFor ?? pick.dataset.sliderFor].value = pick.value; if (!own(event)) { query.problem = ''; update(); syncPickers(); } });
   form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); syncPickers(); } }); form.addEventListener('submit', e => e.preventDefault());
   const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); if (fitPage) params.set('fit', 'page'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'View-only link copied.'));

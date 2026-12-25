@@ -875,3 +875,24 @@ tr.df-del .df-sign { color:var(--ek-danger,#f0716f);font-weight:700; }
 .tt-row.is-block > code { grid-area:text;max-height:460px;overflow:auto;white-space:pre;overflow-wrap:normal;tab-size:2;line-height:1.6; }
 .tt-actions { grid-area:actions;display:flex;gap:4px; }
 .tt-preview { width:100%;height:340px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);background:var(--ek-panel);resize:vertical; }
+.hv-big { font-size:34px;font-weight:800;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums; }
+.hv-sub { color:var(--ek-muted);margin:0 0 14px; }
+.hv-svg { width:100%;height:auto;display:block;margin-bottom:10px; }
+.hv-axis { stroke:var(--ek-border);stroke-width:1; }
+.hv-line { stroke-width:3;stroke-linecap:round; }
+.hv-rev { stroke:#4fd1a5; } .hv-cost { stroke:#f0716f; }
+.hv-guide { stroke:var(--ek-muted);stroke-dasharray:4 4; }
+.hv-dot { fill:var(--ek-bg);stroke:var(--ek-text);stroke-width:3; }
+.hv-label { fill:var(--ek-text);font-size:15px;font-weight:600; }
+.hv-rev-t { fill:#4fd1a5; } .hv-cost-t { fill:#f0716f; }
+.hv-budget { position:relative;height:30px;border:1px solid var(--ek-border);border-radius:999px;overflow:hidden;background:var(--ek-surface-muted,var(--ek-bg)); }
+.hv-spent { display:block;height:100%;background:#4fd1a5;border-radius:999px 0 0 999px; }
+.hv-spent.is-over { background:#f0716f; }
+.hv-budget-mark { position:absolute;top:0;bottom:0;width:3px;background:var(--ek-text); }
+.hv-legend { display:flex;justify-content:space-between;color:var(--ek-muted);font-size:13px;margin:6px 2px 14px; }
+.hv-bar-row { display:grid;grid-template-columns:74px 1fr auto;gap:10px;align-items:center;margin:8px 0; }
+.hv-bar-label { color:var(--ek-muted);font-size:13px; }
+.hv-bar { height:20px;border:1px solid var(--ek-border);border-radius:999px;overflow:hidden; }
+.hv-bar-fill { display:block;height:100%; }
+.hv-bar-fill.is-avg { background:#6c8cff; } .hv-bar-fill.is-peak { background:#f5b84d; }
+.ek-slider { width:100%;accent-color:var(--ek-accent,#6c8cff);margin-top:6px; }

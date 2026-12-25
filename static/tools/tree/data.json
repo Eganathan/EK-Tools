@@ -8,7 +8,8 @@
    "type": "textarea",
    "label": "One item per line, indented",
    "hint": "Indent what is inside the line above. Text after \" # \" is a note. Lines such as src/main/App.kt work too.",
-   "rows": 8
+   "rows": 8,
+   "editor": "tree"
   },
   {
    "name": "style",

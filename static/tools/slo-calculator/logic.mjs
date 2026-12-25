@@ -58,6 +58,6 @@ export function run(data, input) {
     ok: true, input,
     summary: `${trim(target)}% over ${trim(windowDays)} days allows ${duration(perWindow)} of downtime (${duration(perDay)} a day); ${remaining < 0 ? `${duration(-remaining)} over budget` : `${duration(remaining)} of budget left`}`,
     matches: rows.map(r => ({ id: r.id, label: r.label, detail: `${r.value} (${r.formula})` })),
-    notes: [...notes], slots: slots(input), view: { type: 'facts', rows }
+    notes: [...notes], slots: slots(input), view: { type: 'slobudget', target, windowDays, budget: perWindow, spent: observed, remaining, rows }
   };
 }
