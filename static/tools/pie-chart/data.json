@@ -190,5 +190,22 @@
    "notes": 1
   }
  ],
- "primary": "data"
+ "primary": "data",
+ "samples": [
+  {
+   "label": "Example 1",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "data=Open%3D2%2C+open%3D3%2C+OPEN%3D1"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "data=Done%3A+5%0APending%3A+3"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "data=Q1%3A+sales%3D40%25%2C+Q2%3A+sales%3D60%25"
+  }
+ ]
 }

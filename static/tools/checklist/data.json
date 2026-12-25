@@ -262,5 +262,22 @@
    }
   }
  ],
- "primary": "items"
+ "primary": "items",
+ "samples": [
+  {
+   "label": "1 of 4 done (25%), 1 in progress, 1 blocked",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "items=%5Bx%5D+Docs%0A%5B~%5D+Review%0A%5B%21%5D+Deploy%0A%5B+%5D+Announce"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "items=-+%5Bx%5D+Write+docs%0A-+%5Bx%5D+Add+tests%0A-+%5B+%5D+Deploy%0A-+%5B+%5D+Announce"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "items=%5Bx%5D+Plan%2C+with+details%0A%5B+%5D+Ship"
+  }
+ ]
 }

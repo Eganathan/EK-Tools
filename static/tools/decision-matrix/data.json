@@ -156,5 +156,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "B wins with 75%, ahead of A by 20 points",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "criteria=Speed+3%2C+Quality+5&options=A%3A+8%2C+4%0AB%3A+5%2C+9"
+  },
+  {
+   "label": "Cheap wins with 65%, ahead of Fast by 10 points",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "criteria=Speed+1%2C+-Cost+1&options=Fast%3A+9%2C+8%0ACheap%3A+5%2C+2"
+  },
+  {
+   "label": "Tie for first: A, B (50%)",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "criteria=Speed+1&options=A%3A+5%0AB%3A+5"
+  }
  ]
 }

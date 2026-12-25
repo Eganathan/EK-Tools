@@ -202,5 +202,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "4 metrics, 3 ok, 1 warning",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "metrics=Tests+%7C+178%2F178+%7C+ok+%7C+all+suites%0ABuild+%7C+45+ms+%7C+ok%0AWarnings+%7C+2+%7C+warn%0AErrors+%7C+0+%7C+ok"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "metrics=Tests+%3D+178%2F178+%5Bok%5D%2C+Latency+%3D+420ms+%5Bdanger%5D%2C+Region+%3D+ap-south-1"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "metrics=-+Uptime%3A+99.98%25+%5Bpass%5D%0A-+Queue%3A+12+%5Bunknown%5D"
+  }
  ]
 }

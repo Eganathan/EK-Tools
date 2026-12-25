@@ -48,7 +48,12 @@
    "name": "max",
    "type": "number",
    "label": "Scale",
-   "hint": "The top of both scales. 10 by default."
+   "hint": "The top of both scales. 10 by default.",
+   "slider": {
+    "min": 5,
+    "max": 100,
+    "step": 5
+   }
   }
  ],
  "example_link": "?title=Which+one+first%3F&x_label=Effort&y_label=Impact&quadrants=Quick+wins%2C+Big+bets%2C+Fill-ins%2C+Avoid&points=Search+box+%7C+2+%7C+8+%7C+people+ask+for+it+daily%0ADark+mode+%7C+3+%7C+5%0AOffline+sync+%7C+9+%7C+9+%7C+the+big+one%0ANew+logo+%7C+6+%7C+2",
@@ -163,6 +168,23 @@
     "Bottom left (x 1, y 1)"
    ],
    "notes": 1
+  }
+ ],
+ "samples": [
+  {
+   "label": "2 points: 1 in Quick wins, 1 in Big bets",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "points=Search+box+%7C+2+%7C+8+%7C+quick%0ARewrite+%7C+9+%7C+9&quadrants=Quick+wins%2C+Big+bets%2C+Fill-ins%2C+Avoid"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "points=A+%7C+5+%7C+5"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "points=A+%7C+0+%7C+0%0AB+%7C+4.9+%7C+5.1"
   }
  ]
 }

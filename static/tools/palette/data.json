@@ -252,5 +252,22 @@
    "ok": false
   }
  ],
- "primary": "color"
+ "primary": "color",
+ "samples": [
+  {
+   "label": "Example 1",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "color=%233F51B5"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "color=3f51b5"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "color=%2336B"
+  }
+ ]
 }

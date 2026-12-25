@@ -86,5 +86,22 @@
    "ids": [],
    "ok": false
   }
+ ],
+ "samples": [
+  {
+   "label": "4 messages across 3 actors",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "messages=Browser+-%3E+API%3A+POST+%2Flogin%0AAPI+-%3E+DB%3A+SELECT+user%0ADB+--%3E+API%3A+row%0AAPI+--%3E+Browser%3A+200+OK"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "messages=1.+API+-%3E+API+%7C+verify%0A2.+api+..%3E+client+%7C+ok"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "messages=bad+line%0AA+-%3E+B%3A+works"
+  }
  ]
 }

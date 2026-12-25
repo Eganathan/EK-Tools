@@ -15,7 +15,8 @@
      "text": " | ",
      "at": "caret"
     }
-   ]
+   ],
+   "editor": "table-viewer"
   },
   {
    "name": "sort",
@@ -181,6 +182,23 @@
    "input": {},
    "ids": [],
    "ok": false
+  }
+ ],
+ "samples": [
+  {
+   "label": "Example 1",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "table=Project%2CState%2CTodos%0ACore%2Copen%2C12%0ADocs%2Cdone%2C5%0ASite%2Copen%2C8"
+  },
+  {
+   "label": "Example 2",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "table=Project%2CState%2CTodos%0ACore%2Copen%2C12%0ADocs%2Cdone%2C5%0ASite%2Copen%2C8&sort=-Todos"
+  },
+  {
+   "label": "Example 3",
+   "note": "Open it, then change the inputs and watch the answer move.",
+   "link": "table=Project%2CState%2CTodos%0ACore%2Copen%2C12%0ADocs%2Cdone%2C5%0ASite%2Copen%2C8&sort=Todos"
   }
  ]
 }

@@ -61,5 +61,12 @@
    "ok": false,
    "ids": []
   }
+ ],
+ "samples": [
+  {
+   "label": "How long will it take?",
+   "note": "Three tasks with best, likely and worst cases.",
+   "link": "title=How+long+will+it+take%3F&unit=days&rows=Login+screen+%7C+2+%7C+3+%7C+6%0ASync+%7C+5+%7C+8+%7C+15%0ATests+%7C+2+%7C+3+%7C+5"
+  }
  ]
 }

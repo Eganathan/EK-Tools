@@ -72,6 +72,6 @@ export function run(data, input) {
     ok: true, input,
     summary: `${pretty(avg)} requests/s on average, ${pretty(peak)} at peak, ${pretty(gbTotal)} GB stored`,
     matches: rows.map(r => ({ id: r.label, label: r.label, detail: `${r.value} (${r.formula})` })),
-    notes: [...notes], slots: slots(input), view: { type: 'facts', rows }
+    notes: [...notes], slots: slots(input), view: { type: 'capacity', avg, peak, peakFactor: v.peak, gbDay, gbTotal, retention: v.retention_days, replicas: v.replicas, rows }
   };
 }

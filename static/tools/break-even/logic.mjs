@@ -54,6 +54,6 @@ export function run(data, input) {
     ok: true, input,
     summary: `Sell ${fmt(units)} units to break even: ${fmt(revenue)} of revenue covers ${fmt(v.fixed_cost)} of fixed costs at ${fmt(margin)} margin a unit`,
     matches: rows.map(r => ({ id: r.id, label: r.label, detail: `${r.value} (${r.formula})` })),
-    notes: [...notes], slots: slots(input), view: { type: 'facts', rows }
+    notes: [...notes], slots: slots(input), view: { type: 'breakeven', fixed: v.fixed_cost, price: v.price, variable: v.variable_cost, units, revenue, rows }
   };
 }
