@@ -10,7 +10,8 @@
     const groups = [...root.querySelectorAll('.reference-group')];
     const bar = root.querySelector('.library-toolbar');
     const word = n => (n === 1 ? (bar?.dataset.nounOne || 'reference') : (bar?.dataset.noun || 'references'));
-    const update = () => {
+    const syncPickers = () => form.querySelectorAll('[data-color-for]').forEach(pick => { const v = form.elements[pick.dataset.colorFor]?.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) pick.value = v; else if (/^#[0-9a-f]{3}$/i.test(v)) pick.value = '#' + [...v.slice(1)].map(c => c + c).join(''); });
+  const update = () => {
       const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
       let count = 0;
       cards.forEach(card => {
@@ -108,7 +109,7 @@ function drawView(view) {
     const sourceUrl = formatHelper.safeUrl(view.source);
     return `<div class="tool-view jr"><header class="jr-head"><div><span class="jr-name">${esc(view.name)}</span><span class="jr-meta">${view.finished ? 'Finished' : `Step ${view.at} of ${n}`} · ${view.done.length} done${sourceUrl ? ` · <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">full article ↗</a>` : ''}</span></div>${ring}</header><div class="jr-body"><ol class="jr-rail" aria-label="Roadmap">${rail}</ol><div class="jr-main">${card}</div></div></div>`;
   }
-  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(view.type)) return drawMore(view);
+  if (['bars', 'table', 'matrix', 'timeline', 'reach', 'facts', 'report', 'stats', 'compare', 'lookup', 'sequence', 'diagram', 'palette', 'contrast', 'quadrant', 'diff', 'percent', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(view.type)) return drawMore(view);
   // A QR code or barcode: the tool's own SVG (its text is already escaped there), black on white in either theme.
   if (view.type === 'code') return `<div class="tool-view bc bc-${esc(view.kind)}" role="img" aria-label="${esc(view.value)}">${view.svg}</div>`;
   if (view.type === 'flow') {
@@ -330,6 +331,20 @@ function drawMore(view) {
   if (view.type === 'percent') {
     const rows = view.rows.map(r => `<tr${r.main ? ' class="is-main"' : ''}><th scope="row">${esc(r.question)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
     return `<div class="tool-view pc"><div class="pc-main"><p class="pc-q">${esc(view.main.question)}</p><p class="pc-a">${esc(view.main.value)}</p><p class="pc-f">${esc(view.main.formula)}</p></div><h3 class="pc-h">Every question about ${esc(view.a)} and ${esc(view.b)}</h3><div class="tb-wrap"><table class="tb"><thead><tr><th scope="col">Question</th><th scope="col" class="is-num">Answer</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+  if (view.type === 'contrast') {
+    // The answer you can see: the text colour on the background colour, at the sizes WCAG judges,
+    // the ratio and the verdicts in words, and the nearest passing shade beside the original.
+    const badge = r => `<li class="cc-badge ${r.value === 'Pass' ? 'is-pass' : 'is-fail'}"><span>${esc(r.label)}</span><strong>${r.value === 'Pass' ? '✓ Pass' : '✕ Fail'}</strong></li>`;
+    const swatch = (label, hexv) => `<button type="button" class="cc-sw" data-hex="${hexv}" aria-label="Copy ${hexv}, ${label}"><span class="cc-chip" style="background:${hexv}"></span><span class="cc-sw-label">${label}</span><span class="cc-sw-hex">${hexv}</span></button>`;
+    const preview = (fg, caption) => `<div class="cc-preview" style="background:${view.background};color:${fg}"><p class="cc-preview-large">Large text, 18pt</p><p class="cc-preview-body">Normal text is where contrast earns its keep: a paragraph like this one, read in sunlight, on a cheap screen, by tired eyes.</p><p class="cc-preview-small">Small text, 12px — captions, footnotes, timestamps.</p><p class="cc-preview-caption">${esc(caption)}</p></div>`;
+    const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
+    return `<div class="tool-view cc">`
+      + `<div class="cc-head"><p class="cc-ratio">${esc(view.ratio)}<small>:1</small></p><ul class="cc-badges" aria-label="WCAG verdicts">${view.rows.slice(1, 5).map(badge).join('')}</ul></div>`
+      + preview(view.foreground, `${view.foreground} on ${view.background}`)
+      + `<div class="cc-swatches">${swatch('Text', view.foreground)}${swatch('Background', view.background)}${view.nearest ? swatch('Nearest passing text', view.nearest) : ''}</div>`
+      + (view.nearest ? `<h3 class="cc-h">The nearest shade that passes AA</h3>${preview(view.nearest, `${view.nearest} on ${view.background} — same background, text moved just enough`)}` : '')
+      + `<div class="tb-wrap" tabindex="0" role="region" aria-label="Result table. It scrolls sideways when it is wider than the screen."><table class="tb"><thead><tr><th scope="col">What</th><th scope="col" class="is-num">Value</th><th scope="col">How it is worked out</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }
   if (view.type === 'palette') {
     // Text on a swatch: the darker or the lighter of black and white, whichever reads better.
@@ -556,7 +571,7 @@ function drawResult(result, nested = false) {
   const matches = !result.view && result.matches.length ? `<ol class="tool-matches">${result.matches.map(m => `<li><strong>${esc(m.label)}</strong><span>${esc(m.detail)}</span></li>`).join('')}</ol>` : '';
   // A summary the author wrote is a lead sentence. The tool's own summary repeats what the view shows, so it is read aloud but not drawn,
   // except for views where it is the answer (the decision matrix, the reach matrix, the timeline): there it follows the view as a plain caption.
-  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(result.view?.type);
+  const quiet = ['pie', 'bars', 'table', 'facts', 'flow', 'journey', 'report', 'checklist', 'stats', 'compare', 'sequence', 'diagram', 'palette', 'contrast', 'quadrant', 'diff', 'percent', 'code', 'lines', 'tree', 'json', 'findings', 'structogram'].includes(result.view?.type);
   const meta = `<p class="tool-summary tool-meta${quiet ? ' sr-only' : ''}">${esc(result.summary)}</p>`;
   return `<figure class="tool-figure">`
     + (slot.title || slot.description ? `<header class="tool-fig-head">${slot.title ? `<h3 class="tool-fig-title">${esc(slot.title)}</h3>` : ''}${slot.description ? `<p class="tool-fig-desc">${esc(slot.description)}</p>` : ''}</header>` : '')
@@ -575,7 +590,7 @@ const toMarkdown = result => formatHelper.toMarkdown(result, (key, n) => { try {
 
 // The styles an image of a result needs: one entry for each family of class names a result is drawn with.
 // A family left out loses its styling in the PNG or SVG only (hidden hover lines turned into black shapes), and a test checks this list.
-const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.ns-|\.sr-only)/;
+const RESULT_STYLES = /(\.tool-|\.bars|\.bar-|\.tb|\.dm|\.tl|\.rm|\.jr|\.rp|\.st-|\.cm-|\.lk-|\.sq-|\.dg-|\.hl|\.pc-|\.pl-|\.cc-|\.qd|\.df|\.bc|\.lc|\.tr|\.jv|\.fd|\.ns-|\.sr-only)/;
 
 // The figure as an image. The figure is serialised into an SVG, drawn on a canvas and saved as PNG; if the browser
 // refuses the canvas, the SVG itself is saved instead.
@@ -683,9 +698,13 @@ async function start(form) {
       return `<div class="ek-field"><label for="${fid}">${esc(input.label)}</label><select class="ek-select" id="${fid}" name="${esc(input.name)}"><option value=""${preset ? '' : ' selected'}>${esc(input.empty ?? '(my own steps)')}</option>${opts}</select>${input.hint ? `<p class="ek-hint">${esc(input.hint)}</p>` : ''}</div>`;
     }
     const hintAttr = input.hint ? ` aria-describedby="${fid}-hint"` : '';
+    const textControl = `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off"${hintAttr}>`;
+    // A colour input keeps the hex field (the link still carries text) and adds the system picker beside it.
     const control = input.type === 'textarea'
       ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}"${hintAttr}>${esc(preset)}</textarea>`
-      : `<input class="ek-input" id="${fid}" name="${esc(input.name)}" type="text" value="${esc(preset)}" inputmode="${input.type === 'number' ? 'decimal' : 'text'}" autocomplete="off"${hintAttr}>`;
+      : input.type === 'color'
+        ? `<span class="ek-color-row">${textControl}<input class="ek-color-pick" type="color" data-color-for="${esc(input.name)}" value="${/^#[0-9a-f]{6}$/i.test(preset.trim()) ? esc(preset.trim()) : '#000000'}" aria-label="Pick the ${esc(input.label.toLowerCase())}"></span>`
+        : textControl;
     const rowsUi = input.editor ? `<div class="ek-modes" role="group" aria-label="How to edit ${esc(input.label)}"><button type="button" class="ek-btn ek-btn-sm" data-rowmode="rows" aria-pressed="true">Rows</button><button type="button" class="ek-btn ek-btn-sm" data-rowmode="text" aria-pressed="false">Text</button></div><div class="ek-rows" data-rows="${esc(input.name)}"></div>` : '';
     const insert = input.insert ? `<div class="ek-insert" role="group" aria-label="Insert into ${esc(input.label)}">${input.insert.map((b, i) => `<button type="button" class="ek-btn ek-btn-sm" data-insert="${esc(input.name)}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '';
     const problems = input.check ? `<p class="ek-problem" data-problems="${esc(input.name)}" role="status" hidden></p>` : '';
@@ -1019,6 +1038,7 @@ async function start(form) {
     form.querySelector('[data-present]').setAttribute('aria-pressed', String(mode === 'present'));
     form.querySelector('[data-fullpage]').href = link(input, '');
     copied.textContent = '';
+    syncPickers();
     fitToPage();
   };
   // fit=page in the link: print (or save as PDF) on one A4 page, by making a long result smaller. It is worked out as the result is
@@ -1060,7 +1080,8 @@ async function start(form) {
   const copy = (text, done) => window.ekCopy(text, { done, button: lastButton });
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
-  form.addEventListener('input', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); } }); form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', event => { const pick = event.target.closest?.('[data-color-for]'); if (pick) form.elements[pick.dataset.colorFor].value = pick.value; if (!own(event)) { query.problem = ''; update(); syncPickers(); } });
+  form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); syncPickers(); } }); form.addEventListener('submit', e => e.preventDefault());
   const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); if (fitPage) params.set('fit', 'page'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'View-only link copied.'));
   form.querySelector('[data-copy-edit]').addEventListener('click', async () => copy(await compact(read(), 'edit'), 'Editable link copied.'));
@@ -1209,7 +1230,7 @@ document.addEventListener('click', async event => {
 
 // Palette: click a swatch to copy its hex; "Copy CSS" copies the variables.
 document.addEventListener('click', async event => {
-  const sw = event.target.closest?.('.pl-sw, .pl-role'), css = event.target.closest?.('[data-copy-css]');
+  const sw = event.target.closest?.('.pl-sw, .pl-role, .cc-sw'), css = event.target.closest?.('[data-copy-css]');
   const text = sw ? sw.dataset.hex : css ? css.closest('.pl-css')?.querySelector('code')?.textContent : null;
   if (!text) return;
   await window.ekCopy(text, { button: sw || css, done: sw ? `Copied ${text}` : 'CSS copied' });

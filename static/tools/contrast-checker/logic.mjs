@@ -48,7 +48,8 @@ export function run(data, input) {
     }
     fix = {
       value: `${darken ? 'Darken' : 'Lighten'} the text (or ${darken ? 'lighten' : 'darken'} the background)`,
-      formula: nearest ? `the nearest text shade passing AA for normal text is ${nearest}` : 'no shade of this text colour reaches AA on this background; change the background too'
+      formula: nearest ? `the nearest text shade passing AA for normal text is ${nearest}` : 'no shade of this text colour reaches AA on this background; change the background too',
+      nearest
     };
   }
   const rows = [
@@ -65,6 +66,6 @@ export function run(data, input) {
     summary: `${hexOf(fg)} on ${hexOf(bg)} has a contrast ratio of ${fmt(ratio)}:1: AA normal text ${ratio >= 4.5 ? 'passes' : 'fails'}, AAA normal text ${ratio >= 7 ? 'passes' : 'fails'}`,
     matches: rows.map(r => ({ id: r.id, label: r.label, detail: `${r.value} (${r.formula})` })),
     notes: [...notes], slots: slots(input),
-    view: { type: 'facts', foreground: hexOf(fg), background: hexOf(bg), rows }
+    view: { type: 'contrast', foreground: hexOf(fg), background: hexOf(bg), ratio: fmt(ratio), nearest: fix.nearest ?? null, rows }
   };
 }
