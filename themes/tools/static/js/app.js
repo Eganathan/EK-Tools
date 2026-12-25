@@ -703,7 +703,9 @@ async function start(form) {
       ? `<textarea class="ek-textarea" id="${fid}" name="${esc(input.name)}" rows="${input.rows ?? 4}"${hintAttr}>${esc(preset)}</textarea>`
       : input.type === 'color'
         ? `<span class="ek-color-row">${textControl}<input class="ek-color-pick" type="color" data-color-for="${esc(input.name)}" value="${/^#[0-9a-f]{6}$/i.test(preset.trim()) ? esc(preset.trim()) : '#000000'}" aria-label="Pick the ${esc(input.label.toLowerCase())}"></span>`
-        : textControl;
+        : input.type === 'date'
+          ? `<span class="ek-color-row">${textControl}<input class="ek-date-pick" type="date" data-date-for="${esc(input.name)}" value="${/^\d{4}-\d{2}-\d{2}$/.test(preset.trim()) ? esc(preset.trim()) : ''}" aria-label="Pick the ${esc(input.label.toLowerCase())}"></span>`
+          : textControl;
     const rowsUi = input.editor ? `<div class="ek-modes" role="group" aria-label="How to edit ${esc(input.label)}"><button type="button" class="ek-btn ek-btn-sm" data-rowmode="rows" aria-pressed="true">Rows</button><button type="button" class="ek-btn ek-btn-sm" data-rowmode="text" aria-pressed="false">Text</button></div><div class="ek-rows" data-rows="${esc(input.name)}"></div>` : '';
     const insert = input.insert ? `<div class="ek-insert" role="group" aria-label="Insert into ${esc(input.label)}">${input.insert.map((b, i) => `<button type="button" class="ek-btn ek-btn-sm" data-insert="${esc(input.name)}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>` : '';
     const problems = input.check ? `<p class="ek-problem" data-problems="${esc(input.name)}" role="status" hidden></p>` : '';
@@ -811,6 +813,24 @@ async function start(form) {
       split: t => (t.includes('\n') ? t.split('\n') : t.split(/\s*[,;]\s*(?=[^=,;]*=)/)),
       parse(line) { const m = /^(.*?)\s*[=:]\s*(.+)$/.exec(bullet(line)); return m ? { name: m[1].trim(), value: m[2].trim() } : { name: bullet(line), value: '' }; },
       format: r => (r.name || r.value) ? `${r.name}=${r.value}` : ''
+    },
+    'line-chart': {
+      add: 'Add a point',
+      columns: [{ key: 'name', label: 'Name', hint: 'Jan', grow: true }, { key: 'value', label: 'Value', hint: '12' }],
+      setup(text) {
+        const first = String(text).split('\n').map(l => l.trim()).find(Boolean) ?? '';
+        if (first.includes('|')) { const names = first.split('|').map(x => x.trim()); this.header = true; this.columns = names.map((name, i) => ({ key: `c${i}`, label: name || `Column ${i + 1}`, showLabel: i > 0, hint: i ? '12' : 'Jan', grow: i === 0 })); }
+        else { this.header = false; this.columns = [{ key: 'name', label: 'Name', hint: 'Jan', grow: true }, { key: 'value', label: 'Value', hint: '12' }]; }
+      },
+      split: t => (t.includes('\n') ? t.split('\n') : t.split(/\s*[,;]\s*(?=[^=,;]*=)/)),
+      parse(line) {
+        if (this.header) { const c = bullet(line).split('|').map(x => x.trim()), row = {}; this.columns.forEach((col, k) => { row[col.key] = c[k] ?? ''; }); return row; }
+        const m = /^(.*?)\s*[=:]\s*(.+)$/.exec(bullet(line)); return m ? { name: m[1].trim(), value: m[2].trim() } : { name: bullet(line), value: '' };
+      },
+      format(r) {
+        if (this.header) { const cells = this.columns.map(c => r[c.key] ?? ''); return cells.some(Boolean) ? cells.join(' | ') : ''; }
+        return (r.name || r.value) ? `${r.name}=${r.value}` : '';
+      }
     },
     flow: {
       add: 'Add a step',
@@ -1021,6 +1041,7 @@ async function start(form) {
   const undo = { stack: [], now: null, at: 0, busy: false };
   const syncPickers = () => {
     form.querySelectorAll('[data-color-for]').forEach(pick => { const v = form.elements[pick.dataset.colorFor]?.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) pick.value = v; else if (/^#[0-9a-f]{3}$/i.test(v)) pick.value = '#' + [...v.slice(1)].map(c => c + c).join(''); });
+    form.querySelectorAll('[data-date-for]').forEach(pick => { const v = form.elements[pick.dataset.dateFor]?.value.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(v)) pick.value = v; });
   };
   const update = () => {
     checkLines(); syncRows();
@@ -1082,7 +1103,7 @@ async function start(form) {
   const copy = (text, done) => window.ekCopy(text, { done, button: lastButton });
   // Notes and the journey's own buttons handle themselves; every other input redraws the result.
   const own = event => event.target.matches?.('[data-note], [data-jr]');
-  form.addEventListener('input', event => { const pick = event.target.closest?.('[data-color-for]'); if (pick) form.elements[pick.dataset.colorFor].value = pick.value; if (!own(event)) { query.problem = ''; update(); syncPickers(); } });
+  form.addEventListener('input', event => { const pick = event.target.closest?.('[data-color-for], [data-date-for]'); if (pick) form.elements[pick.dataset.colorFor ?? pick.dataset.dateFor].value = pick.value; if (!own(event)) { query.problem = ''; update(); syncPickers(); } });
   form.addEventListener('change', event => { if (!own(event)) { query.problem = ''; update(); syncPickers(); } }); form.addEventListener('submit', e => e.preventDefault());
   const compact = async (input, mode) => { const plain = link(input, mode); if (plain.length < 1500) return plain; const params = new URLSearchParams(); for (const [k, v] of Object.entries(input)) { const t = Array.isArray(v) ? v.join(',') : v; if (t && String(t).trim()) params.set(k, t); } if (creditOff) params.set('credit', 'off'); if (fitPage) params.set('fit', 'page'); return `${location.origin}${location.pathname}#z=${await (await compactCode()).deflateText(params.toString())}${mode ? `&mode=${mode}` : ''}`; };
   form.querySelector('[data-copy-present]').addEventListener('click', async () => copy(await compact(read(), 'present'), 'View-only link copied.'));

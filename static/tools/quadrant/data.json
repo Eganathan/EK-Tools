@@ -46,7 +46,7 @@
   },
   {
    "name": "max",
-   "type": "text",
+   "type": "number",
    "label": "Scale",
    "hint": "The top of both scales. 10 by default."
   }

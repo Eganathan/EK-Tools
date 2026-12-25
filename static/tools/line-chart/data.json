@@ -8,7 +8,8 @@
    "type": "textarea",
    "label": "Values in order",
    "hint": "One line: Jan=12, Feb=18. Several lines: a header row such as Month | Web | App, then Jan | 12 | 5.",
-   "rows": 6
+   "rows": 6,
+   "editor": "line-chart"
   },
   {
    "name": "unit",

@@ -37,7 +37,7 @@
   },
   {
    "name": "scale",
-   "type": "text",
+   "type": "number",
    "label": "Highest score (optional)",
    "hint": "10 by default."
   }
