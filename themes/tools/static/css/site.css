@@ -496,8 +496,9 @@
 .cc-sw { display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--ek-border);border-radius:var(--ek-radius-s);background:none;color:var(--ek-text);font:inherit;text-align:left;cursor:copy; }
 .cc-sw:hover,.cc-sw:focus-visible { outline:2px solid var(--ek-accent);outline-offset:1px; }
 .cc-chip { width:34px;height:34px;flex:none;border-radius:var(--ek-radius-xs);border:1px solid color-mix(in srgb,var(--ek-text) 22%,transparent); }
+.cc-sw-text { min-width:0; }
 .cc-sw-label { display:block;font-size:12px;color:var(--ek-muted); }
-.cc-sw-hex { display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums; }
+.cc-sw-hex { display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap; }
 .cc-h { margin:24px 0 10px;font-size:15px;font-weight:700;letter-spacing:0; }
 .cc .tb-wrap { margin-top:18px; }
 .ek-color-row { display:flex;gap:8px;align-items:stretch; }
