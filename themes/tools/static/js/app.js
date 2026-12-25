@@ -10,10 +10,6 @@
     const groups = [...root.querySelectorAll('.reference-group')];
     const bar = root.querySelector('.library-toolbar');
     const word = n => (n === 1 ? (bar?.dataset.nounOne || 'reference') : (bar?.dataset.noun || 'references'));
-    const syncPickers = () => {
-    form.querySelectorAll('[data-color-for]').forEach(pick => { const v = form.elements[pick.dataset.colorFor]?.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) pick.value = v; else if (/^#[0-9a-f]{3}$/i.test(v)) pick.value = '#' + [...v.slice(1)].map(c => c + c).join(''); });
-    form.querySelectorAll('[data-date-for]').forEach(pick => { const v = form.elements[pick.dataset.dateFor]?.value.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(v)) pick.value = v; });
-  };
   const update = () => {
       const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
       let count = 0;
@@ -339,7 +335,7 @@ function drawMore(view) {
     // The answer you can see: the text colour on the background colour, at the sizes WCAG judges,
     // the ratio and the verdicts in words, and the nearest passing shade beside the original.
     const badge = r => `<li class="cc-badge ${r.value === 'Pass' ? 'is-pass' : 'is-fail'}"><span>${esc(r.label)}</span><strong>${r.value === 'Pass' ? '✓ Pass' : '✕ Fail'}</strong></li>`;
-    const swatch = (label, hexv) => `<button type="button" class="cc-sw" data-hex="${hexv}" aria-label="Copy ${hexv}, ${label}"><span class="cc-chip" style="background:${hexv}"></span><span class="cc-sw-label">${label}</span><span class="cc-sw-hex">${hexv}</span></button>`;
+    const swatch = (label, hexv) => `<button type="button" class="cc-sw" data-hex="${hexv}" aria-label="Copy ${hexv}, ${label}"><span class="cc-chip" style="background:${hexv}"></span><span class="cc-sw-text"><span class="cc-sw-label">${label}</span><span class="cc-sw-hex">${hexv}</span></span></button>`;
     const preview = (fg, caption) => `<div class="cc-preview" style="background:${view.background};color:${fg}"><p class="cc-preview-large">Large text, 18pt</p><p class="cc-preview-body">Normal text is where contrast earns its keep: a paragraph like this one, read in sunlight, on a cheap screen, by tired eyes.</p><p class="cc-preview-small">Small text, 12px — captions, footnotes, timestamps.</p><p class="cc-preview-caption">${esc(caption)}</p></div>`;
     const rows = view.rows.map(r => `<tr><th scope="row">${esc(r.label)}</th><td class="is-num"><strong>${esc(r.value)}</strong></td><td class="tb-formula">${esc(r.formula)}</td></tr>`).join('');
     return `<div class="tool-view cc">`
@@ -1043,6 +1039,10 @@ async function start(form) {
   // What was looked up, for a tool that goes to the network. It is used only while the domain still matches.
   let looked = null;
   const undo = { stack: [], now: null, at: 0, busy: false };
+  const syncPickers = () => {
+    form.querySelectorAll('[data-color-for]').forEach(pick => { const v = form.elements[pick.dataset.colorFor]?.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) pick.value = v; else if (/^#[0-9a-f]{3}$/i.test(v)) pick.value = '#' + [...v.slice(1)].map(c => c + c).join(''); });
+    form.querySelectorAll('[data-date-for]').forEach(pick => { const v = form.elements[pick.dataset.dateFor]?.value.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(v)) pick.value = v; });
+  };
   const update = () => {
     checkLines(); syncRows();
     const input = read(), hasValues = names.some(name => query.get(name));
