@@ -503,6 +503,7 @@
 .ek-color-row { display:flex;gap:8px;align-items:stretch; }
 .ek-color-row .ek-input { flex:1;min-width:0; }
 .ek-color-pick { width:46px;flex:none;padding:2px;border:1px solid var(--ek-field-border);border-radius:var(--ek-radius-s);background:var(--ek-bg);cursor:pointer; }
+.ek-date-pick { flex:none;padding:6px 8px;border:1px solid var(--ek-field-border);border-radius:var(--ek-radius-s);background:var(--ek-bg);color:var(--ek-text);font:inherit;font-size:13px;cursor:pointer; }
 @media (max-width:640px) { .cc-preview { padding:16px; } }
 
 /* Percentage calculator */

@@ -5,37 +5,37 @@
  "inputs": [
   {
    "name": "users",
-   "type": "text",
+   "type": "number",
    "label": "Users",
    "hint": "For example 50k, 1.5m or 10^5."
   },
   {
    "name": "per_user_day",
-   "type": "text",
+   "type": "number",
    "label": "Requests per user per day",
    "hint": "For example 20."
   },
   {
    "name": "peak",
-   "type": "text",
+   "type": "number",
    "label": "Peak factor (optional)",
    "hint": "How much busier the busiest moment is than the average. 3 by default."
   },
   {
    "name": "payload_kb",
-   "type": "text",
+   "type": "number",
    "label": "KB per request (optional)",
    "hint": "2 by default."
   },
   {
    "name": "retention_days",
-   "type": "text",
+   "type": "number",
    "label": "Days the data is kept (optional)",
    "hint": "30 by default."
   },
   {
    "name": "replicas",
-   "type": "text",
+   "type": "number",
    "label": "Copies kept (optional)",
    "hint": "1 by default."
   }

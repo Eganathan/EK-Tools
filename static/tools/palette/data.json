@@ -4,7 +4,7 @@
  "inputs": [
   {
    "name": "color",
-   "type": "text",
+   "type": "color",
    "label": "Colour: #RRGGBB, rgb(…), hsl(…) or a name",
    "hint": "For example: #3F51B5, rgb(63, 81, 181), hsl(231, 48%, 48%) or blue. Pick one colour and the tool builds the rest."
   }

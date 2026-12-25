@@ -27,13 +27,13 @@
  "inputs": [
   {
    "name": "a",
-   "type": "text",
+   "type": "number",
    "label": "A: the first number",
    "hint": "In \"What is 20% of 150?\", A is 20. Commas, a % sign and k, m or b (2.5k) are fine."
   },
   {
    "name": "b",
-   "type": "text",
+   "type": "number",
    "label": "B: the second number",
    "hint": "In \"What is 20% of 150?\", B is 150."
   },
@@ -47,7 +47,7 @@
   },
   {
    "name": "decimals",
-   "type": "text",
+   "type": "number",
    "label": "Decimal places",
    "hint": "A whole number from 0 to 8. Left empty, 2."
   }

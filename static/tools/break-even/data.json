@@ -5,19 +5,19 @@
  "inputs": [
   {
    "name": "fixed_cost",
-   "type": "text",
+   "type": "number",
    "label": "Fixed costs for the period",
    "hint": "Rent, salaries, subscriptions: what you pay even if you sell nothing. For example 10000 or 10k."
   },
   {
    "name": "price",
-   "type": "text",
+   "type": "number",
    "label": "Price per unit",
    "hint": "What one unit sells for. For example 500."
   },
   {
    "name": "variable_cost",
-   "type": "text",
+   "type": "number",
    "label": "Variable cost per unit",
    "hint": "What one more unit costs to make or deliver. For example 300."
   }
